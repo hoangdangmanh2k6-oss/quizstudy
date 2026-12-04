@@ -3,120 +3,162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="QuizStudy - Website ôn tập trắc nghiệm và chia sẻ tài liệu trực tuyến">
+  <meta name="description" content="QuizStudy - Website ôn tập trắc nghiệm, video ôn tập và chia sẻ tài liệu trực tuyến">
   <title>QuizStudy – Ôn tập & Tài liệu trực tuyến</title>
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root{
-      --bg:#f5f7fb;--paper:#fff;--ink:#182235;--muted:#68758a;--line:#e5eaf2;
+      --bg:#f5f7fb;--paper:#fff;--paper-2:#f8fafc;--ink:#182235;--muted:#68758a;--line:#e5eaf2;
       --blue:#315bea;--blue2:#eaf0ff;--green:#168653;--red:#c43e4d;
+      --hero-grad:linear-gradient(120deg,#182e67,#315bea 65%,#6486ff);
       --shadow:0 12px 35px rgba(29,48,85,.08)
     }
+    body.dark{
+      --bg:#120d1d;--paper:#1b142b;--paper-2:#241b38;--ink:#f4effc;--muted:#b4a8cb;--line:#32264d;
+      --blue:#e9468c;--blue2:rgba(233,70,140,.18);--green:#24b47e;--red:#f06475;
+      --hero-grad:linear-gradient(125deg,#2a1042,#5b1866 55%,#9e236c);
+      --shadow:0 14px 36px rgba(5,2,12,.45)
+    }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
     button,input,select,textarea{font:inherit}
     button{cursor:pointer;border:0;border-radius:11px;padding:11px 16px;font-weight:650;background:var(--blue);color:#fff;transition:.15s}
     button:hover:not(:disabled){filter:brightness(.97)}
     button:disabled{opacity:.45;cursor:not-allowed}
-    .secondary{background:#eef2f8;color:#25324a}
-    .danger{background:#fff0f1;color:#b52f42}
-    .outline{background:#fff;color:var(--blue);border:1px solid #d8e1ff}
+    .secondary{background:var(--paper-2);color:var(--ink);border:1px solid var(--line)}
+    .danger{background:rgba(196,62,77,.14);color:var(--red);border:1px solid rgba(196,62,77,.28)}
+    .outline{background:var(--paper);color:var(--blue);border:1px solid var(--line)}
     .wrap{max-width:1160px;margin:auto;padding:24px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.5px;cursor:pointer}
     .logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--blue);color:#fff;font-weight:900}
-    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .hero{padding:36px;border-radius:24px;background:linear-gradient(120deg,#182e67,#315bea 65%,#6486ff);color:#fff;box-shadow:var(--shadow);margin-bottom:24px}
-    .eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:800;opacity:.82}
+    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
+    .theme-btn{padding:9px 12px;border-radius:10px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:13px}
+
+    /* Dropdown tài khoản & đăng xuất */
+    .user-menu-wrap{position:relative}
+    .user-chip-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:13px;font-weight:700}
+    .user-avatar-dot{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+    .user-dropdown{position:absolute;right:0;top:calc(100% + 8px);width:255px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;z-index:50}
+    .user-dd-head{padding:8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+    .user-dd-head b{display:block;font-size:14px}
+    .user-dd-head small{display:block;font-size:12px;color:var(--muted);word-break:break-all}
+    .user-dd-item{width:100%;text-align:left;background:transparent;color:var(--ink);padding:9px 10px;border-radius:9px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+    .user-dd-item:hover{background:var(--paper-2)}
+    .user-dd-item.danger-txt{color:var(--red);border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px;padding-top:10px}
+
+    .hero{padding:36px;border-radius:24px;background:var(--hero-grad);color:#fff;box-shadow:var(--shadow);margin-bottom:24px}
+    .eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:800;opacity:.86}
     .hero h1{font-size:clamp(28px,5vw,43px);line-height:1.12;max-width:650px;margin:12px 0}
-    .hero p{max-width:620px;color:#e3eaff;margin:0 0 22px}
-    .hero .light{background:#fff;color:#2349c9}
-    .stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:#e5ebff;font-size:13px}
+    .hero p{max-width:620px;color:rgba(255,255,255,.88);margin:0 0 22px}
+    .hero .light{background:#fff;color:#1d2b64}
+    .stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:rgba(255,255,255,.88);font-size:13px}
     .stats b{font-size:18px;color:#fff;display:block}
     .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
     .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 0 14px;flex-wrap:wrap}
     .section-head h2{font-size:21px;margin:0}
     .section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-    .subject{padding:19px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;transition:.15s;display:flex;flex-direction:column;justify-content:space-between}
-    .subject:hover{border-color:#aebfff;transform:translateY(-2px)}
+    .home-main-grid{display:grid;grid-template-columns:1fr 310px;gap:20px;align-items:start}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .subject{padding:19px;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;transition:.15s;display:flex;flex-direction:column;justify-content:space-between}
+    .subject:hover{border-color:var(--blue);transform:translateY(-2px)}
     .subject .symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--blue2);font-size:20px;margin-bottom:12px}
     .subject h3{margin:0 0 6px;font-size:17px}
     .subject p{margin:0;color:var(--muted);font-size:13px}
-    .pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;background:#f0f3f8;color:#526079;font-size:12px;font-weight:700}
-    .pill.admin{background:#e7edff;color:var(--blue)}
-    .pill.student{background:#e8f8f0;color:var(--green)}
-    .pill.level{background:#f3f4f8;color:#39465e}
+    .side-stack{display:grid;gap:14px;position:sticky;top:16px}
+    .side-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+    .side-card h3{margin:0 0 6px;font-size:16px}
+    .side-card p{margin:0 0 12px;color:var(--muted);font-size:13px}
+
+    .pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;background:var(--paper-2);color:var(--muted);border:1px solid var(--line);font-size:12px;font-weight:700}
+    .pill.admin{background:var(--blue2);color:var(--blue);border-color:transparent}
+    .pill.student{background:rgba(22,134,83,.14);color:var(--green);border-color:transparent}
+    .pill.warn{background:rgba(217,119,6,.16);color:#d97706;border-color:transparent}
+    .pill.level{background:var(--paper-2);color:var(--ink)}
     .muted{color:var(--muted)}
     .hidden{display:none!important}
     .view{margin-top:8px}
 
-    /* Màn hình làm trắc nghiệm riêng & giao diện kiểu LMS */
+    /* Màn hình làm trắc nghiệm riêng & 3 chế độ */
     .crumb{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .quiz-page-title{margin:0 0 16px;font-size:24px;color:var(--ink)}
-    .lms-layout{display:grid;grid-template-columns:1fr 270px;gap:20px;align-items:start}
+    .mode-selector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+    .mode-card{padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:var(--paper-2);text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+    .mode-card.active{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 1px var(--blue)}
+    .mode-card b{font-size:14px}
+    .mode-card small{font-size:12px;color:var(--muted);font-weight:500}
+    .lms-layout{display:grid;grid-template-columns:1fr 275px;gap:20px;align-items:start}
     .lms-side-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:sticky;top:16px}
     .lms-side-panel h4{margin:0 0 12px;font-size:14px;text-align:center;color:var(--ink)}
     .nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
-    .q-nav-btn{position:relative;padding:7px 4px;border-radius:7px;font-size:13px;font-weight:750;background:#fff;color:var(--ink);border:1px solid #cbd5e1;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+    .q-nav-btn{position:relative;padding:7px 4px;border-radius:7px;font-size:13px;font-weight:750;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.15}
     .q-nav-btn.answered{background:#189b60;border-color:#189b60;color:#fff}
     .q-nav-btn.wrong-review{background:#e14b5a;border-color:#e14b5a;color:#fff}
     .q-nav-btn.active{outline:2px solid var(--blue);outline-offset:1px}
     .q-nav-btn.flagged::after{content:"";position:absolute;top:2px;right:2px;width:0;height:0;border-top:8px solid #f59e0b;border-left:8px solid transparent}
     .q-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
-    .q-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;background:#eef5fb;border-bottom:1px solid #d9e6f2;flex-wrap:wrap}
+    .q-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;background:var(--paper-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
     .q-box-body{padding:18px}
-    .q-badge-state{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;background:#e2e8f0;color:#334155}
-    .q-badge-state.ok{background:#d1fae5;color:#065f46}
-    .q-badge-state.bad{background:#fee2e2;color:#991b1b}
+    .q-badge-state{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+    .q-badge-state.ok{background:rgba(22,134,83,.15);color:var(--green);border-color:transparent}
+    .q-badge-state.bad{background:rgba(196,62,77,.15);color:var(--red);border-color:transparent}
     .flag-btn{padding:6px 11px;font-size:12px;border-radius:8px;background:var(--blue);color:#fff}
     .flag-btn.flagged{background:#d97706}
     .qtitle{font-size:18px;line-height:1.45;margin:0 0 16px}
     .answers{display:grid;gap:9px}
-    .answer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f8fafc;color:var(--ink);border:1px solid #e2e8f0;padding:11px 13px;border-radius:10px;font-weight:550}
-    .answer .letter{width:25px;height:25px;flex:0 0 25px;border-radius:7px;background:#e2e8f0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#334155}
-    .answer.selected{border-color:var(--blue);background:#eef3ff}
-    .answer.correct{border-color:#34d399;background:#dcfce7;color:#065f46;font-weight:650}
-    .answer.wrong{border-color:#f87171;background:#fee2e2;color:#991b1b}
+    .answer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);padding:11px 13px;border-radius:10px;font-weight:550}
+    .answer .letter{width:25px;height:25px;flex:0 0 25px;border-radius:7px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--muted)}
+    .answer.selected{border-color:var(--blue);background:var(--blue2)}
+    .answer.correct{border-color:#24b47e;background:rgba(36,180,126,.16);color:var(--green);font-weight:650}
+    .answer.wrong{border-color:#f06475;background:rgba(240,100,117,.16);color:var(--red)}
     .feedback{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px}
-    .feedback.good{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
-    .feedback.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+    .feedback.good{background:rgba(36,180,126,.14);color:var(--green);border:1px solid rgba(36,180,126,.35)}
+    .feedback.bad{background:rgba(240,100,117,.14);color:var(--red);border:1px solid rgba(240,100,117,.35)}
     .quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 
-    .summary-info-box{background:#eef5fc;border:1px solid #cfe0f5;border-radius:12px;padding:16px 20px;margin-bottom:20px;font-size:14px;color:#1e3a5f}
+    .summary-info-box{background:var(--blue2);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:18px;font-size:14px;color:var(--ink)}
     .summary-table-wrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
     table.attempt-table{width:100%;border-collapse:collapse;font-size:14px}
-    table.attempt-table th{background:#f1f5f9;color:#475569;font-weight:750;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+    table.attempt-table th{background:var(--paper-2);color:var(--muted);font-weight:750;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
     table.attempt-table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
-    table.attempt-table tr.latest-row td{background:#e6f2fa}
+    table.attempt-table tr.latest-row td{background:var(--blue2)}
     .meta-kv-table{width:100%;max-width:760px;border-collapse:collapse;margin-bottom:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
     .meta-kv-table td{padding:10px 14px;border-bottom:1px solid var(--line)}
-    .meta-kv-table td:first-child{width:190px;background:#f8fafc;font-weight:700;color:#334155}
+    .meta-kv-table td:first-child{width:190px;background:var(--paper-2);font-weight:700;color:var(--muted)}
+
+    /* Video ôn tập & AI sinh video + lồng tiếng */
+    .video-stage-wrap{background:#0b0f19;border-radius:16px;padding:14px;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .video-canvas{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:#0f172a}
+    .video-controls-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .slide-chip-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .slide-chip{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:650;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+    .slide-chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .video-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 
     .field{display:grid;gap:6px;margin:12px 0}
-    .field label{font-size:13px;font-weight:750;color:#47546b}
-    .field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #dce2ec;border-radius:10px;background:#fff;color:var(--ink)}
+    .field label{font-size:13px;font-weight:750;color:var(--muted)}
+    .field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);color:var(--ink)}
     .field textarea{min-height:82px;resize:vertical}
     .file-picker-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .attached-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-    .attached-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#eaf0ff;color:#2349c9;font-size:12px;font-weight:650}
-    .dropzone{border:2px dashed #c8d5f5;background:#f8faff;border-radius:14px;padding:18px;text-align:center;transition:.15s;cursor:pointer}
+    .attached-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--blue2);color:var(--blue);font-size:12px;font-weight:650}
+    .dropzone{border:2px dashed var(--line);background:var(--paper-2);border-radius:14px;padding:18px;text-align:center;transition:.15s;cursor:pointer}
     .dropzone.dragover{border-color:var(--blue);background:var(--blue2)}
     .dropzone strong{display:block;color:var(--ink);margin-bottom:4px}
     .dropzone small{color:var(--muted);font-size:12px}
-    .file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#e8f8f0;color:var(--green);font-size:13px;font-weight:650}
+    .file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:rgba(22,134,83,.15);color:var(--green);font-size:13px;font-weight:650}
     .admin-layout{display:grid;grid-template-columns:1.05fr 1.15fr;gap:18px;align-items:start}
-    .bulk-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#f5f7fb;border:1px solid var(--line);margin-bottom:12px}
+    .bulk-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);margin-bottom:12px}
     .bulk-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:650}
     .bulk-left label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-    .topic-box{border:1px solid var(--line);border-radius:14px;background:#fafcff;margin-bottom:12px;overflow:hidden}
+    .topic-box{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);margin-bottom:12px;overflow:hidden}
     .topic-box:last-child{margin-bottom:0}
-    .topic-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#f3f6fc;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .topic-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--paper-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
     .topic-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
     .topic-title-wrap b{font-size:15px;color:var(--ink)}
-    .topic-body{padding:6px 14px;background:#fff}
+    .topic-body{padding:6px 14px;background:var(--paper)}
     .question-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .question-row:last-child{border:0}
     .q-check-wrap{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
@@ -127,32 +169,36 @@
     .row-actions button{padding:6px 10px;font-size:12px}
     .auth-tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
     .auth-tabs button{flex:1}
-    .mat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+    .mat-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
     .mat-meta{font-size:12px;color:var(--muted);margin-top:6px}
     .mat-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
     .mat-link{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;background:var(--blue2);color:var(--blue);font-size:13px;font-weight:700;text-decoration:none}
     .nick-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .nick-bar input{max-width:220px;padding:8px 11px;border:1px solid #dce2ec;border-radius:10px;background:#fff;color:var(--ink)}
-    .ai-studio{padding:18px;border:1px solid #d8e1ff;background:#fafcff;border-radius:16px}
+    .nick-bar input{max-width:220px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);color:var(--ink)}
+    .ai-studio{padding:18px;border:1px solid var(--line);background:var(--paper-2);border-radius:16px}
     .ai-top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
     .ai-kicker{font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--blue)}
     .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
     .mode-tabs button{padding:8px 12px;font-size:13px}
     .dist-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .dist-pill{padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12px;text-align:center}
+    .dist-pill{padding:9px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:12px;text-align:center}
     .dist-pill b{display:block;font-size:14px;color:var(--ink)}
     .preview-list{display:grid;gap:10px;margin:14px 0;max-height:460px;overflow:auto;padding-right:2px}
-    .preview-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px}
+    .preview-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:13px}
     .preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
-    .preview-grid input,.preview-grid select{padding:7px 9px;font-size:12px;border:1px solid #dce2ec;border-radius:8px;background:#fff;color:var(--ink)}
-    .opt-list{display:grid;gap:4px;margin-top:8px;font-size:12px;color:#39465e}
-    .opt-item{padding:5px 8px;border-radius:7px;background:#f6f8fc}
-    .opt-item.is-ans{background:#ebf8f1;color:#146c43;font-weight:700}
-    .status-banner{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eef3ff;color:#203d96;font-size:13px}
-    .status-banner.warn{background:#fff6ea;color:#935308}
-    .status-banner.ok{background:#edf9f2;color:#146c43}
+    .preview-grid input,.preview-grid select{padding:7px 9px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);color:var(--ink)}
+    .opt-list{display:grid;gap:4px;margin-top:8px;font-size:12px;color:var(--muted)}
+    .opt-item{padding:5px 8px;border-radius:7px;background:var(--paper-2)}
+    .opt-item.is-ans{background:rgba(22,134,83,.15);color:var(--green);font-weight:700}
+    .status-banner{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--blue2);color:var(--blue);font-size:13px;font-weight:550}
+    .status-banner.warn{background:rgba(217,119,6,.15);color:#d97706}
+    .status-banner.ok{background:rgba(22,134,83,.15);color:var(--green)}
     .empty{text-align:center;padding:30px;color:var(--muted)}
-    footer{text-align:center;color:#8993a5;font-size:12px;padding:32px 0 14px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:32px 0 14px}
+    @media(max-width:920px){
+      .home-main-grid{grid-template-columns:1fr}
+      .side-stack{position:static}
+    }
     @media(max-width:860px){
       .lms-layout{grid-template-columns:1fr}
       .lms-side-panel{position:static}
@@ -169,11 +215,30 @@
   <header class="top">
     <div class="brand" id="brandHome"><div class="logo">Q</div><span>QuizStudy</span></div>
     <div class="top-actions">
-      <button class="secondary" id="homeBtn">Trắc nghiệm</button>
+      <button class="secondary" id="homeBtn">Đề ôn tập</button>
+      <button class="secondary" id="videoNavBtn">Video</button>
+      <button class="secondary" id="wrongBankNavBtn">Câu sai (<span id="navWrongCount">0</span>)</button>
       <button class="secondary" id="materialsBtn">Tài liệu</button>
-      <button class="outline hidden" id="adminBtn">Tạo & Quản lý câu hỏi</button>
+      <button class="outline hidden" id="adminBtn">Ngân hàng & Tạo câu</button>
+      <button class="theme-btn" id="themeToggleBtn" title="Chuyển sáng / tối">🌙 Tối</button>
       <button class="outline" id="authNavBtn">Đăng nhập / Đăng ký</button>
-      <button class="secondary hidden" id="logoutNavBtn">Đăng xuất</button>
+
+      <div id="userMenuWrap" class="user-menu-wrap hidden">
+        <button type="button" class="user-chip-btn" id="userMenuBtn">
+          <span class="user-avatar-dot" id="userAvatarLetter">U</span>
+          <span id="userChipName">Tài khoản</span>
+          <span>▾</span>
+        </button>
+        <div id="userDropdown" class="user-dropdown hidden">
+          <div class="user-dd-head">
+            <b id="ddDisplayName">Thành viên</b>
+            <small id="ddAccountInfo"></small>
+          </div>
+          <button type="button" class="user-dd-item" id="ddHistoryBtn">🕒 Lịch sử làm bài</button>
+          <button type="button" class="user-dd-item" id="ddWrongBtn">✕ Câu sai của bạn</button>
+          <button type="button" class="user-dd-item danger-txt" id="logoutNavBtn">↩ Đăng xuất</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -182,11 +247,14 @@
       <div class="hero">
         <div class="eyebrow">Học tập chủ động · Ôn luyện mọi lúc</div>
         <h1>Kiến thức vững vàng bắt đầu từ mỗi câu hỏi.</h1>
-        <p>Chọn chủ đề trắc nghiệm để luyện tập hoặc truy cập kho tài liệu học tập chia sẻ từ giáo viên và học sinh.</p>
+        <p>Chọn chuyên đề trắc nghiệm để luyện tập, tạo đề tổng hợp ngẫu nhiên theo chủ đề, xem video ôn tập hoặc truy cập kho tài liệu.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="light" id="exploreBtn">Làm bài trắc nghiệm ↓</button>
-          <button class="outline" id="goMaterialsHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">Xem kho tài liệu →</button>
-          <button class="outline hidden" id="goStudioHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">+ Tạo câu hỏi AI</button>
+          <button class="light" id="exploreBtn">▶ Bắt đầu ôn tập</button>
+          <button class="outline" id="openRandomBuilderBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">⚡ Đề tổng hợp ngẫu nhiên</button>
+          <button class="outline" id="goWrongHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">✕ Câu sai (<span id="heroWrongCount">0</span>)</button>
+          <button class="outline" id="goVideoHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">▷ Video ôn tập</button>
+          <button class="outline" id="goMaterialsHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">Kho tài liệu →</button>
+          <button class="outline hidden" id="goStudioHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">+ Tạo câu hỏi</button>
         </div>
         <div class="stats">
           <div><b id="totalQuestions">0</b>Câu hỏi</div>
@@ -196,20 +264,149 @@
       </div>
 
       <div class="section-head">
-        <div><h2>Chủ đề ôn tập</h2><p>Chọn một chủ đề để mở màn hình làm bài trắc nghiệm riêng.</p></div>
-        <span class="pill">Công khai</span>
+        <div><h2>Chủ đề & Chuyên đề ôn tập</h2><p>Các mục cùng chủ đề được gộp chung; bấm vào từng chủ đề để làm bài hoặc tạo đề ngẫu nhiên toàn bộ câu hỏi trong chủ đề đó.</p></div>
+        <span class="pill" id="topicGroupCount">0 nhóm chủ đề</span>
       </div>
-      <div id="topicGrid" class="grid"><div class="panel empty">Đang tải chủ đề…</div></div>
+
+      <div class="home-main-grid">
+        <div id="topicGrid" class="grid"><div class="panel empty">Đang tải chủ đề…</div></div>
+
+        <aside class="side-stack">
+          <div class="side-card">
+            <h3>⚡ Đề tổng hợp ngẫu nhiên</h3>
+            <p>Gộp toàn bộ câu hỏi theo chủ đề hoặc mọi chủ đề, chọn số lượng câu và tạo đề ngẫu nhiên ngay.</p>
+            <div class="field" style="margin:0 0 10px">
+              <label>Phạm vi chủ đề</label>
+              <select id="randomGroupSelect">
+                <option value="__ALL__">Tất cả chủ đề</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0 0 12px">
+              <label>Số lượng câu hỏi</label>
+              <select id="randomCountSelect">
+                <option value="10">10 câu</option>
+                <option value="15">15 câu</option>
+                <option value="20" selected>20 câu</option>
+                <option value="30">30 câu</option>
+                <option value="9999">Tất cả câu trong chủ đề</option>
+              </select>
+            </div>
+            <button type="button" id="createRandomQuizBtn" style="width:100%">⚡ Tạo đề ngay</button>
+          </div>
+
+          <div class="side-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <h3 style="margin:0">✕ Câu làm sai</h3>
+              <span class="pill" id="sideWrongBadge">0 câu</span>
+            </div>
+            <p>Ôn lại những câu đã trả lời sai. Trả lời đúng thì câu tự rời danh sách.</p>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="secondary" id="sideReviewWrongBtn" style="flex:1;padding:9px 10px;font-size:13px">Xem lại</button>
+              <button type="button" id="sidePracticeWrongBtn" style="flex:1;padding:9px 10px;font-size:13px">Luyện lại</button>
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
 
-    <!-- MÀN HÌNH LÀM BÀI & XEM LẠI TRẮC NGHIỆM RIÊNG -->
+    <!-- MÀN HÌNH LÀM BÀI, 3 CÁCH LÀM & XEM LẠI TRẮC NGHIỆM RIÊNG -->
     <section id="quizSessionView" class="hidden view"></section>
+
+    <!-- MÀN HÌNH VIDEO ÔN TẬP & AI TẠO VIDEO + LỒNG TIẾNG -->
+    <section id="videoView" class="hidden view">
+      <div class="section-head">
+        <div>
+          <div class="ai-kicker">QUIZSTUDY · VIDEO ÔN TẬP AI & LỒNG TIẾNG</div>
+          <h2>Video ôn tập & Tạo video từ file / chủ đề</h2>
+          <p>Gửi file tài liệu (.pdf, .docx, .pptx, .txt, .md) hoặc nhập chủ đề để AI tạo slide tóm tắt, dựng video và lồng tiếng tự động.</p>
+        </div>
+        <button type="button" class="secondary" id="backFromVideoBtn">← Về đề ôn tập</button>
+      </div>
+
+      <div class="admin-layout">
+        <div class="panel">
+          <h3 style="margin-top:0">Gửi file / Chủ đề nhờ AI tạo video & lồng tiếng</h3>
+
+          <div class="field">
+            <label>Tên chủ đề / Bài học</label>
+            <input id="vidTopicInput" placeholder="Ví dụ: Chương 2 Giao diện người dùng Android, Xử lí ảnh số...">
+          </div>
+
+          <div class="field">
+            <label>Gửi file tài liệu để AI tạo video (.pdf, .docx, .pptx, .txt, .md)</label>
+            <div class="file-picker-row">
+              <button type="button" class="secondary" id="pickVidDocBtn" style="padding:8px 12px;font-size:13px">📎 Chọn file tài liệu</button>
+              <button type="button" class="danger" id="clearVidDocBtn" style="padding:8px 12px;font-size:13px">Xóa file</button>
+            </div>
+            <input id="vidDocInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md" multiple class="hidden">
+            <div id="vidDocStatus" class="muted" style="font-size:12px;margin-top:6px">Chưa gửi file (có thể gửi file hoặc nhập chủ đề/ghi chú).</div>
+          </div>
+
+          <div class="field">
+            <label>Nội dung tài liệu / Ghi chú kiến thức</label>
+            <textarea id="vidSourceText" style="min-height:110px" placeholder="Nội dung trích xuất từ file hoặc ghi chú kiến thức sẽ hiển thị tại đây..."></textarea>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="field" style="margin:0">
+              <label>Số phân cảnh (slide) video</label>
+              <select id="vidSlideCount">
+                <option value="3">3 phân cảnh</option>
+                <option value="5" selected>5 phân cảnh</option>
+                <option value="7">7 phân cảnh</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Lồng tiếng thuyết minh</label>
+              <select id="vidVoiceMode">
+                <option value="vi" selected>Lồng tiếng Việt tự động</option>
+                <option value="silent">Chỉ chạy slide (tắt lồng tiếng)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <button type="button" id="generateAiVideoBtn">🎬 Tạo video & lồng tiếng AI</button>
+            <button type="button" class="danger" id="stopAiVideoGenBtn" disabled>Ngừng tạo</button>
+            <button type="button" class="outline" id="saveVideoToLibraryBtn" disabled>Lưu vào danh sách video</button>
+          </div>
+
+          <div id="vidStatusBanner" class="status-banner hidden"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Trình phát video ôn tập có lồng tiếng</h3>
+          <div class="video-stage-wrap">
+            <canvas id="videoCanvas" width="960" height="540" class="video-canvas"></canvas>
+            <div class="video-controls-bar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="playVidBtn" style="padding:8px 14px;font-size:13px">▶ Phát & lồng tiếng</button>
+                <button type="button" class="secondary" id="pauseVidBtn" style="padding:8px 14px;font-size:13px">⏸ Tạm dừng</button>
+                <button type="button" class="secondary" id="restartVidBtn" style="padding:8px 14px;font-size:13px">↺ Phát lại</button>
+                <button type="button" class="outline" id="exportVidWebmBtn" style="padding:8px 14px;font-size:13px">⬇ Tải video (.webm)</button>
+              </div>
+              <span class="pill" id="vidSlideCounter">Chưa có kịch bản</span>
+            </div>
+          </div>
+          <div id="vidSlideChips" class="slide-chip-list"></div>
+          <div id="vidNarrationBox" class="panel" style="margin-top:12px;padding:12px 14px;font-size:13px">
+            <b>Lời lồng tiếng phân cảnh:</b>
+            <p id="vidNarrationText" class="muted" style="margin:4px 0 0">Gửi file tài liệu hoặc nhập chủ đề rồi nhấn "Tạo video & lồng tiếng AI".</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><h2>Danh sách video ôn tập đã lưu</h2><p>Chọn bất kỳ video nào để phát lại và nghe lồng tiếng ngay.</p></div>
+      </div>
+      <div id="savedVideosGrid" class="grid"></div>
+    </section>
 
     <section id="materialsView" class="hidden view">
       <div class="section-head">
         <div>
           <h2>Kho tài liệu học tập</h2>
-          <p>Mọi người đều có thể xem tài liệu. Đăng nhập để chia sẻ tài liệu hoặc tạo bộ câu hỏi ôn tập mới.</p>
+          <p>Tài khoản dùng email chuẩn có thể xem, đăng và quản lý tài liệu. Tài khoản email ảo chỉ được làm câu hỏi ôn tập.</p>
         </div>
         <div id="userRoleBadge"></div>
       </div>
@@ -273,7 +470,7 @@
       <div id="guestMatNotice" class="panel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div>
           <b>Bạn muốn đóng góp tài liệu hoặc câu hỏi trắc nghiệm?</b>
-          <div class="muted" style="font-size:13px">Đăng nhập hoặc tạo tài khoản học sinh để đăng tài liệu, tạo bộ câu hỏi AI và quản lý nội dung của bạn.</div>
+          <div class="muted" style="font-size:13px">Đăng ký bằng email chuẩn để dùng đầy đủ mọi tính năng (tài liệu, tạo câu hỏi AI/thủ công, video ôn tập).</div>
         </div>
         <button id="loginToPostMatBtn">Đăng nhập / Đăng ký ngay</button>
       </div>
@@ -289,11 +486,11 @@
       <div class="panel" style="max-width:460px;margin:20px auto">
         <div class="auth-tabs">
           <button type="button" id="tabLoginBtn">Đăng nhập</button>
-          <button type="button" class="secondary" id="tabRegisterBtn">Đăng ký học sinh</button>
+          <button type="button" class="secondary" id="tabRegisterBtn">Đăng ký</button>
         </div>
 
         <h3 id="authHeading" style="margin-top:0">Đăng nhập tài khoản</h3>
-        <p id="authSubtext" class="muted" style="font-size:13px;margin-top:-6px">Dùng cho cả học sinh và quản trị viên.</p>
+        <p id="authSubtext" class="muted" style="font-size:13px;margin-top:-6px">Đăng ký bằng email chuẩn để mở khóa toàn bộ tính năng; đăng ký nhanh bằng email ảo chỉ dùng làm câu hỏi ôn tập.</p>
 
         <div class="field">
           <label>Tên hoặc biệt danh hiển thị (không bắt buộc)</label>
@@ -308,7 +505,10 @@
           <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••">
         </div>
 
-        <button id="authSubmitBtn" style="width:100%;margin-top:6px">Đăng nhập</button>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <button type="button" id="authSubmitBtn" style="width:100%">Đăng nhập</button>
+          <button type="button" class="secondary" id="quickVirtualRegisterBtn" style="width:100%">⚡ Đăng ký nhanh bằng email ảo (chỉ làm câu hỏi ôn tập)</button>
+        </div>
         <p id="authMsg" class="muted" style="font-size:13px;margin-bottom:0"></p>
       </div>
     </section>
@@ -317,8 +517,8 @@
       <div class="section-head">
         <div>
           <div class="ai-kicker">QUIZSTUDY · BIÊN SOẠN CÂU HỎI</div>
-          <h2>TẠO & QUẢN LÝ CÂU HỎI BẰNG AI</h2>
-          <p>Mọi thành viên đều có thể tạo câu hỏi từ chủ đề bất kỳ hoặc từ tài liệu PDF, DOCX, PPTX; xem trước, chỉnh sửa và lưu vào ngân hàng QuizStudy.</p>
+          <h2>TẠO & QUẢN LÝ CÂU HỎI</h2>
+          <p>Tạo câu hỏi bằng AI (từ chủ đề hoặc nhiều file PDF, DOCX, PPTX) hoặc tạo thủ công từng câu, xem trước và lưu vào ngân hàng.</p>
         </div>
         <span id="studioRoleBadge" class="pill student">Thành viên</span>
       </div>
@@ -327,87 +527,140 @@
         <div class="panel">
           <div class="ai-studio">
             <div class="ai-top-bar">
-              <b>TẠO CÂU HỎI BẰNG AI (GEMINI)</b>
-              <span class="pill admin" id="aiEndpointBadge">AI Trực tuyến</span>
+              <b>BIÊN SOẠN CÂU HỎI</b>
+              <span class="pill admin" id="aiEndpointBadge">AI + Thủ công</span>
             </div>
-            <p class="muted" style="font-size:13px;margin:0 0 10px">
-              Mỗi câu hỏi gồm 4 phương án A–D, đáp án đúng và lời giải thích. Khi tạo từ tài liệu PDF, DOCX, PPTX, AI chỉ sử dụng kiến thức trong tài liệu và không tự ý mở rộng ngoài phạm vi.
-            </p>
 
             <div class="mode-tabs">
               <button type="button" id="modeTopicBtn">Tạo từ chủ đề</button>
               <button type="button" class="secondary" id="modeDocBtn">Tạo từ tài liệu PDF, DOCX, PPTX</button>
+              <button type="button" class="secondary" id="modeManualBtn">Tạo thủ công</button>
             </div>
 
-            <div class="field">
-              <label>Chủ đề / Môn học</label>
-              <input id="aiTopic" placeholder="Ví dụ: Toán 5, Tin học 10, Lịch sử 12, Sinh học...">
-            </div>
-
-            <div id="panelSourceTopic">
+            <!-- CHẾ ĐỘ TẠO THỦ CÔNG -->
+            <div id="panelSourceManual" class="hidden">
               <div class="field">
-                <label>Ghi chú hoặc trọng tâm kiến thức (tùy chọn)</label>
-                <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Nhập các chương, bài học hoặc dạng bài cụ thể muốn AI tập trung..."></textarea>
+                <label>Chuyên đề / Chủ đề</label>
+                <input id="manualCategory" placeholder="Ví dụ: 02.1 Giao diện người dùng phần 1">
               </div>
-            </div>
-
-            <div id="panelSourceDoc" class="hidden">
-              <div class="field">
-                <label>Tải một hoặc nhiều tài liệu (.pdf, .docx, .pptx — giữ Ctrl/Shift hoặc bấm Gắn thêm tệp)</label>
-                <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx" multiple class="hidden">
-                <div class="file-picker-row">
-                  <button type="button" class="secondary" id="pickDocBtn" style="padding:8px 12px;font-size:13px">Chọn tệp</button>
-                  <button type="button" class="outline" id="addMoreDocBtn" style="padding:8px 12px;font-size:13px">+ Gắn thêm tệp</button>
-                  <button type="button" class="danger" id="clearDocListBtn" style="padding:8px 12px;font-size:13px">Xóa danh sách tệp</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="field" style="margin:0">
+                  <label>Mức độ nhận thức</label>
+                  <select id="manualLevel">
+                    <option value="Nhận biết">Nhận biết</option>
+                    <option value="Thông hiểu" selected>Thông hiểu</option>
+                    <option value="Vận dụng">Vận dụng</option>
+                  </select>
                 </div>
-                <div id="loadedFilesList" class="attached-list"></div>
+                <div class="field" style="margin:0">
+                  <label>Đáp án đúng</label>
+                  <select id="manualCorrectIndex">
+                    <option value="0">Phương án A</option>
+                    <option value="1">Phương án B</option>
+                    <option value="2">Phương án C</option>
+                    <option value="3">Phương án D</option>
+                  </select>
+                </div>
               </div>
-              <div id="aiDocStatus" class="muted" style="font-size:12px;margin-bottom:8px">Chưa chọn tài liệu.</div>
               <div class="field">
-                <label>Nội dung tài liệu trích xuất (ưu tiên bám sát phạm vi này)</label>
-                <textarea id="aiExtractedText" style="min-height:110px" placeholder="Nội dung trích xuất từ một hoặc nhiều file PDF, DOCX, PPTX sẽ hiển thị tại đây..."></textarea>
+                <label>Nội dung câu hỏi</label>
+                <textarea id="manualQuestion" style="min-height:72px" placeholder="Nhập nội dung câu hỏi trắc nghiệm..."></textarea>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="field" style="margin:0"><label>Đáp án A</label><input id="manualOpt0" placeholder="Phương án A"></div>
+                <div class="field" style="margin:0"><label>Đáp án B</label><input id="manualOpt1" placeholder="Phương án B"></div>
+                <div class="field" style="margin:0"><label>Đáp án C</label><input id="manualOpt2" placeholder="Phương án C"></div>
+                <div class="field" style="margin:0"><label>Đáp án D</label><input id="manualOpt3" placeholder="Phương án D"></div>
+              </div>
+              <div class="field">
+                <label>Lời giải thích (tùy chọn)</label>
+                <input id="manualExplanation" placeholder="Giải thích ngắn gọn vì sao đáp án đúng...">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button type="button" id="addManualToDraftBtn">+ Thêm vào danh sách xem trước</button>
+                <button type="button" class="outline" id="saveManualDirectBtn">Lưu thẳng vào ngân hàng</button>
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <div class="field" style="margin:0">
-                <label>Số lượng câu hỏi</label>
-                <select id="aiQuestionCount">
-                  <option value="5">5 câu</option>
-                  <option value="10" selected>10 câu</option>
-                  <option value="15">15 câu</option>
-                  <option value="20">20 câu</option>
-                  <option value="30">30 câu</option>
-                </select>
+            <!-- CHẾ ĐỘ TẠO BẰNG AI (CHỦ ĐỀ & TÀI LIỆU) -->
+            <div id="panelAiBuilder">
+              <p class="muted" style="font-size:13px;margin:0 0 10px">
+                Mỗi câu hỏi gồm 4 phương án A–D, đáp án đúng và lời giải thích. Khi tạo từ tài liệu PDF, DOCX, PPTX, AI chỉ sử dụng kiến thức trong tài liệu và không tự ý mở rộng ngoài phạm vi.
+              </p>
+
+              <div class="field">
+                <label>Chủ đề / Môn học</label>
+                <input id="aiTopic" placeholder="Ví dụ: Toán 5, Tin học 10, Lịch sử 12, Sinh học...">
               </div>
-              <div class="field" style="margin:0">
-                <label>Mức độ nhận thức</label>
-                <select id="aiCognitiveMode">
-                  <option value="balanced" selected>Mặc định (30% Nhận biết – 40% Thông hiểu – 30% Vận dụng)</option>
-                  <option value="nhan_biet">100% Nhận biết</option>
-                  <option value="thong_hieu">100% Thông hiểu</option>
-                  <option value="van_dung">100% Vận dụng</option>
-                </select>
+
+              <div id="panelSourceTopic">
+                <div class="field">
+                  <label>Ghi chú hoặc trọng tâm kiến thức (tùy chọn)</label>
+                  <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Nhập các chương, bài học hoặc dạng bài cụ thể muốn AI tập trung..."></textarea>
+                </div>
+              </div>
+
+              <div id="panelSourceDoc" class="hidden">
+                <div class="field">
+                  <label>Tải một hoặc nhiều tài liệu (.pdf, .docx, .pptx — giữ Ctrl/Shift hoặc bấm Gắn thêm tệp)</label>
+                  <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx" multiple class="hidden">
+                  <div class="file-picker-row">
+                    <button type="button" class="secondary" id="pickDocBtn" style="padding:8px 12px;font-size:13px">Chọn tệp</button>
+                    <button type="button" class="outline" id="addMoreDocBtn" style="padding:8px 12px;font-size:13px">+ Gắn thêm tệp</button>
+                    <button type="button" class="danger" id="clearDocListBtn" style="padding:8px 12px;font-size:13px">Xóa danh sách tệp</button>
+                  </div>
+                  <div id="loadedFilesList" class="attached-list"></div>
+                </div>
+                <div id="aiDocStatus" class="muted" style="font-size:12px;margin-bottom:8px">Chưa chọn tài liệu.</div>
+                <div class="field">
+                  <label>Nội dung tài liệu trích xuất (ưu tiên bám sát phạm vi này)</label>
+                  <textarea id="aiExtractedText" style="min-height:110px" placeholder="Nội dung trích xuất từ một hoặc nhiều file PDF, DOCX, PPTX sẽ hiển thị tại đây..."></textarea>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="field" style="margin:0">
+                  <label>Số lượng câu hỏi</label>
+                  <select id="aiQuestionCount">
+                    <option value="5">5 câu</option>
+                    <option value="10" selected>10 câu</option>
+                    <option value="15">15 câu</option>
+                    <option value="20">20 câu</option>
+                    <option value="30">30 câu</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0">
+                  <label>Mức độ nhận thức</label>
+                  <select id="aiCognitiveMode">
+                    <option value="balanced" selected>Mặc định (30% Nhận biết – 40% Thông hiểu – 30% Vận dụng)</option>
+                    <option value="nhan_biet">100% Nhận biết</option>
+                    <option value="thong_hieu">100% Thông hiểu</option>
+                    <option value="van_dung">100% Vận dụng</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Phân bố mức độ nhận thức dự kiến</label>
+                <div class="dist-row">
+                  <div class="dist-pill"><b id="distNhanBiet">30%</b>Nhận biết</div>
+                  <div class="dist-pill"><b id="distThongHieu">40%</b>Thông hiểu</div>
+                  <div class="dist-pill"><b id="distVanDung">30%</b>Vận dụng</div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Endpoint máy chủ AI (Supabase Edge Function)</label>
+                <input id="aiProxyUrl" type="text">
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button type="button" id="runAiGenerateBtn">Tạo câu hỏi bằng AI</button>
+                <button type="button" class="danger" id="stopAiGenerateBtn" disabled>Ngừng tạo câu hỏi</button>
               </div>
             </div>
 
-            <div class="field">
-              <label>Phân bố mức độ nhận thức dự kiến</label>
-              <div class="dist-row">
-                <div class="dist-pill"><b id="distNhanBiet">30%</b>Nhận biết</div>
-                <div class="dist-pill"><b id="distThongHieu">40%</b>Thông hiểu</div>
-                <div class="dist-pill"><b id="distVanDung">30%</b>Vận dụng</div>
-              </div>
-            </div>
-
-            <div class="field">
-              <label>Endpoint máy chủ AI (Supabase Edge Function)</label>
-              <input id="aiProxyUrl" type="text">
-            </div>
-
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-              <button type="button" id="runAiGenerateBtn">Tạo câu hỏi bằng AI</button>
-              <button type="button" class="danger" id="stopAiGenerateBtn" disabled>Ngừng tạo câu hỏi</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
               <button type="button" class="secondary" id="clearAiDraftsBtn">Xóa danh sách nháp</button>
             </div>
 
@@ -449,7 +702,7 @@
       </div>
     </section>
   </main>
-  <footer>QuizStudy · Hệ thống ôn tập trắc nghiệm & chia sẻ tài liệu học tập</footer>
+  <footer>QuizStudy · Hệ thống ôn tập trắc nghiệm, video ôn tập & chia sẻ tài liệu học tập</footer>
 </div>
 
 <script type="module">
@@ -476,6 +729,8 @@
   let quizStartedAt = 0;
   let quizTimerInterval = null;
   let quizScreenMode = 'summary'; // 'summary' | 'taking' | 'review'
+  let quizAnswerMode = 'submit'; // 'submit' (1. làm xong có kết quả) | 'instant' (2. vừa làm vừa check kết quả)
+  let sessionSourceKind = 'topic'; // 'topic' | 'random_group' | 'wrong_bank'
   let reviewIndex = 0;
   let singleQuestionMode = true;
   let activeAttemptId = null;
@@ -483,12 +738,53 @@
   let materials = [], adminQuestions = [];
   let selectedQuestionIds = new Set();
   let collapsedTopics = new Set();
-  let currentUser = null, isAdmin = false, authMode = 'login';
+  let currentUser = null, isAdmin = false, isVirtualEmailUser = false, authMode = 'login';
   let droppedFile = null;
-  let aiSourceMode = 'topic';
+  let aiSourceMode = 'topic'; // 'topic' | 'doc' | 'manual'
   let loadedDocNames = [];
   let draftQuestions = [];
   let aiAbortController = null;
+
+  // Trạng thái Video ôn tập AI + lồng tiếng
+  let currentVideoScript = null;
+  let activeSlideIdx = 0;
+  let isPlayingVideo = false;
+  let videoAdvanceTimer = null;
+  let videoGenAbortController = null;
+
+  const VIRTUAL_DOMAINS = new Set([
+    'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com',
+    'yopmail.com', 'trashmail.com', 'getnada.com', 'mohmal.com', 'sharklasers.com',
+    'fakeinbox.com', 'temp-mail.org', 'ao.local', 'virtual.quizstudy.local'
+  ]);
+
+  function isStandardEmailAddress(email = '') {
+    const clean = String(email || '').trim().toLowerCase();
+    const match = clean.match(/^([a-z0-9._%+-]+)@([a-z0-9.-]+\.[a-z]{2,})$/i);
+    if (!match) return false;
+    const localPart = match[1];
+    const domainPart = match[2];
+    if (VIRTUAL_DOMAINS.has(domainPart)) return false;
+    if (/^(fake|temp|disposable|ao|ảo|guest|nhanh|test)[a-z0-9._-]*$/i.test(localPart)) return false;
+    return true;
+  }
+
+  function hasFullFeaturesAccess() {
+    return Boolean(currentUser) && !isVirtualEmailUser;
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    $('themeToggleBtn').textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+    localStorage.setItem('quizstudy_theme', isDark ? 'dark' : 'light');
+    if (currentVideoScript) drawVideoSlide(activeSlideIdx);
+  }
+
+  $('themeToggleBtn').onclick = () => {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    applyTheme(next);
+  };
 
   $('aiProxyUrl').value = localStorage.getItem('quizstudy_ai_endpoint') || DEFAULT_AI_PROXY_ENDPOINT;
   $('aiProxyUrl').onchange = () => {
@@ -502,6 +798,8 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
   }
+
+  function getOptions(q) { return Array.isArray(q.options) ? q.options : []; }
 
   function formatDuration(sec) {
     const s = Math.max(0, Math.floor(sec));
@@ -523,6 +821,98 @@
       weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
+  }
+
+  // Gộp chủ đề theo nhóm chung
+  function getTopicGroupName(category = '') {
+    const clean = String(category || 'Chưa phân loại').trim();
+    const numPrefixMatch = clean.match(/^(\d+(?:\.\d+)?)\s*[-–:.]\s*(.+)/);
+    if (numPrefixMatch) {
+      const words = numPrefixMatch[2].trim().split(/\s+/).slice(0, 3).join(' ');
+      return `Nhóm ${numPrefixMatch[1].split('.')[0]} · ${words}`;
+    }
+    const dashMatch = clean.match(/^([^:-–]+)\s*[-–:]\s*(.+)$/);
+    if (dashMatch && dashMatch[1].trim().length >= 3) {
+      return dashMatch[1].trim();
+    }
+    return clean;
+  }
+
+  function getGroupedTopicsList() {
+    const map = new Map();
+    for (const q of questions) {
+      const cat = (q.category || 'Chưa phân loại').trim();
+      const grp = getTopicGroupName(cat);
+      if (!map.has(grp)) {
+        map.set(grp, { groupName: grp, categories: new Set(), questions: [] });
+      }
+      const entry = map.get(grp);
+      entry.categories.add(cat);
+      entry.questions.push(q);
+    }
+    return [...map.values()].map(g => ({
+      groupName: g.groupName,
+      categories: [...g.categories],
+      questions: g.questions
+    }));
+  }
+
+  // Kho câu sai cá nhân
+  function getWrongBankKey() {
+    return `quizstudy_wrong_bank_${currentUser?.id || 'guest'}`;
+  }
+
+  function loadWrongBank() {
+    try {
+      const raw = localStorage.getItem(getWrongBankKey());
+      const arr = JSON.parse(raw || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveWrongBank(list) {
+    localStorage.setItem(getWrongBankKey(), JSON.stringify(list.slice(-150)));
+    updateWrongCounters();
+  }
+
+  function recordWrongQuestion(q) {
+    if (!q || !q.question) return;
+    const list = loadWrongBank();
+    const key = `${q.category || ''}::${q.question.trim()}`;
+    const existing = list.find(item => `${item.category || ''}::${item.question.trim()}` === key);
+    if (existing) {
+      existing.wrongCount = (existing.wrongCount || 1) + 1;
+      existing.updatedAt = Date.now();
+    } else {
+      list.unshift({
+        id: q.id || key,
+        category: q.category || 'Ôn tập',
+        question: q.question,
+        options: getOptions(q),
+        correct_index: Number(q.correct_index) || 0,
+        explanation: q.explanation || '',
+        cognitive_level: q.cognitive_level || '',
+        wrongCount: 1,
+        updatedAt: Date.now()
+      });
+    }
+    saveWrongBank(list);
+  }
+
+  function removeCorrectFromWrongBank(q) {
+    if (!q || !q.question) return;
+    const key = `${q.category || ''}::${q.question.trim()}`;
+    const filtered = loadWrongBank().filter(item => `${item.category || ''}::${item.question.trim()}` !== key);
+    saveWrongBank(filtered);
+  }
+
+  function updateWrongCounters() {
+    const c = loadWrongBank().length;
+    if ($('navWrongCount')) $('navWrongCount').textContent = c;
+    if ($('heroWrongCount')) $('heroWrongCount').textContent = c;
+    if ($('sideWrongBadge')) $('sideWrongBadge').textContent = `${c} câu`;
   }
 
   function getAttemptsKey(topic) {
@@ -553,8 +943,25 @@
     }
   }
 
+  function stopSpeechSynthesis() {
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
+
   function setAiStatus(msg, tone = 'info') {
     const el = $('aiStatusBanner');
+    if (!msg) {
+      el.className = 'status-banner hidden';
+      el.textContent = '';
+      return;
+    }
+    el.className = `status-banner ${tone === 'warn' ? 'warn' : tone === 'ok' ? 'ok' : ''}`;
+    el.textContent = msg;
+  }
+
+  function setVidStatus(msg, tone = 'info') {
+    const el = $('vidStatusBanner');
     if (!msg) {
       el.className = 'status-banner hidden';
       el.textContent = '';
@@ -598,6 +1005,7 @@
     if (localNick) return localNick;
     const metaNick = (currentUser.user_metadata?.display_name || currentUser.user_metadata?.nickname || '').trim();
     if (metaNick) return metaNick;
+    if (isVirtualEmailUser) return 'Tài khoản nhanh';
     return isAdmin ? 'Quản trị viên' : 'Học sinh';
   }
 
@@ -610,9 +1018,25 @@
     return clean;
   }
 
+  function notifyRestrictedVirtualAccount(featureName = 'tính năng này') {
+    alert(`Tài khoản đăng ký nhanh bằng email ảo chỉ được làm câu hỏi ôn tập. Hãy đăng ký bằng email chuẩn để dùng ${featureName}.`);
+  }
+
   function showView(viewId) {
     if (viewId !== 'quizSessionView') clearQuizTimer();
-    ['homeView', 'quizSessionView', 'materialsView', 'authView', 'adminView'].forEach(id => {
+    if (viewId !== 'videoView') {
+      isPlayingVideo = false;
+      if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
+      stopSpeechSynthesis();
+    }
+    $('userDropdown')?.classList.add('hidden');
+
+    if ((viewId === 'materialsView' || viewId === 'adminView' || viewId === 'videoView') && currentUser && isVirtualEmailUser) {
+      notifyRestrictedVirtualAccount('tính năng mở rộng của web');
+      viewId = 'homeView';
+    }
+
+    ['homeView', 'quizSessionView', 'videoView', 'materialsView', 'authView', 'adminView'].forEach(id => {
       $(id).classList.toggle('hidden', id !== viewId);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -622,42 +1046,85 @@
     const { data: { session } } = await db.auth.getSession();
     currentUser = session?.user || null;
     isAdmin = false;
+    isVirtualEmailUser = false;
 
     if (currentUser) {
-      const { data } = await db.from('admin_users').select('user_id').eq('user_id', currentUser.id).maybeSingle();
-      isAdmin = Boolean(data);
+      const email = (currentUser.email || '').trim().toLowerCase();
+      const markedVirtual = Boolean(currentUser.user_metadata?.is_virtual_email) ||
+        localStorage.getItem(`quizstudy_virtual_${currentUser.id}`) === '1';
+      isVirtualEmailUser = markedVirtual || !isStandardEmailAddress(email);
+
+      if (!isVirtualEmailUser) {
+        const { data } = await db.from('admin_users').select('user_id').eq('user_id', currentUser.id).maybeSingle();
+        isAdmin = Boolean(data);
+      }
     }
 
+    const fullAccess = hasFullFeaturesAccess();
     $('authNavBtn').classList.toggle('hidden', Boolean(currentUser));
-    $('logoutNavBtn').classList.toggle('hidden', !currentUser);
-    $('adminBtn').classList.toggle('hidden', !currentUser);
-    $('goStudioHeroBtn').classList.toggle('hidden', !currentUser);
+    $('userMenuWrap').classList.toggle('hidden', !currentUser);
+    $('adminBtn').classList.toggle('hidden', !fullAccess);
+    $('goStudioHeroBtn').classList.toggle('hidden', !fullAccess);
+    $('goVideoHeroBtn').classList.toggle('hidden', Boolean(currentUser) && isVirtualEmailUser);
+    $('videoNavBtn').classList.toggle('hidden', Boolean(currentUser) && isVirtualEmailUser);
+    $('materialsBtn').classList.toggle('hidden', Boolean(currentUser) && isVirtualEmailUser);
+    $('goMaterialsHeroBtn').classList.toggle('hidden', Boolean(currentUser) && isVirtualEmailUser);
 
-    $('materialFormPanel').classList.toggle('hidden', !currentUser);
-    $('nicknamePanel').classList.toggle('hidden', !currentUser);
+    $('materialFormPanel').classList.toggle('hidden', !fullAccess);
+    $('nicknamePanel').classList.toggle('hidden', !fullAccess);
     $('guestMatNotice').classList.toggle('hidden', Boolean(currentUser));
 
     if (currentUser) {
-      const currentNick = getActiveDisplayName();
-      $('nicknameInput').value = getStoredNickname(currentUser.id) || (currentUser.user_metadata?.display_name || '');
-      const roleHtml = isAdmin
-        ? `<span class="pill admin">Admin · ${escapeHtml(currentNick)}</span>`
-        : `<span class="pill student">Thành viên · ${escapeHtml(currentNick)}</span>`;
-      $('userRoleBadge').innerHTML = roleHtml;
-      $('studioRoleBadge').outerHTML = isAdmin
-        ? `<span id="studioRoleBadge" class="pill admin">Admin · Quản lý toàn bộ ngân hàng</span>`
-        : `<span id="studioRoleBadge" class="pill student">Thành viên · Quản lý câu hỏi của bạn</span>`;
-      $('bankHeading').textContent = isAdmin ? 'Ngân hàng câu hỏi QuizStudy' : 'Câu hỏi do bạn tạo';
+      const displayName = getActiveDisplayName();
+      $('userChipName').textContent = displayName;
+      $('userAvatarLetter').textContent = (displayName[0] || 'U').toUpperCase();
+      $('ddDisplayName').textContent = displayName;
+      $('ddAccountInfo').textContent = isVirtualEmailUser
+        ? `${currentUser.email || ''} · Email ảo (chỉ làm câu hỏi ôn tập)`
+        : `${currentUser.email || ''} · ${isAdmin ? 'Admin' : 'Email chuẩn'}`;
+
+      if (fullAccess) {
+        $('nicknameInput').value = getStoredNickname(currentUser.id) || (currentUser.user_metadata?.display_name || '');
+        const roleHtml = isAdmin
+          ? `<span class="pill admin">Admin · ${escapeHtml(displayName)}</span>`
+          : `<span class="pill student">Email chuẩn · ${escapeHtml(displayName)}</span>`;
+        $('userRoleBadge').innerHTML = roleHtml;
+        $('studioRoleBadge').className = isAdmin ? 'pill admin' : 'pill student';
+        $('studioRoleBadge').textContent = isAdmin ? 'Admin · Quản lý toàn bộ ngân hàng' : 'Thành viên · Email chuẩn';
+        $('bankHeading').textContent = isAdmin ? 'Ngân hàng câu hỏi QuizStudy' : 'Câu hỏi do bạn tạo';
+      }
     } else {
       $('nicknameStatus').textContent = '';
       $('userRoleBadge').innerHTML = `<span class="pill">Chế độ khách</span>`;
     }
 
+    updateWrongCounters();
     renderMaterials();
   }
 
+  $('userMenuBtn').onclick = e => {
+    e.stopPropagation();
+    $('userDropdown').classList.toggle('hidden');
+  };
+  document.addEventListener('click', e => {
+    if (!$('userMenuWrap')?.contains(e.target)) {
+      $('userDropdown')?.classList.add('hidden');
+    }
+  });
+
+  $('ddHistoryBtn').onclick = () => {
+    $('userDropdown').classList.add('hidden');
+    const firstTopic = questions[0]?.category || 'Ôn tập';
+    openTopicSummary(firstTopic);
+  };
+
+  $('ddWrongBtn').onclick = () => {
+    $('userDropdown').classList.add('hidden');
+    startWrongBankPractice(true);
+  };
+
   $('saveNicknameBtn').onclick = async () => {
-    if (!currentUser) return;
+    if (!hasFullFeaturesAccess()) return;
     const nick = $('nicknameInput').value.trim().slice(0, 40);
     setStoredNickname(currentUser.id, nick);
     await db.auth.updateUser({ data: { display_name: nick } });
@@ -670,11 +1137,11 @@
     $('authMsg').textContent = '';
     $('tabLoginBtn').className = mode === 'login' ? '' : 'secondary';
     $('tabRegisterBtn').className = mode === 'register' ? '' : 'secondary';
-    $('authHeading').textContent = mode === 'login' ? 'Đăng nhập tài khoản' : 'Đăng ký tài khoản học sinh';
+    $('authHeading').textContent = mode === 'login' ? 'Đăng nhập tài khoản' : 'Đăng ký tài khoản';
     $('authSubtext').textContent = mode === 'login'
-      ? 'Đăng nhập để chia sẻ tài liệu và tạo bộ câu hỏi trắc nghiệm.'
-      : 'Tạo tài khoản miễn phí để đăng tài liệu và tạo câu hỏi trắc nghiệm bằng AI.';
-    $('authSubmitBtn').textContent = mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản';
+      ? 'Đăng nhập bằng tài khoản đã đăng ký.'
+      : 'Đăng ký bằng email chuẩn để dùng đầy đủ tính năng; hoặc bấm Đăng ký nhanh bằng email ảo để chỉ làm câu hỏi ôn tập.';
+    $('authSubmitBtn').textContent = mode === 'login' ? 'Đăng nhập' : 'Đăng ký';
   }
 
   $('tabLoginBtn').onclick = () => setAuthMode('login');
@@ -686,6 +1153,11 @@
     const nick = $('authNickname').value.trim().slice(0, 40);
     if (!email || password.length < 6) {
       $('authMsg').textContent = 'Vui lòng nhập email hợp lệ và mật khẩu từ 6 ký tự trở lên.';
+      return;
+    }
+
+    if (authMode === 'register' && !isStandardEmailAddress(email)) {
+      $('authMsg').textContent = 'Email này có vẻ là email ảo/tạm. Hãy dùng email chuẩn hoặc bấm "Đăng ký nhanh bằng email ảo" bên dưới.';
       return;
     }
 
@@ -704,13 +1176,17 @@
         await db.auth.updateUser({ data: { display_name: nick } });
       }
       await syncAuthState();
-      showView('adminView');
-      await loadManageableQuestions();
+      if (hasFullFeaturesAccess()) {
+        showView('adminView');
+        await loadManageableQuestions();
+      } else {
+        showView('homeView');
+      }
     } else {
       const { data, error } = await db.auth.signUp({
         email,
         password,
-        options: nick ? { data: { display_name: nick } } : undefined
+        options: { data: { ...(nick ? { display_name: nick } : {}), is_virtual_email: false } }
       });
       $('authSubmitBtn').disabled = false;
       if (error) {
@@ -728,13 +1204,39 @@
     }
   };
 
+  $('quickVirtualRegisterBtn').onclick = async () => {
+    const nick = ($('authNickname').value.trim() || 'Người học nhanh').slice(0, 40);
+    const randCode = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const virtualEmail = `ao_${randCode}@virtual.quizstudy.local`;
+    const virtualPass = `Qs!${Math.random().toString(36).slice(2, 10)}9`;
+
+    $('quickVirtualRegisterBtn').disabled = true;
+    $('authMsg').textContent = 'Đang tạo tài khoản nhanh bằng email ảo...';
+
+    const { data, error } = await db.auth.signUp({
+      email: virtualEmail,
+      password: virtualPass,
+      options: { data: { display_name: nick, is_virtual_email: true } }
+    });
+
+    $('quickVirtualRegisterBtn').disabled = false;
+    if (error) {
+      $('authMsg').textContent = 'Không tạo được tài khoản nhanh: ' + error.message;
+      return;
+    }
+    if (data?.user?.id) {
+      localStorage.setItem(`quizstudy_virtual_${data.user.id}`, '1');
+      setStoredNickname(data.user.id, nick);
+    }
+    await syncAuthState();
+    showView('homeView');
+  };
+
   $('logoutNavBtn').onclick = async () => {
     await db.auth.signOut();
     await syncAuthState();
     showView('homeView');
   };
-
-  function getOptions(q) { return Array.isArray(q.options) ? q.options : []; }
 
   async function loadQuestions() {
     const { data, error } = await db.from('questions').select('*').eq('is_active', true).order('category').order('created_at');
@@ -747,33 +1249,122 @@
   }
 
   function renderTopics() {
+    const groups = getGroupedTopicsList();
     const cats = [...new Set(questions.map(q => q.category).filter(Boolean))];
     $('totalQuestions').textContent = questions.length;
     $('totalTopics').textContent = cats.length;
-    $('topicGrid').innerHTML = cats.length ? cats.map((c, i) => {
-      const count = questions.filter(q => q.category === c).length;
-      return `<button class="subject" data-topic="${escapeHtml(c)}">
-        <div><div class="symbol">${['📘', '💡', '🧠', '🎯'][i % 4]}</div><h3>${escapeHtml(c)}</h3><p>${count} câu hỏi · Trắc nghiệm</p></div>
-        <div style="margin-top:13px"><span class="pill">Bắt đầu ôn tập →</span></div>
+    $('topicGroupCount').textContent = `${groups.length} nhóm chủ đề`;
+
+    $('randomGroupSelect').innerHTML = [
+      `<option value="__ALL__">Tất cả chủ đề (${questions.length} câu)</option>`,
+      ...groups.map(g => `<option value="${escapeHtml(g.groupName)}">${escapeHtml(g.groupName)} (${g.questions.length} câu)</option>`)
+    ].join('');
+
+    $('topicGrid').innerHTML = groups.length ? groups.map((g, i) => {
+      const subCount = g.categories.length;
+      const subHint = subCount > 1 ? `Gộp ${subCount} mục · ` : '';
+      return `<button class="subject" data-group="${escapeHtml(g.groupName)}">
+        <div>
+          <div class="symbol">${['📘', '💡', '🧠', '🎯'][i % 4]}</div>
+          <h3>${escapeHtml(g.groupName)}</h3>
+          <p>${subHint}${g.questions.length} câu hỏi · Ôn tập & đề tổng hợp</p>
+        </div>
+        <div style="margin-top:13px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill">Làm bài →</span>
+        </div>
       </button>`;
     }).join('') : '<div class="panel empty">Chưa có câu hỏi nào được xuất bản.</div>';
 
-    document.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => openTopicSummary(b.dataset.topic)));
+    document.querySelectorAll('[data-group]').forEach(b => {
+      b.addEventListener('click', () => openTopicSummary(b.dataset.group));
+    });
   }
 
-  function openTopicSummary(topic) {
+  function getPoolForTopicOrGroup(name) {
+    const groups = getGroupedTopicsList();
+    const grpMatch = groups.find(g => g.groupName === name);
+    if (grpMatch) return grpMatch.questions;
+    return questions.filter(q => q.category === name);
+  }
+
+  function openTopicSummary(topicOrGroup) {
     clearQuizTimer();
-    quizTopic = topic;
+    quizTopic = topicOrGroup;
+    sessionSourceKind = 'topic';
     quizScreenMode = 'summary';
     activeAttemptId = null;
     showView('quizSessionView');
     renderQuizSessionView();
   }
 
+  function startRandomSynthesizedQuiz(groupKey, countLimit) {
+    const sourcePool = groupKey === '__ALL__' ? [...questions] : getPoolForTopicOrGroup(groupKey);
+    if (!sourcePool.length) {
+      alert('Chưa có câu hỏi nào trong phạm vi đã chọn.');
+      return;
+    }
+    const shuffled = [...sourcePool].sort(() => Math.random() - 0.5);
+    const picked = shuffled.slice(0, Math.min(Number(countLimit) || 20, shuffled.length));
+
+    quizTopic = groupKey === '__ALL__'
+      ? `Đề tổng hợp ngẫu nhiên · Tất cả chủ đề (${picked.length} câu)`
+      : `Đề tổng hợp ngẫu nhiên · ${groupKey} (${picked.length} câu)`;
+    sessionSourceKind = 'random_group';
+    quizQuestions = picked;
+    current = 0;
+    selected = {};
+    flagged = {};
+    singleQuestionMode = true;
+    quizScreenMode = 'taking';
+    quizStartedAt = Date.now();
+
+    clearQuizTimer();
+    quizTimerInterval = setInterval(() => {
+      const clockEl = $('liveQuizClock');
+      if (clockEl && quizScreenMode === 'taking') {
+        clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
+      }
+    }, 1000);
+
+    showView('quizSessionView');
+    renderQuizSessionView();
+  }
+
+  function startWrongBankPractice(autoStartTaking = true) {
+    const wrongList = loadWrongBank();
+    if (!wrongList.length) {
+      alert('Hiện chưa có câu hỏi nào trong danh sách câu sai.');
+      return;
+    }
+    quizTopic = `Đề luyện câu sai (${wrongList.length} câu)`;
+    sessionSourceKind = 'wrong_bank';
+    quizQuestions = [...wrongList].sort(() => Math.random() - 0.5);
+    current = 0;
+    selected = {};
+    flagged = {};
+    singleQuestionMode = true;
+    quizScreenMode = autoStartTaking ? 'taking' : 'summary';
+    quizStartedAt = Date.now();
+
+    clearQuizTimer();
+    if (autoStartTaking) {
+      quizTimerInterval = setInterval(() => {
+        const clockEl = $('liveQuizClock');
+        if (clockEl && quizScreenMode === 'taking') {
+          clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
+        }
+      }, 1000);
+    }
+
+    showView('quizSessionView');
+    renderQuizSessionView();
+  }
+
   function beginNewAttempt(topic) {
-    const pool = questions.filter(q => q.category === topic);
+    const pool = getPoolForTopicOrGroup(topic);
     if (!pool.length) return;
     quizTopic = topic;
+    sessionSourceKind = 'topic';
     quizQuestions = [...pool].sort(() => Math.random() - .5);
     current = 0;
     selected = {};
@@ -799,7 +1390,18 @@
     const endedAt = Date.now();
     const elapsedSec = Math.max(1, Math.round((endedAt - quizStartedAt) / 1000));
     const total = quizQuestions.length;
-    const correctCount = quizQuestions.filter((q, idx) => selected[idx] === Number(q.correct_index)).length;
+
+    let correctCount = 0;
+    quizQuestions.forEach((q, idx) => {
+      const isRight = selected[idx] === Number(q.correct_index);
+      if (isRight) {
+        correctCount += 1;
+        removeCorrectFromWrongBank(q);
+      } else if (Object.prototype.hasOwnProperty.call(selected, idx)) {
+        recordWrongQuestion(q);
+      }
+    });
+
     const score10 = total ? Number(((correctCount / total) * 10).toFixed(2)) : 0;
     const pct = total ? Math.round((correctCount / total) * 100) : 0;
 
@@ -853,17 +1455,19 @@
   function renderSingleQuestionCard(q, idx, isReviewMode) {
     const opts = getOptions(q);
     const userAns = selected[idx];
+    const hasAnswered = Object.prototype.hasOwnProperty.call(selected, idx);
     const rightAns = Number(q.correct_index);
     const isCorrect = userAns === rightAns;
     const isFlagged = Boolean(flagged[idx]);
+    const revealNow = isReviewMode || (quizAnswerMode === 'instant' && hasAnswered);
 
     let stateBadgeHtml = '';
-    if (isReviewMode) {
+    if (revealNow) {
       stateBadgeHtml = isCorrect
         ? `<span class="q-badge-state ok">Đúng</span>`
         : `<span class="q-badge-state bad">Chưa đúng</span>`;
     } else {
-      stateBadgeHtml = `<span class="q-badge-state">${Object.prototype.hasOwnProperty.call(selected, idx) ? 'Đã chọn đáp án' : 'Chưa trả lời'}</span>`;
+      stateBadgeHtml = `<span class="q-badge-state">${hasAnswered ? 'Đã chọn đáp án' : 'Chưa trả lời'}</span>`;
     }
 
     return `<div class="q-box" id="qCard_${idx}">
@@ -882,9 +1486,9 @@
         <div class="answers">
           ${opts.map((o, oIdx) => {
             let cls = 'answer';
-            if (!isReviewMode && userAns === oIdx) cls += ' selected';
-            if (isReviewMode && oIdx === rightAns) cls += ' correct';
-            if (isReviewMode && userAns === oIdx && oIdx !== rightAns) cls += ' wrong';
+            if (!revealNow && userAns === oIdx) cls += ' selected';
+            if (revealNow && oIdx === rightAns) cls += ' correct';
+            if (revealNow && userAns === oIdx && oIdx !== rightAns) cls += ' wrong';
             const disabledAttr = isReviewMode ? 'disabled' : '';
             return `<button type="button" class="${cls}" data-pick-q="${idx}" data-pick-o="${oIdx}" ${disabledAttr}>
               <span class="letter">${'ABCD'[oIdx]}</span>
@@ -892,7 +1496,7 @@
             </button>`;
           }).join('')}
         </div>
-        ${isReviewMode ? `<div class="feedback ${isCorrect ? 'good' : 'bad'}">
+        ${revealNow ? `<div class="feedback ${isCorrect ? 'good' : 'bad'}">
           <b>${isCorrect ? 'Chính xác!' : `Chưa chính xác — Đáp án đúng là ${'ABCD'[rightAns] ?? ''}.`}</b>
           ${q.explanation ? `<div style="margin-top:4px">${escapeHtml(q.explanation)}</div>` : ''}
         </div>` : ''}
@@ -915,17 +1519,19 @@
     </div>`;
 
     if (quizScreenMode === 'summary') {
+      const poolCount = getPoolForTopicOrGroup(quizTopic).length;
       const bestScore = attempts.length ? Math.max(...attempts.map(a => Number(a.score10) || 0)).toFixed(2) : null;
       const latestId = attempts.length ? attempts[attempts.length - 1].id : null;
 
       container.innerHTML = `${topBarHtml}
         <h2 class="quiz-page-title">${escapeHtml(quizTopic)}</h2>
         <div class="summary-info-box">
-          <div><b>Số câu hỏi trong lượt ôn:</b> ${questions.filter(q => q.category === quizTopic).length} câu trắc nghiệm (4 phương án A–D)</div>
+          <div><b>Số câu hỏi trong chủ đề:</b> ${poolCount} câu trắc nghiệm (4 phương án A–D)</div>
           <div style="margin-top:4px"><b>Phương thức tính điểm:</b> Lần cao nhất${bestScore !== null ? ` (${bestScore} / 10,00)` : ''}</div>
         </div>
-        <div style="margin-bottom:24px;display:flex;gap:10px;flex-wrap:wrap">
+        <div style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap">
           <button type="button" id="startAttemptBtn">${attempts.length ? 'Làm lại bài' : 'Bắt đầu làm bài'}</button>
+          <button type="button" class="outline" id="synthAllTopicBtn">⚡ Đề tổng hợp ngẫu nhiên chủ đề này</button>
         </div>
         <h3 style="margin:0 0 12px;font-size:18px">Tổng kết lần kiểm tra trước đó của bạn:</h3>
         ${attempts.length ? `<div class="summary-table-wrap">
@@ -951,6 +1557,7 @@
 
       $('backToTopicsBtn').onclick = () => showView('homeView');
       $('startAttemptBtn').onclick = () => beginNewAttempt(quizTopic);
+      $('synthAllTopicBtn').onclick = () => startRandomSynthesizedQuiz(quizTopic, 9999);
       container.querySelectorAll('[data-review-attempt]').forEach(btn => {
         btn.onclick = () => openAttemptReview(btn.dataset.reviewAttempt);
       });
@@ -965,13 +1572,28 @@
       let cls = 'q-nav-btn';
       if (idx === focusIdx) cls += ' active';
       if (flagged[idx]) cls += ' flagged';
+      const hasAns = Object.prototype.hasOwnProperty.call(selected, idx);
       if (isReview) {
         cls += selected[idx] === Number(q.correct_index) ? ' answered' : ' wrong-review';
-      } else if (Object.prototype.hasOwnProperty.call(selected, idx)) {
+      } else if (quizAnswerMode === 'instant' && hasAns) {
+        cls += selected[idx] === Number(q.correct_index) ? ' answered' : ' wrong-review';
+      } else if (hasAns) {
         cls += ' answered';
       }
       return `<button type="button" class="${cls}" data-jump-q="${idx}">${idx + 1}</button>`;
     }).join('');
+
+    const modeSelectorHtml = !isReview ? `
+      <div class="mode-selector-grid">
+        <button type="button" class="mode-card ${quizAnswerMode === 'submit' ? 'active' : ''}" id="setModeSubmitBtn">
+          <b>1. Làm xong mới có kết quả</b>
+          <small>Tập trung làm hết bài, nộp bài mới chấm điểm và hiện đáp án.</small>
+        </button>
+        <button type="button" class="mode-card ${quizAnswerMode === 'instant' ? 'active' : ''}" id="setModeInstantBtn">
+          <b>2. Vừa làm vừa check kết quả</b>
+          <small>Chọn đáp án là kiểm tra đúng/sai và xem giải thích ngay.</small>
+        </button>
+      </div>` : '';
 
     const summaryHeaderHtml = isReview && currentAttempt ? `
       <table class="meta-kv-table">
@@ -999,6 +1621,7 @@
 
     container.innerHTML = `${topBarHtml}
       <h2 class="quiz-page-title">${escapeHtml(quizTopic)}</h2>
+      ${modeSelectorHtml}
       ${summaryHeaderHtml}
       <div class="lms-layout">
         <div>
@@ -1019,6 +1642,26 @@
       </div>`;
 
     $('backToTopicsBtn').onclick = () => showView('homeView');
+
+    if ($('setModeSubmitBtn')) {
+      $('setModeSubmitBtn').onclick = () => {
+        quizAnswerMode = 'submit';
+        renderQuizSessionView();
+      };
+    }
+    if ($('setModeInstantBtn')) {
+      $('setModeInstantBtn').onclick = () => {
+        quizAnswerMode = 'instant';
+        Object.entries(selected).forEach(([qIdxStr, chosen]) => {
+          const qObj = quizQuestions[Number(qIdxStr)];
+          if (qObj) {
+            if (chosen === Number(qObj.correct_index)) removeCorrectFromWrongBank(qObj);
+            else recordWrongQuestion(qObj);
+          }
+        });
+        renderQuizSessionView();
+      };
+    }
 
     container.querySelectorAll('[data-jump-q]').forEach(btn => {
       btn.onclick = () => {
@@ -1046,6 +1689,11 @@
         const qIdx = Number(btn.dataset.pickQ);
         const oIdx = Number(btn.dataset.pickO);
         selected[qIdx] = oIdx;
+        const qObj = quizQuestions[qIdx];
+        if (qObj) {
+          if (oIdx === Number(qObj.correct_index)) removeCorrectFromWrongBank(qObj);
+          else recordWrongQuestion(qObj);
+        }
         renderQuizSessionView();
       };
     });
@@ -1074,7 +1722,7 @@
     }
 
     if ($('backSummaryFromTakeBtn')) {
-      $('backSummaryFromTakeBtn').onclick = () => openTopicSummary(quizTopic);
+      $('backSummaryFromTakeBtn').onclick = () => showView('homeView');
     }
 
     if ($('submitQuizBtn')) {
@@ -1098,9 +1746,505 @@
     }
 
     if ($('finishReviewBtn')) {
-      $('finishReviewBtn').onclick = () => openTopicSummary(quizTopic);
+      $('finishReviewBtn').onclick = () => {
+        if (sessionSourceKind === 'topic') openTopicSummary(quizTopic);
+        else showView('homeView');
+      };
     }
   }
+
+  // Trích xuất nhiều định dạng tài liệu cho cả Ngân hàng AI và Video AI
+  async function extractPdfText(file) {
+    if (!window.pdfjsLib) throw new Error('Chưa tải được thư viện đọc PDF.');
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const chunks = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+      if (pageText) chunks.push(pageText);
+    }
+    return chunks.join('\n');
+  }
+
+  async function extractDocxText(file) {
+    if (!window.mammoth) throw new Error('Chưa tải được thư viện đọc DOCX.');
+    const buf = await file.arrayBuffer();
+    const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+    return (res.value || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  async function extractPptxText(file) {
+    if (!window.JSZip) throw new Error('Chưa tải được thư viện đọc PPTX.');
+    const buf = await file.arrayBuffer();
+    const zip = await window.JSZip.loadAsync(buf);
+    const slideFiles = Object.keys(zip.files)
+      .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+      .sort((a, b) => Number(a.match(/slide(\d+)\.xml/i)?.[1] || 0) - Number(b.match(/slide(\d+)\.xml/i)?.[1] || 0));
+
+    const slideTexts = [];
+    for (const sPath of slideFiles) {
+      const xmlStr = await zip.file(sPath).async('string');
+      const xmlDoc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      const tNodes = [...xmlDoc.getElementsByTagNameNS('*', 't')];
+      const txt = tNodes.map(n => n.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+      if (txt) slideTexts.push(txt);
+    }
+    return slideTexts.join('\n');
+  }
+
+  async function extractAnyStudyFileText(file) {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.pdf')) return await extractPdfText(file);
+    if (lower.endsWith('.docx')) return await extractDocxText(file);
+    if (lower.endsWith('.pptx')) return await extractPptxText(file);
+    if (lower.endsWith('.txt') || lower.endsWith('.md')) return await file.text();
+    throw new Error(`File "${file.name}" không hỗ trợ.`);
+  }
+
+  // Video ôn tập: gửi file + tạo kịch bản slide & lồng tiếng
+  function getSavedVideos() {
+    try {
+      const raw = localStorage.getItem('quizstudy_ai_videos_v1');
+      const arr = JSON.parse(raw || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveVideoItem(item) {
+    const list = getSavedVideos();
+    list.unshift(item);
+    localStorage.setItem('quizstudy_ai_videos_v1', JSON.stringify(list.slice(0, 20)));
+    renderSavedVideos();
+  }
+
+  function renderSavedVideos() {
+    const grid = $('savedVideosGrid');
+    if (!grid) return;
+    const list = getSavedVideos();
+    if (!list.length) {
+      grid.innerHTML = '<div class="panel empty" style="grid-column:1/-1">Chưa có video ôn tập nào được lưu. Gửi file hoặc nhập chủ đề ở trên để tạo video mới.</div>';
+      return;
+    }
+    grid.innerHTML = list.map((v, idx) => `<div class="video-card">
+      <div>
+        <span class="pill admin">${(v.slides || []).length} phân cảnh</span>
+        <h3 style="margin:8px 0 4px;font-size:16px">${escapeHtml(v.title)}</h3>
+        <div class="muted" style="font-size:12px">Nguồn: ${escapeHtml(v.sourceLabel || 'Chủ đề ôn tập')}</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button type="button" style="padding:8px 12px;font-size:12px" data-load-vid="${idx}">▶ Phát video</button>
+        <button type="button" class="danger" style="padding:8px 10px;font-size:12px" data-del-vid="${idx}">Xóa</button>
+      </div>
+    </div>`).join('');
+
+    grid.querySelectorAll('[data-load-vid]').forEach(btn => {
+      btn.onclick = () => {
+        const v = getSavedVideos()[Number(btn.dataset.loadVid)];
+        if (v) {
+          currentVideoScript = v;
+          activeSlideIdx = 0;
+          $('saveVideoToLibraryBtn').disabled = false;
+          renderVideoSlideChips();
+          drawVideoSlide(0);
+          playVideoSequence(0);
+        }
+      };
+    });
+
+    grid.querySelectorAll('[data-del-vid]').forEach(btn => {
+      btn.onclick = () => {
+        const list = getSavedVideos();
+        list.splice(Number(btn.dataset.delVid), 1);
+        localStorage.setItem('quizstudy_ai_videos_v1', JSON.stringify(list));
+        renderSavedVideos();
+      };
+    });
+  }
+
+  function drawVideoSlide(idx) {
+    const canvas = $('videoCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const isDark = document.body.classList.contains('dark');
+
+    ctx.clearRect(0, 0, w, h);
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    if (isDark) {
+      bgGrad.addColorStop(0, '#1e1035');
+      bgGrad.addColorStop(1, '#3b1557');
+    } else {
+      bgGrad.addColorStop(0, '#152a5c');
+      bgGrad.addColorStop(1, '#2b54c9');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    if (!currentVideoScript || !currentVideoScript.slides?.length) {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('QuizStudy · Video Ôn Tập & Lồng Tiếng AI', 64, 140);
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.fillText('Gửi file tài liệu hoặc nhập chủ đề bên trái để tạo video.', 64, 185);
+      return;
+    }
+
+    const slide = currentVideoScript.slides[idx] || currentVideoScript.slides[0];
+    const totalSlides = currentVideoScript.slides.length;
+
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(64, 46, w - 128, 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px Inter, sans-serif';
+    ctx.fillText(`${currentVideoScript.title}  ·  Phân cảnh ${idx + 1}/${totalSlides}`, 82, 73);
+
+    ctx.font = 'bold 34px Inter, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(slide.heading || `Nội dung ${idx + 1}`, 64, 142);
+
+    ctx.font = '21px Inter, sans-serif';
+    let yPos = 200;
+    for (const b of (slide.bullets || [])) {
+      const wrapped = wrapCanvasText(ctx, `• ${b}`, w - 140);
+      for (const line of wrapped) {
+        if (yPos > h - 90) break;
+        ctx.fillStyle = '#f1f5ff';
+        ctx.fillText(line, 74, yPos);
+        yPos += 33;
+      }
+      yPos += 8;
+    }
+
+    const prog = (idx + 1) / totalSlides;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(64, h - 38, w - 128, 8);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(64, h - 38, (w - 128) * prog, 8);
+
+    $('vidSlideCounter').textContent = `Phân cảnh ${idx + 1} / ${totalSlides}`;
+    $('vidNarrationText').textContent = slide.narration || '';
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let currentLine = '';
+    for (const word of words) {
+      const testLine = currentLine ? `${currentLine} ${word}` : word;
+      if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = word;
+      } else {
+        currentLine = testLine;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+    return lines;
+  }
+
+  function renderVideoSlideChips() {
+    const wrap = $('vidSlideChips');
+    if (!currentVideoScript?.slides?.length) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = currentVideoScript.slides.map((s, idx) =>
+      `<button type="button" class="slide-chip ${idx === activeSlideIdx ? 'active' : ''}" data-slide-jump="${idx}">
+        ${idx + 1}. ${escapeHtml(s.heading || `Phần ${idx + 1}`)}
+      </button>`
+    ).join('');
+
+    wrap.querySelectorAll('[data-slide-jump]').forEach(btn => {
+      btn.onclick = () => {
+        activeSlideIdx = Number(btn.dataset.slideJump);
+        stopSpeechSynthesis();
+        if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
+        drawVideoSlide(activeSlideIdx);
+        renderVideoSlideChips();
+        if (isPlayingVideo) playVideoSequence(activeSlideIdx);
+      };
+    });
+  }
+
+  function speakNarrationText(text, onDone) {
+    const voiceMode = $('vidVoiceMode')?.value || 'vi';
+    if (voiceMode === 'silent' || !('speechSynthesis' in window) || !text) {
+      videoAdvanceTimer = setTimeout(onDone, 4200);
+      return;
+    }
+    stopSpeechSynthesis();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'vi-VN';
+    utter.rate = 1.0;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const viVoice = voices.find(v => /vi/i.test(v.lang));
+    if (viVoice) utter.voice = viVoice;
+
+    let finished = false;
+    const completeOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
+      onDone();
+    };
+    utter.onend = completeOnce;
+    utter.onerror = completeOnce;
+    videoAdvanceTimer = setTimeout(completeOnce, Math.max(4500, text.length * 68));
+    window.speechSynthesis.speak(utter);
+  }
+
+  function playVideoSequence(startIdx = activeSlideIdx) {
+    if (!currentVideoScript?.slides?.length) return;
+    isPlayingVideo = true;
+    activeSlideIdx = startIdx;
+    drawVideoSlide(activeSlideIdx);
+    renderVideoSlideChips();
+
+    const step = idx => {
+      if (!isPlayingVideo) return;
+      if (idx >= currentVideoScript.slides.length) {
+        isPlayingVideo = false;
+        return;
+      }
+      activeSlideIdx = idx;
+      drawVideoSlide(idx);
+      renderVideoSlideChips();
+      const slide = currentVideoScript.slides[idx];
+      speakNarrationText(slide.narration || slide.heading || '', () => {
+        if (!isPlayingVideo) return;
+        step(idx + 1);
+      });
+    };
+    step(startIdx);
+  }
+
+  $('playVidBtn').onclick = () => playVideoSequence(activeSlideIdx);
+  $('pauseVidBtn').onclick = () => {
+    isPlayingVideo = false;
+    if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
+    stopSpeechSynthesis();
+  };
+  $('restartVidBtn').onclick = () => playVideoSequence(0);
+
+  $('exportVidWebmBtn').onclick = async () => {
+    if (!currentVideoScript?.slides?.length) {
+      alert('Hãy tạo video ôn tập trước khi tải file.');
+      return;
+    }
+    const canvas = $('videoCanvas');
+    if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+      alert('Trình duyệt của bạn chưa hỗ trợ xuất trực tiếp .webm từ canvas.');
+      return;
+    }
+    isPlayingVideo = false;
+    stopSpeechSynthesis();
+    if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
+
+    const stream = canvas.captureStream(25);
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(currentVideoScript.title || 'video-on-tap').replace(/[^\w\-]+/g, '_')}.webm`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setVidStatus('Đã xuất file video ôn tập (.webm).', 'ok');
+    };
+
+    recorder.start();
+    setVidStatus('Đang ghi hình các phân cảnh video (.webm)...', 'info');
+    for (let i = 0; i < currentVideoScript.slides.length; i++) {
+      activeSlideIdx = i;
+      drawVideoSlide(i);
+      renderVideoSlideChips();
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    recorder.stop();
+  };
+
+  $('pickVidDocBtn').onclick = () => {
+    $('vidDocInput').value = '';
+    $('vidDocInput').click();
+  };
+
+  $('clearVidDocBtn').onclick = () => {
+    $('vidDocInput').value = '';
+    $('vidSourceText').value = '';
+    $('vidDocStatus').textContent = 'Đã xóa file tài liệu đính kèm.';
+  };
+
+  $('vidDocInput').onchange = async e => {
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
+    $('vidDocStatus').textContent = `Đang đọc nội dung từ ${files.length} file...`;
+    const parts = [];
+    const names = [];
+    for (const f of files) {
+      try {
+        const txt = await extractAnyStudyFileText(f);
+        if (txt.trim()) {
+          parts.push(`[${f.name}]\n${txt.trim()}`);
+          names.push(f.name);
+        }
+      } catch (err) {
+        parts.push(`[${f.name}] (Lỗi đọc file: ${err.message})`);
+      }
+    }
+    if (parts.length) {
+      $('vidSourceText').value = parts.join('\n\n').slice(0, 30000);
+      if (!$('vidTopicInput').value.trim() && names.length) {
+        $('vidTopicInput').value = names[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      }
+    }
+    $('vidDocStatus').textContent = names.length ? `Đã gắn file: ${names.join(', ')}` : 'Không đọc được nội dung file.';
+  };
+
+  function buildFallbackVideoSlides(topic, sourceText, slideCount) {
+    const cleanSource = String(sourceText || '').replace(/\s+/g, ' ').trim();
+    const sentences = cleanSource
+      ? cleanSource.split(/(?<=[.!?。\n])\s+/).map(s => s.trim()).filter(s => s.length > 15)
+      : [];
+
+    const slides = [];
+    for (let i = 0; i < slideCount; i++) {
+      const chunk = sentences.slice(i * 2, i * 2 + 2);
+      const bullets = chunk.length
+        ? chunk.map(c => c.slice(0, 120))
+        : [
+            `Trọng tâm kiến thức phần ${i + 1} của chủ đề ${topic}`,
+            `Ghi nhớ định nghĩa, quy tắc và ví dụ minh họa cốt lõi`,
+            `Liên hệ làm bài tập trắc nghiệm để củng cố kiến thức`
+          ];
+      const heading = i === 0
+        ? `Tổng quan: ${topic}`
+        : i === slideCount - 1
+          ? `Tổng kết & ghi nhớ trọng tâm`
+          : `Nội dung trọng tâm phần ${i + 1}`;
+      const narration = `${heading}. ${bullets.join('. ')}.`;
+      slides.push({ heading, bullets, narration });
+    }
+    return slides;
+  }
+
+  async function requestAiVideoScript({ topic, sourceText, slideCount, signal }) {
+    const endpoint = ($('aiProxyUrl').value || DEFAULT_AI_PROXY_ENDPOINT).trim();
+    const { data: { session } } = await db.auth.getSession();
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify({
+        task: 'video_script',
+        topic,
+        document_text: sourceText,
+        slide_count: slideCount
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && Array.isArray(data.slides) && data.slides.length) {
+      return data.slides.slice(0, slideCount).map((s, idx) => ({
+        heading: String(s.heading || `Phân cảnh ${idx + 1}`).trim(),
+        bullets: Array.isArray(s.bullets) && s.bullets.length ? s.bullets.map(b => String(b).trim()) : [String(s.narration || '').trim()],
+        narration: String(s.narration || (Array.isArray(s.bullets) ? s.bullets.join('. ') : '') || s.heading || '').trim()
+      }));
+    }
+    return buildFallbackVideoSlides(topic, sourceText, slideCount);
+  }
+
+  $('stopAiVideoGenBtn').onclick = () => {
+    if (videoGenAbortController) {
+      videoGenAbortController.abort();
+      videoGenAbortController = null;
+    }
+    $('generateAiVideoBtn').disabled = false;
+    $('stopAiVideoGenBtn').disabled = true;
+    setVidStatus('Đã ngừng tạo video AI.', 'warn');
+  };
+
+  $('generateAiVideoBtn').onclick = async () => {
+    const topic = ($('vidTopicInput').value || '').trim();
+    const sourceText = ($('vidSourceText').value || '').trim();
+    const slideCount = Number($('vidSlideCount').value) || 5;
+
+    if (!topic && !sourceText) {
+      setVidStatus('Vui lòng nhập tên chủ đề hoặc gửi file tài liệu để tạo video.', 'warn');
+      return;
+    }
+
+    const title = topic || 'Video ôn tập tài liệu';
+    if (!topic) $('vidTopicInput').value = title;
+
+    videoGenAbortController = new AbortController();
+    $('generateAiVideoBtn').disabled = true;
+    $('stopAiVideoGenBtn').disabled = false;
+    setVidStatus('Đang dựng kịch bản phân cảnh & chuẩn bị lồng tiếng...', 'info');
+
+    try {
+      const slides = await requestAiVideoScript({
+        topic: title,
+        sourceText,
+        slideCount,
+        signal: videoGenAbortController.signal
+      });
+      const filesText = [...($('vidDocInput').files || [])].map(f => f.name).join(', ');
+      currentVideoScript = {
+        id: String(Date.now()),
+        title,
+        sourceLabel: filesText || (sourceText ? 'Nội dung tài liệu / ghi chú' : 'Chủ đề ôn tập'),
+        slides
+      };
+      activeSlideIdx = 0;
+      $('saveVideoToLibraryBtn').disabled = false;
+      renderVideoSlideChips();
+      drawVideoSlide(0);
+      setVidStatus(`Đã tạo video ${slides.length} phân cảnh. Nhấn "Phát & lồng tiếng" để nghe thuyết minh.`, 'ok');
+      playVideoSequence(0);
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        setVidStatus('Đã ngừng tạo video AI.', 'warn');
+      } else {
+        const slides = buildFallbackVideoSlides(title, sourceText, slideCount);
+        currentVideoScript = {
+          id: String(Date.now()),
+          title,
+          sourceLabel: sourceText ? 'Tài liệu đã gửi' : 'Chủ đề ôn tập',
+          slides
+        };
+        activeSlideIdx = 0;
+        $('saveVideoToLibraryBtn').disabled = false;
+        renderVideoSlideChips();
+        drawVideoSlide(0);
+        setVidStatus('Đã tạo video phân cảnh từ nội dung tài liệu/chủ đề và sẵn sàng lồng tiếng.', 'ok');
+        playVideoSequence(0);
+      }
+    } finally {
+      videoGenAbortController = null;
+      $('generateAiVideoBtn').disabled = false;
+      $('stopAiVideoGenBtn').disabled = true;
+    }
+  };
+
+  $('saveVideoToLibraryBtn').onclick = () => {
+    if (!currentVideoScript) return;
+    saveVideoItem({ ...currentVideoScript, id: String(Date.now()) });
+    setVidStatus('Đã lưu video vào danh sách video ôn tập.', 'ok');
+  };
 
   function updateFileBadge() {
     if (!droppedFile) {
@@ -1165,7 +2309,7 @@
     }
 
     $('materialGrid').innerHTML = list.map(m => {
-      const canModify = currentUser && (isAdmin || currentUser.id === m.author_id);
+      const canModify = hasFullFeaturesAccess() && (isAdmin || currentUser.id === m.author_id);
       const isMine = currentUser && currentUser.id === m.author_id;
       const openHref = m.file_url ? normalizeUrl(m.file_url) : '';
       const authorDisplay = formatAuthorLabel(m.author_email, m.author_id);
@@ -1212,6 +2356,7 @@
   $('resetMatBtn').onclick = resetMatForm;
 
   function editMaterial(id) {
+    if (!hasFullFeaturesAccess()) return;
     const m = materials.find(x => String(x.id) === String(id));
     if (!m) return;
     $('matEditId').value = m.id;
@@ -1229,6 +2374,7 @@
   }
 
   async function deleteMaterial(id) {
+    if (!hasFullFeaturesAccess()) return;
     if (!confirm('Bạn chắc chắn muốn xóa tài liệu này?')) return;
     const target = materials.find(x => String(x.id) === String(id));
     const { error } = await db.from('materials').delete().eq('id', id);
@@ -1239,7 +2385,10 @@
 
   $('materialForm').onsubmit = async e => {
     e.preventDefault();
-    if (!currentUser) return;
+    if (!hasFullFeaturesAccess()) {
+      notifyRestrictedVirtualAccount('đăng tài liệu');
+      return;
+    }
 
     const category = $('matCategory').value.trim();
     const title = $('matTitle').value.trim();
@@ -1288,7 +2437,7 @@
   };
 
   async function loadManageableQuestions() {
-    if (!currentUser) return;
+    if (!hasFullFeaturesAccess()) return;
     let query = db.from('questions').select('*').order('created_at', { ascending: false });
     if (!isAdmin) {
       query = query.eq('author_id', currentUser.id);
@@ -1497,12 +2646,93 @@
     aiSourceMode = mode;
     $('modeTopicBtn').className = mode === 'topic' ? '' : 'secondary';
     $('modeDocBtn').className = mode === 'doc' ? '' : 'secondary';
+    $('modeManualBtn').className = mode === 'manual' ? '' : 'secondary';
+
+    $('panelSourceManual').classList.toggle('hidden', mode !== 'manual');
+    $('panelAiBuilder').classList.toggle('hidden', mode === 'manual');
     $('panelSourceTopic').classList.toggle('hidden', mode !== 'topic');
     $('panelSourceDoc').classList.toggle('hidden', mode !== 'doc');
   }
 
   $('modeTopicBtn').onclick = () => setAiSourceMode('topic');
   $('modeDocBtn').onclick = () => setAiSourceMode('doc');
+  $('modeManualBtn').onclick = () => setAiSourceMode('manual');
+
+  function collectManualDraftItem() {
+    const category = ($('manualCategory').value || $('aiTopic').value || 'Ôn tập chủ đề').trim();
+    const cognitive_level = $('manualLevel').value || 'Thông hiểu';
+    const correct_index = Number($('manualCorrectIndex').value) || 0;
+    const question = ($('manualQuestion').value || '').trim();
+    const opts = [0, 1, 2, 3].map(i => ($(`manualOpt${i}`).value || '').trim());
+    const explanation = ($('manualExplanation').value || '').trim();
+
+    if (!question) {
+      setAiStatus('Vui lòng nhập nội dung câu hỏi thủ công.', 'warn');
+      return null;
+    }
+    if (opts.some(o => !o)) {
+      setAiStatus('Vui lòng nhập đủ cả 4 phương án A, B, C, D.', 'warn');
+      return null;
+    }
+
+    return {
+      category,
+      cognitive_level,
+      question,
+      options: opts,
+      correct_index,
+      explanation,
+      is_active: true
+    };
+  }
+
+  function clearManualInputs() {
+    $('manualQuestion').value = '';
+    [0, 1, 2, 3].forEach(i => { $(`manualOpt${i}`).value = ''; });
+    $('manualExplanation').value = '';
+  }
+
+  $('addManualToDraftBtn').onclick = () => {
+    const item = collectManualDraftItem();
+    if (!item) return;
+    draftQuestions.push(item);
+    clearManualInputs();
+    renderDraftPreview();
+    setAiStatus('Đã thêm câu hỏi thủ công vào danh sách xem trước.', 'ok');
+  };
+
+  $('saveManualDirectBtn').onclick = async () => {
+    if (!hasFullFeaturesAccess()) {
+      notifyRestrictedVirtualAccount('lưu câu hỏi vào ngân hàng');
+      return;
+    }
+    const item = collectManualDraftItem();
+    if (!item) return;
+    $('saveManualDirectBtn').disabled = true;
+    const row = {
+      category: item.category,
+      question: item.question,
+      options: item.options,
+      correct_index: item.correct_index,
+      explanation: item.explanation,
+      is_active: true,
+      author_id: currentUser.id,
+      cognitive_level: item.cognitive_level
+    };
+    let res = await db.from('questions').insert(row);
+    if (res.error && /cognitive_level/i.test(res.error.message || '')) {
+      const { cognitive_level, ...plain } = row;
+      res = await db.from('questions').insert(plain);
+    }
+    $('saveManualDirectBtn').disabled = false;
+    if (res.error) {
+      setAiStatus('Lỗi lưu câu hỏi thủ công: ' + res.error.message, 'warn');
+      return;
+    }
+    clearManualInputs();
+    setAiStatus('Đã lưu thẳng câu hỏi thủ công vào ngân hàng!', 'ok');
+    await Promise.all([loadManageableQuestions(), loadQuestions()]);
+  };
 
   function updateDistributionBadge() {
     const mode = $('aiCognitiveMode').value;
@@ -1543,54 +2773,6 @@
     return seq.slice(0, count);
   }
 
-  async function extractPdfText(file) {
-    if (!window.pdfjsLib) throw new Error('Chưa tải được thư viện đọc PDF.');
-    const buf = await file.arrayBuffer();
-    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-    const chunks = [];
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const pageText = content.items.map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
-      if (pageText) chunks.push(pageText);
-    }
-    return chunks.join('\n');
-  }
-
-  async function extractDocxText(file) {
-    if (!window.mammoth) throw new Error('Chưa tải được thư viện đọc DOCX.');
-    const buf = await file.arrayBuffer();
-    const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
-    return (res.value || '').replace(/\n{3,}/g, '\n\n').trim();
-  }
-
-  async function extractPptxText(file) {
-    if (!window.JSZip) throw new Error('Chưa tải được thư viện đọc PPTX.');
-    const buf = await file.arrayBuffer();
-    const zip = await window.JSZip.loadAsync(buf);
-    const slideFiles = Object.keys(zip.files)
-      .filter(name => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
-      .sort((a, b) => Number(a.match(/slide(\d+)\.xml/i)?.[1] || 0) - Number(b.match(/slide(\d+)\.xml/i)?.[1] || 0));
-
-    const slideTexts = [];
-    for (const sPath of slideFiles) {
-      const xmlStr = await zip.file(sPath).async('string');
-      const xmlDoc = new DOMParser().parseFromString(xmlStr, 'application/xml');
-      const tNodes = [...xmlDoc.getElementsByTagNameNS('*', 't')];
-      const txt = tNodes.map(n => n.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
-      if (txt) slideTexts.push(txt);
-    }
-    return slideTexts.join('\n');
-  }
-
-  async function extractSingleFileText(file) {
-    const lower = file.name.toLowerCase();
-    if (lower.endsWith('.pdf')) return await extractPdfText(file);
-    if (lower.endsWith('.docx')) return await extractDocxText(file);
-    if (lower.endsWith('.pptx')) return await extractPptxText(file);
-    throw new Error(`File "${file.name}" không hỗ trợ (chỉ hỗ trợ .pdf, .docx, .pptx).`);
-  }
-
   function openDocPicker(appendMode = false) {
     const input = $('aiDocInput');
     input.dataset.appendMode = appendMode ? '1' : '0';
@@ -1621,7 +2803,7 @@
 
     for (const file of files) {
       try {
-        const extracted = await extractSingleFileText(file);
+        const extracted = await extractAnyStudyFileText(file);
         if (extracted.trim()) {
           sections.push(`--- Tài liệu: ${file.name} ---\n${extracted.trim()}`);
           batchNames.push(file.name);
@@ -1760,7 +2942,7 @@
 
         <div class="opt-list">${optSummary}</div>
 
-        <input type="text" data-field="explanation" data-idx="${i}" value="${escapeHtml(item.explanation || '')}" placeholder="Lời giải thích" style="width:100%;margin-top:8px;padding:7px 9px;font-size:12px;border:1px solid #dce2ec;border-radius:8px;background:#fff;color:var(--ink)">
+        <input type="text" data-field="explanation" data-idx="${i}" value="${escapeHtml(item.explanation || '')}" placeholder="Lời giải thích" style="width:100%;margin-top:8px;padding:7px 9px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);color:var(--ink)">
       </div>`;
     }).join('');
 
@@ -1800,8 +2982,8 @@
   };
 
   $('runAiGenerateBtn').onclick = async () => {
-    if (!currentUser) {
-      setAiStatus('Vui lòng đăng nhập để sử dụng tính năng tạo câu hỏi AI.', 'warn');
+    if (!hasFullFeaturesAccess()) {
+      notifyRestrictedVirtualAccount('tạo câu hỏi bằng AI');
       return;
     }
 
@@ -1826,7 +3008,7 @@
     aiAbortController = new AbortController();
     $('runAiGenerateBtn').disabled = true;
     $('stopAiGenerateBtn').disabled = false;
-    setAiStatus('Gemini AI đang phân tích nội dung và tạo câu hỏi... (nhấn "Ngừng tạo câu hỏi" nếu muốn dừng)', 'info');
+    setAiStatus('AI đang phân tích nội dung và tạo câu hỏi... (nhấn "Ngừng tạo câu hỏi" nếu muốn dừng)', 'info');
 
     try {
       draftQuestions = await requestBackendAi({
@@ -1849,7 +3031,7 @@
         setAiStatus('Đã ngừng tạo câu hỏi.', 'warn');
       } else {
         setAiStatus(
-          `Không gọi được Gemini AI: ${err.message}. Hãy kiểm tra Edge Function "generate-questions" và biến GEMINI_API_KEY trên Supabase.`,
+          `Không gọi được máy chủ AI: ${err.message}. Hãy kiểm tra Edge Function "generate-questions" và biến GEMINI_API_KEY trên Supabase.`,
           'warn'
         );
       }
@@ -1867,7 +3049,10 @@
   };
 
   $('saveAllDraftsBtn').onclick = async () => {
-    if (!currentUser) return;
+    if (!hasFullFeaturesAccess()) {
+      notifyRestrictedVirtualAccount('lưu câu hỏi vào ngân hàng');
+      return;
+    }
     if (!draftQuestions.length) {
       setAiStatus('Chưa có câu hỏi nào để lưu.', 'warn');
       return;
@@ -1934,16 +3119,48 @@
 
   $('brandHome').onclick = $('homeBtn').onclick = () => showView('homeView');
   $('exploreBtn').onclick = () => $('topicGrid').scrollIntoView({ behavior: 'smooth' });
-  $('materialsBtn').onclick = $('goMaterialsHeroBtn').onclick = () => { showView('materialsView'); loadMaterials(); };
-  $('authNavBtn').onclick = $('loginToPostMatBtn').onclick = () => { setAuthMode('login'); showView('authView'); };
-  $('adminBtn').onclick = $('goStudioHeroBtn').onclick = async () => {
-    if (currentUser) {
-      showView('adminView');
-      await loadManageableQuestions();
+  $('openRandomBuilderBtn').onclick = () => $('randomGroupSelect').scrollIntoView({ behavior: 'smooth' });
+  $('createRandomQuizBtn').onclick = () => {
+    startRandomSynthesizedQuiz($('randomGroupSelect').value, $('randomCountSelect').value);
+  };
+  $('wrongBankNavBtn').onclick = $('goWrongHeroBtn').onclick = $('sideReviewWrongBtn').onclick = () => startWrongBankPractice(false);
+  $('sidePracticeWrongBtn').onclick = () => startWrongBankPractice(true);
+
+  $('videoNavBtn').onclick = $('goVideoHeroBtn').onclick = () => {
+    if (currentUser && isVirtualEmailUser) {
+      notifyRestrictedVirtualAccount('video ôn tập AI');
+      return;
     }
+    showView('videoView');
+    renderSavedVideos();
+    drawVideoSlide(activeSlideIdx);
+  };
+  $('backFromVideoBtn').onclick = () => showView('homeView');
+
+  $('materialsBtn').onclick = $('goMaterialsHeroBtn').onclick = () => {
+    if (currentUser && isVirtualEmailUser) {
+      notifyRestrictedVirtualAccount('kho tài liệu');
+      return;
+    }
+    showView('materialsView');
+    loadMaterials();
   };
 
+  $('authNavBtn').onclick = $('loginToPostMatBtn').onclick = () => { setAuthMode('login'); showView('authView'); };
+
+  $('adminBtn').onclick = $('goStudioHeroBtn').onclick = async () => {
+    if (!hasFullFeaturesAccess()) {
+      notifyRestrictedVirtualAccount('tạo và quản lý câu hỏi');
+      return;
+    }
+    showView('adminView');
+    await loadManageableQuestions();
+  };
+
+  applyTheme(localStorage.getItem('quizstudy_theme') || 'light');
   updateDistributionBadge();
+  renderSavedVideos();
+  drawVideoSlide(0);
   await syncAuthState();
   await Promise.all([loadQuestions(), loadMaterials()]);
 </script>
