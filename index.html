@@ -76,13 +76,24 @@
     .dropzone strong{display:block;color:var(--ink);margin-bottom:4px}
     .dropzone small{color:var(--muted);font-size:12px}
     .file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#e8f8f0;color:var(--green);font-size:13px;font-weight:650}
-    .admin-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
-    .question-row{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+    .admin-layout{display:grid;grid-template-columns:1.05fr 1.15fr;gap:18px;align-items:start}
+    .bulk-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#f5f7fb;border:1px solid var(--line);margin-bottom:12px}
+    .bulk-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:650}
+    .bulk-left label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+    .topic-box{border:1px solid var(--line);border-radius:14px;background:#fafcff;margin-bottom:12px;overflow:hidden}
+    .topic-box:last-child{margin-bottom:0}
+    .topic-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#f3f6fc;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .topic-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+    .topic-title-wrap b{font-size:15px;color:var(--ink)}
+    .topic-body{padding:6px 14px;background:#fff}
+    .question-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .question-row:last-child{border:0}
-    .question-row p{margin:0;font-weight:650}
-    .question-row small{color:var(--muted)}
+    .q-check-wrap{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
+    .q-check-wrap input[type="checkbox"]{margin-top:4px;width:16px;height:16px;flex-shrink:0;cursor:pointer}
+    .question-row p{margin:0;font-weight:650;font-size:14px}
+    .question-row small{color:var(--muted);font-size:12px}
     .row-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap}
-    .row-actions button{padding:7px 10px;font-size:12px}
+    .row-actions button{padding:6px 10px;font-size:12px}
     .auth-tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
     .auth-tabs button{flex:1}
     .mat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
@@ -187,7 +198,7 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
             <div class="field" style="margin:0">
               <label>Môn học / Chủ đề</label>
-              <input id="matCategory" required placeholder="Ví dụ: Tin học, Toán, Ngữ văn...">
+              <input id="matCategory" required placeholder="Ví dụ: Toán 5, Tin học, Ngữ văn...">
             </div>
             <div class="field" style="margin:0">
               <label>Tiêu đề tài liệu</label>
@@ -294,13 +305,13 @@
 
             <div class="field">
               <label>Chủ đề / Ngân hàng đích</label>
-              <input id="aiTopic" placeholder="Ví dụ: Hệ quản trị cơ sở dữ liệu hoặc Lịch sử 12">
+              <input id="aiTopic" placeholder="Ví dụ: Toán 5, Hệ quản trị cơ sở dữ liệu hoặc Lịch sử 12">
             </div>
 
             <div id="panelSourceTopic">
               <div class="field">
                 <label>Ghi chú hoặc trọng tâm chủ đề (tùy chọn)</label>
-                <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Nhập các ý chính hoặc phạm vi kiến thức cần ôn..."></textarea>
+                <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Ví dụ: Phân số, số thập phân, tỉ số phần trăm, diện tích hình thang, chuyển động đều..."></textarea>
               </div>
             </div>
 
@@ -376,7 +387,20 @@
               <p id="adminCount">Đang tải…</p>
             </div>
           </div>
+
           <div class="field"><input id="adminSearch" placeholder="Tìm theo chủ đề, mức độ hoặc nội dung…"></div>
+
+          <div class="bulk-bar">
+            <div class="bulk-left">
+              <label><input type="checkbox" id="selectAllBankCheckbox"> Chọn tất cả đang lọc</label>
+              <span class="muted" id="selectedBankCount">Đã chọn: 0</span>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="secondary" id="toggleAllTopicsBtn">Mở / Thu gọn tất cả</button>
+              <button type="button" class="danger" id="deleteSelectedBankBtn" disabled>Xóa đã chọn</button>
+            </div>
+          </div>
+
           <div id="questionList"></div>
         </div>
       </div>
@@ -403,10 +427,85 @@
 
   let questions = [], quizQuestions = [], current = 0, selected = {}, revealed = {};
   let materials = [], adminQuestions = [];
+  let selectedQuestionIds = new Set();
+  let collapsedTopics = new Set();
   let currentUser = null, isAdmin = false, authMode = 'login';
   let droppedFile = null;
   let aiSourceMode = 'topic';
   let draftQuestions = [];
+
+  const MATH5_BANK = [
+    {
+      cognitive_level: 'Nhận biết',
+      question: 'Phân số thập phân nào bằng phân số 3/4?',
+      options: ['75/100', '34/100', '75/10', '43/100'],
+      correct_index: 0,
+      explanation: 'Nhân cả tử và mẫu của 3/4 với 25 ta được 75/100.'
+    },
+    {
+      cognitive_level: 'Nhận biết',
+      question: 'Chữ số 7 trong số thập phân 45,278 thuộc hàng nào?',
+      options: ['Hàng phần mười', 'Hàng phần trăm', 'Hàng phần nghìn', 'Hàng chục'],
+      correct_index: 1,
+      explanation: 'Sau dấu phẩy: chữ số 2 ở hàng phần mười, chữ số 7 ở hàng phần trăm, chữ số 8 ở hàng phần nghìn.'
+    },
+    {
+      cognitive_level: 'Thông hiểu',
+      question: 'Số thập phân nào lớn nhất trong các số sau?',
+      options: ['5,09', '5,19', '5,109', '5,099'],
+      correct_index: 1,
+      explanation: 'So sánh từng hàng từ trái sang phải: 5,19 có chữ số hàng phần mười là 1 và hàng phần trăm là 9 lớn nhất.'
+    },
+    {
+      cognitive_level: 'Thông hiểu',
+      question: 'Viết tỉ số phần trăm của 12 và 50 dưới dạng kí hiệu phần trăm là bao nhiêu?',
+      options: ['12%', '24%', '48%', '60%'],
+      correct_index: 1,
+      explanation: '12 : 50 = 0,24 = 24%.'
+    },
+    {
+      cognitive_level: 'Vận dụng',
+      question: 'Một hình chữ nhật có chu vi 48 cm, chiều dài gấp 3 lần chiều rộng. Diện tích hình chữ nhật đó là bao nhiêu?',
+      options: ['108 cm²', '144 cm²', '72 cm²', '96 cm²'],
+      correct_index: 0,
+      explanation: 'Nửa chu vi là 48 : 2 = 24 cm. Chiều rộng là 24 : (1 + 3) = 6 cm, chiều dài là 18 cm. Diện tích = 18 × 6 = 108 cm².'
+    },
+    {
+      cognitive_level: 'Vận dụng',
+      question: 'Một ô tô đi quãng đường 120 km trong 2 giờ 30 phút. Vận tốc trung bình của ô tô là bao nhiêu?',
+      options: ['45 km/giờ', '48 km/giờ', '50 km/giờ', '60 km/giờ'],
+      correct_index: 1,
+      explanation: 'Đổi 2 giờ 30 phút = 2,5 giờ. Vận tốc = 120 : 2,5 = 48 km/giờ.'
+    },
+    {
+      cognitive_level: 'Nhận biết',
+      question: 'Công thức tính diện tích hình tam giác có đáy a và chiều cao h là gì?',
+      options: ['S = a × h', 'S = (a × h) : 2', 'S = (a + h) × 2', 'S = a × a × 6'],
+      correct_index: 1,
+      explanation: 'Diện tích hình tam giác bằng độ dài đáy nhân với chiều cao (cùng đơn vị đo) rồi chia cho 2.'
+    },
+    {
+      cognitive_level: 'Thông hiểu',
+      question: '3,5 m³ bằng bao nhiêu đề-xi-mét khối (dm³)?',
+      options: ['35 dm³', '350 dm³', '3 500 dm³', '35 000 dm³'],
+      correct_index: 2,
+      explanation: '1 m³ = 1 000 dm³, nên 3,5 m³ = 3,5 × 1 000 = 3 500 dm³.'
+    },
+    {
+      cognitive_level: 'Vận dụng',
+      question: 'Một lớp học có 40 học sinh, trong đó có 18 học sinh nữ. Tỉ số phần trăm học sinh nữ so với cả lớp là bao nhiêu?',
+      options: ['42%', '45%', '55%', '18%'],
+      correct_index: 1,
+      explanation: 'Tỉ số phần trăm học sinh nữ là (18 : 40) × 100% = 45%.'
+    },
+    {
+      cognitive_level: 'Thông hiểu',
+      question: 'Một hình lập phương có cạnh 4 cm. Diện tích toàn phần của hình lập phương đó là bao nhiêu?',
+      options: ['64 cm²', '96 cm²', '48 cm²', '16 cm²'],
+      correct_index: 1,
+      explanation: 'Diện tích một mặt là 4 × 4 = 16 cm². Diện tích toàn phần (6 mặt) là 16 × 6 = 96 cm².'
+    }
+  ];
 
   function escapeHtml(s = '') {
     return String(s).replace(/[&<>"']/g, c => ({
@@ -864,33 +963,123 @@
     await loadMaterials();
   };
 
+  // --- QUẢN LÝ NGÂN HÀNG CÂU HỎI: GỘP THEO CHỦ ĐỀ + CHỌN & XÓA NHANH ---
   async function loadAdminQuestions() {
     if (!isAdmin) return;
     const { data, error } = await db.from('questions').select('*').order('created_at', { ascending: false });
     if (error) { $('questionList').textContent = error.message; return; }
     adminQuestions = data || [];
+    const validIds = new Set(adminQuestions.map(q => String(q.id)));
+    selectedQuestionIds = new Set([...selectedQuestionIds].filter(id => validIds.has(id)));
     renderAdminList();
   }
 
-  function renderAdminList() {
-    const term = $('adminSearch').value.toLowerCase();
-    const rows = adminQuestions.filter(q =>
+  function getFilteredAdminQuestions() {
+    const term = ($('adminSearch')?.value || '').toLowerCase().trim();
+    if (!term) return adminQuestions;
+    return adminQuestions.filter(q =>
       (q.category + ' ' + q.question + ' ' + (q.cognitive_level || '')).toLowerCase().includes(term)
     );
+  }
+
+  function syncSelectionBar(filteredRows) {
+    const count = selectedQuestionIds.size;
+    $('selectedBankCount').textContent = `Đã chọn: ${count}`;
+    $('deleteSelectedBankBtn').disabled = count === 0;
+    const allFilteredSelected = filteredRows.length > 0 && filteredRows.every(q => selectedQuestionIds.has(String(q.id)));
+    $('selectAllBankCheckbox').checked = allFilteredSelected;
+  }
+
+  function renderAdminList() {
+    const rows = getFilteredAdminQuestions();
     $('adminCount').textContent = `${adminQuestions.length} câu hỏi trong ngân hàng`;
-    $('questionList').innerHTML = rows.length ? rows.map(q => {
-      const lvlTag = q.cognitive_level ? ` · ${escapeHtml(q.cognitive_level)}` : '';
-      return `<div class="question-row">
-        <div>
-          <p>${escapeHtml(q.question)}</p>
-          <small>${escapeHtml(q.category)}${lvlTag} · ${q.is_active ? 'Đang hiển thị' : 'Đang ẩn'}</small>
+    syncSelectionBar(rows);
+
+    if (!rows.length) {
+      $('questionList').innerHTML = '<div class="empty">Không tìm thấy câu hỏi.</div>';
+      return;
+    }
+
+    const grouped = new Map();
+    for (const q of rows) {
+      const cat = (q.category || 'Chưa phân loại').trim();
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(q);
+    }
+
+    $('questionList').innerHTML = [...grouped.entries()].map(([topicName, items]) => {
+      const isCollapsed = collapsedTopics.has(topicName);
+      const allTopicChecked = items.every(it => selectedQuestionIds.has(String(it.id)));
+      const encodedTopic = encodeURIComponent(topicName);
+
+      return `<div class="topic-box">
+        <div class="topic-header">
+          <div class="topic-title-wrap" data-toggle-topic="${encodedTopic}">
+            <input type="checkbox" data-select-topic="${encodedTopic}" ${allTopicChecked ? 'checked' : ''} title="Chọn tất cả câu hỏi chủ đề này">
+            <b>${escapeHtml(topicName)}</b>
+            <span class="pill">${items.length} câu</span>
+            <span class="muted" style="font-size:12px">${isCollapsed ? '▸ Mở' : '▾ Thu gọn'}</span>
+          </div>
+          <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-delete-topic="${encodedTopic}">Xóa chủ đề</button>
         </div>
-        <div class="row-actions">
-          <button class="secondary" data-edit="${q.id}">Sửa</button>
-          <button class="danger" data-delete="${q.id}">Xóa</button>
+        <div class="topic-body ${isCollapsed ? 'hidden' : ''}">
+          ${items.map(q => {
+            const idStr = String(q.id);
+            const checked = selectedQuestionIds.has(idStr) ? 'checked' : '';
+            const lvlTag = q.cognitive_level ? ` · ${escapeHtml(q.cognitive_level)}` : '';
+            return `<div class="question-row">
+              <div class="q-check-wrap">
+                <input type="checkbox" class="bank-item-check" data-check-id="${escapeHtml(idStr)}" ${checked}>
+                <div>
+                  <p>${escapeHtml(q.question)}</p>
+                  <small>${escapeHtml(topicName)}${lvlTag} · ${q.is_active ? 'Đang hiển thị' : 'Đang ẩn'}</small>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button class="secondary" data-edit="${escapeHtml(idStr)}">Sửa</button>
+                <button class="danger" data-delete="${escapeHtml(idStr)}">Xóa</button>
+              </div>
+            </div>`;
+          }).join('')}
         </div>
       </div>`;
-    }).join('') : '<div class="empty">Không tìm thấy câu hỏi.</div>';
+    }).join('');
+
+    $('questionList').querySelectorAll('[data-toggle-topic]').forEach(el => {
+      el.onclick = e => {
+        if (e.target.matches('input[type="checkbox"]')) return;
+        const t = decodeURIComponent(el.dataset.toggleTopic);
+        if (collapsedTopics.has(t)) collapsedTopics.delete(t);
+        else collapsedTopics.add(t);
+        renderAdminList();
+      };
+    });
+
+    $('questionList').querySelectorAll('[data-select-topic]').forEach(cb => {
+      cb.onchange = () => {
+        const t = decodeURIComponent(cb.dataset.selectTopic);
+        const topicRows = rows.filter(q => (q.category || 'Chưa phân loại').trim() === t);
+        topicRows.forEach(q => {
+          const idStr = String(q.id);
+          if (cb.checked) selectedQuestionIds.add(idStr);
+          else selectedQuestionIds.delete(idStr);
+        });
+        renderAdminList();
+      };
+    });
+
+    $('questionList').querySelectorAll('.bank-item-check').forEach(cb => {
+      cb.onchange = () => {
+        const idStr = cb.dataset.checkId;
+        if (cb.checked) selectedQuestionIds.add(idStr);
+        else selectedQuestionIds.delete(idStr);
+        renderAdminList();
+      };
+    });
+
+    $('questionList').querySelectorAll('[data-delete-topic]').forEach(btn => {
+      btn.onclick = () => deleteTopicQuestions(decodeURIComponent(btn.dataset.deleteTopic));
+    });
 
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editQuestion(b.dataset.edit));
     document.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => deleteQuestion(b.dataset.delete));
@@ -898,11 +1087,60 @@
 
   $('adminSearch').oninput = renderAdminList;
 
+  $('selectAllBankCheckbox').onchange = e => {
+    const rows = getFilteredAdminQuestions();
+    if (e.target.checked) rows.forEach(q => selectedQuestionIds.add(String(q.id)));
+    else rows.forEach(q => selectedQuestionIds.delete(String(q.id)));
+    renderAdminList();
+  };
+
+  $('toggleAllTopicsBtn').onclick = () => {
+    const allTopics = [...new Set(getFilteredAdminQuestions().map(q => (q.category || 'Chưa phân loại').trim()))];
+    if (!allTopics.length) return;
+    const allAlreadyCollapsed = allTopics.every(t => collapsedTopics.has(t));
+    if (allAlreadyCollapsed) allTopics.forEach(t => collapsedTopics.delete(t));
+    else allTopics.forEach(t => collapsedTopics.add(t));
+    renderAdminList();
+  };
+
+  $('deleteSelectedBankBtn').onclick = async () => {
+    const ids = [...selectedQuestionIds];
+    if (!ids.length) return;
+    if (!confirm(`Xóa ${ids.length} câu hỏi đã chọn khỏi ngân hàng?`)) return;
+
+    const { error } = await db.from('questions').delete().in('id', ids);
+    if (error) {
+      alert('Không xóa được: ' + error.message);
+      return;
+    }
+    selectedQuestionIds.clear();
+    await Promise.all([loadAdminQuestions(), loadQuestions()]);
+  };
+
+  async function deleteTopicQuestions(topicName) {
+    const matching = adminQuestions.filter(q => (q.category || 'Chưa phân loại').trim() === topicName);
+    if (!matching.length) return;
+    if (!confirm(`Xóa toàn bộ ${matching.length} câu hỏi thuộc chủ đề "${topicName}"?`)) return;
+
+    const ids = matching.map(q => q.id);
+    const { error } = await db.from('questions').delete().in('id', ids);
+    if (error) {
+      alert('Không xóa được chủ đề: ' + error.message);
+      return;
+    }
+    ids.forEach(id => selectedQuestionIds.delete(String(id)));
+    collapsedTopics.delete(topicName);
+    await Promise.all([loadAdminQuestions(), loadQuestions()]);
+  }
+
   async function deleteQuestion(id) {
     if (!confirm('Bạn chắc chắn muốn xóa câu hỏi này?')) return;
     const { error } = await db.from('questions').delete().eq('id', id);
     if (error) alert(error.message);
-    else { await loadAdminQuestions(); await loadQuestions(); }
+    else {
+      selectedQuestionIds.delete(String(id));
+      await Promise.all([loadAdminQuestions(), loadQuestions()]);
+    }
   }
 
   function editQuestion(id) {
@@ -962,7 +1200,6 @@
     if (mode === 'thong_hieu') return Array.from({ length: count }, () => 'Thông hiểu');
     if (mode === 'van_dung') return Array.from({ length: count }, () => 'Vận dụng');
 
-    // Phân bố mặc định: 30% Nhận biết – 40% Thông hiểu – 30% Vận dụng
     const nbCount = Math.round(count * 0.3);
     const vdCount = Math.round(count * 0.3);
     const thCount = Math.max(0, count - nbCount - vdCount);
@@ -1048,13 +1285,56 @@
       .replace(/\s+/g, ' ')
       .split(/(?<=[.!?…])\s+|;\s*|\n+/)
       .map(s => s.trim())
-      .filter(s => s.length >= 16);
+      .filter(s => s.length >= 12);
+  }
+
+  function pickMath5Questions(count, cognitiveMode) {
+    const pickByLevel = lvl => MATH5_BANK.filter(q => q.cognitive_level === lvl);
+    const nbPool = pickByLevel('Nhận biết');
+    const thPool = pickByLevel('Thông hiểu');
+    const vdPool = pickByLevel('Vận dụng');
+
+    let ordered = [];
+    if (cognitiveMode === 'nhan_biet') {
+      ordered = Array.from({ length: count }, (_, i) => nbPool[i % nbPool.length]);
+    } else if (cognitiveMode === 'thong_hieu') {
+      ordered = Array.from({ length: count }, (_, i) => thPool[i % thPool.length]);
+    } else if (cognitiveMode === 'van_dung') {
+      ordered = Array.from({ length: count }, (_, i) => vdPool[i % vdPool.length]);
+    } else {
+      const nbCount = Math.round(count * 0.3);
+      const vdCount = Math.round(count * 0.3);
+      const thCount = Math.max(0, count - nbCount - vdCount);
+      ordered = [
+        ...Array.from({ length: nbCount }, (_, i) => nbPool[i % nbPool.length]),
+        ...Array.from({ length: thCount }, (_, i) => thPool[i % thPool.length]),
+        ...Array.from({ length: vdCount }, (_, i) => vdPool[i % vdPool.length])
+      ].slice(0, count);
+    }
+
+    return ordered.map(q => ({
+      ...q,
+      options: [...q.options]
+    }));
   }
 
   function generateScopedDraftQuestions({ topic, sourceMode, docText, notesText, count, cognitiveMode }) {
     const cleanTopic = (topic || 'Ôn tập chủ đề').trim();
-    const levels = buildCognitiveSequence(count, cognitiveMode);
     const hasDoc = sourceMode === 'doc' && Boolean((docText || '').trim());
+
+    if (!hasDoc && !notesText.trim() && /toán\s*5|toan\s*5/i.test(cleanTopic)) {
+      return pickMath5Questions(count, cognitiveMode).map(q => ({
+        category: cleanTopic,
+        cognitive_level: q.cognitive_level,
+        question: q.question,
+        options: q.options,
+        correct_index: q.correct_index,
+        explanation: q.explanation,
+        is_active: true
+      }));
+    }
+
+    const levels = buildCognitiveSequence(count, cognitiveMode);
     const pool = splitStatements(hasDoc ? docText : notesText);
 
     return levels.map((lvl, idx) => {
@@ -1067,12 +1347,12 @@
           return {
             category: cleanTopic,
             cognitive_level: lvl,
-            question: `[Nhận biết] Theo tài liệu "${cleanTopic}", thông tin nào được nêu đúng với nội dung: "${anchor}"?`,
+            question: `[Nhận biết] Theo tài liệu "${cleanTopic}", nhận định nào bám sát ý: "${anchor}"?`,
             options: [
               anchor,
               'Nội dung suy đoán thêm ngoài phạm vi tài liệu',
-              'Khái niệm trái với thông tin trong tài liệu',
-              'Quy định không được nhắc tới trong tài liệu'
+              'Nhận định trái với thông tin trong tài liệu',
+              'Nội dung không xuất hiện trong tài liệu'
             ],
             correct_index: 0,
             explanation: `Mức Nhận biết đối chiếu trực tiếp với ý có trong tài liệu "${cleanTopic}".`,
@@ -1083,27 +1363,27 @@
           return {
             category: cleanTopic,
             cognitive_level: lvl,
-            question: `[Thông hiểu] Trong phạm vi tài liệu "${cleanTopic}", ý "${anchor}" thể hiện điều gì?`,
+            question: `[Thông hiểu] Ý "${anchor}" trong tài liệu "${cleanTopic}" mang ý nghĩa nào?`,
             options: [
-              'Mở rộng sang ví dụ không có trong tài liệu',
-              'Diễn giải đúng nội dung và phạm vi được trình bày trong tài liệu',
-              'Phủ định ý chính của đoạn trích trong tài liệu',
-              'Gộp chung với kiến thức ngoài tài liệu'
+              'Mở rộng sang khái niệm không có trong tài liệu',
+              'Diễn giải đúng nội dung và phạm vi của đoạn trích trong tài liệu',
+              'Phủ định kết luận nêu trong tài liệu',
+              'Ghép thêm quy tắc ngoài phạm vi tài liệu'
             ],
             correct_index: 1,
-            explanation: `Mức Thông hiểu giải thích đúng ý nghĩa của nội dung trong giới hạn tài liệu.`,
+            explanation: `Mức Thông hiểu giải thích đúng nội dung trong giới hạn tài liệu.`,
             is_active: true
           };
         }
         return {
           category: cleanTopic,
           cognitive_level: lvl,
-          question: `[Vận dụng] Khi giải bài tập về "${cleanTopic}" dựa đúng phạm vi tài liệu có ý "${anchor}", cách làm nào đúng?`,
+          question: `[Vận dụng] Khi áp dụng ý "${anchor}" trong phạm vi tài liệu "${cleanTopic}", cách làm nào đúng?`,
           options: [
-            'Áp dụng kiến thức ngoài tài liệu chưa được đề cập',
-            'Bỏ qua điều kiện ràng buộc nêu trong tài liệu',
-            'Vận dụng trực tiếp nội dung từ tài liệu đúng với yêu cầu đề bài',
-            'Thay đổi kết luận trái với nội dung tài liệu'
+            'Dùng kiến thức ngoài tài liệu chưa được đề cập',
+            'Bỏ qua điều kiện ràng buộc trong tài liệu',
+            'Vận dụng trực tiếp nội dung từ tài liệu đúng với yêu cầu bài tập',
+            'Đổi kết luận trái với tài liệu'
           ],
           correct_index: 2,
           explanation: `Mức Vận dụng áp dụng kiến thức đúng phạm vi tài liệu vào tình huống bài học.`,
@@ -1111,20 +1391,20 @@
         };
       }
 
-      const ref = stmt ? ` (trọng tâm: "${stmt}")` : '';
+      const focusLabel = stmt || `${cleanTopic} (mục ${idx + 1})`;
       if (lvl === 'Nhận biết') {
         return {
           category: cleanTopic,
           cognitive_level: lvl,
-          question: `[Nhận biết] Khái niệm hoặc đặc điểm nền tảng nào thuộc chủ đề "${cleanTopic}"${ref}?`,
+          question: `[Nhận biết] Nội dung nào phản ánh đúng khái niệm hoặc đặc điểm của "${focusLabel}" trong chủ đề "${cleanTopic}"?`,
           options: [
-            `Đặc điểm/khái niệm cốt lõi thuộc chủ đề "${cleanTopic}"`,
-            'Một khái niệm thuộc lĩnh vực khác không liên quan',
-            'Trường hợp ngoại lệ trái định nghĩa của chủ đề',
-            'Mọi nhận định ngẫu nhiên không có tiêu chí'
+            `Đặc điểm/khái niệm chính gắn với "${focusLabel}" (${cleanTopic})`,
+            `Nội dung thuộc lĩnh vực khác không liên quan "${cleanTopic}"`,
+            `Trường hợp phủ định định nghĩa của "${focusLabel}"`,
+            `Mệnh đề suy đoán không có cơ sở trong "${cleanTopic}"`
           ],
           correct_index: 0,
-          explanation: `Mức Nhận biết kiểm tra khả năng nhận diện kiến thức cơ bản của "${cleanTopic}".`,
+          explanation: `Mức Nhận biết kiểm tra khả năng nhận diện đúng kiến thức "${focusLabel}".`,
           is_active: true
         };
       }
@@ -1132,30 +1412,30 @@
         return {
           category: cleanTopic,
           cognitive_level: lvl,
-          question: `[Thông hiểu] Vì sao cần nắm rõ bản chất của "${cleanTopic}"${ref} trước khi làm bài trắc nghiệm?`,
+          question: `[Thông hiểu] Giải thích nào đúng bản chất về "${focusLabel}" thuộc chủ đề "${cleanTopic}"?`,
           options: [
-            'Vì chỉ cần chọn ngẫu nhiên không cần hiểu bài',
-            'Để giải thích đúng nguyên lý, phân biệt các ý và tránh nhầm lẫn',
-            'Vì mọi câu hỏi đều có chung một phương án',
-            'Để bỏ qua các dữ kiện của đề bài'
+            'Chọn đáp án ngẫu nhiên không cần hiểu bản chất kiến thức',
+            `Hiểu rõ ý nghĩa, quy tắc và cách phân biệt của "${focusLabel}" trong "${cleanTopic}"`,
+            'Áp dụng máy móc trái với định nghĩa của chủ đề',
+            'Bỏ qua mối liên hệ giữa các dữ kiện'
           ],
           correct_index: 1,
-          explanation: `Mức Thông hiểu giúp hiểu bản chất và phân biệt các nội dung trong "${cleanTopic}".`,
+          explanation: `Mức Thông hiểu giúp nắm bản chất và phân biệt chính xác "${focusLabel}".`,
           is_active: true
         };
       }
       return {
         category: cleanTopic,
         cognitive_level: lvl,
-        question: `[Vận dụng] Trong tình huống ôn tập chủ đề "${cleanTopic}"${ref}, cách xử lý nào chính xác nhất?`,
+        question: `[Vận dụng] Khi giải bài tập về "${focusLabel}" (${cleanTopic}), bước làm nào đúng nhất?`,
         options: [
-          'Làm nhanh mà không đọc kỹ yêu cầu câu hỏi',
-          'Bỏ qua bước đối chiếu lại kết quả',
-          'Phân tích yêu cầu, vận dụng đúng kiến thức chủ đề và kiểm tra lại',
-          'Áp dụng sai quy tắc cho mọi tình huống'
+          'Làm vội mà không đọc kỹ giả thiết của bài',
+          'Bỏ qua bước kiểm tra và đối chiếu kết quả',
+          `Phân tích đề bài, vận dụng đúng kiến thức "${focusLabel}" và kiểm tra lại kết quả`,
+          'Dùng sai quy tắc cho mọi dạng bài'
         ],
         correct_index: 2,
-        explanation: `Mức Vận dụng yêu cầu vận dụng kiến thức "${cleanTopic}" để xử lý tình huống cụ thể.`,
+        explanation: `Mức Vận dụng yêu cầu vận dụng kiến thức "${focusLabel}" vào giải quyết bài tập cụ thể.`,
         is_active: true
       };
     });
@@ -1334,7 +1614,7 @@
         topic: effectiveTopic, sourceMode: aiSourceMode, docText, notesText, count, cognitiveMode
       });
       setAiStatus(
-        `Chưa kết nối endpoint máy chủ AI (${err.message}). Đã tạo ${draftQuestions.length} câu hỏi dự phòng bám sát phạm vi — hãy kiểm tra/chỉnh sửa rồi nhấn "Lưu tất cả".`,
+        `Chưa kết nối endpoint máy chủ AI (${err.message}). Đã tạo ${draftQuestions.length} câu hỏi dự phòng theo chủ đề/nội dung — hãy kiểm tra/chỉnh sửa rồi nhấn "Lưu tất cả".`,
         'warn'
       );
       renderDraftPreview();
