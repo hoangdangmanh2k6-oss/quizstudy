@@ -136,7 +136,7 @@
     <div class="top-actions">
       <button class="secondary" id="homeBtn">Trắc nghiệm</button>
       <button class="secondary" id="materialsBtn">Tài liệu</button>
-      <button class="outline hidden" id="adminBtn">Quản lý câu hỏi</button>
+      <button class="outline hidden" id="adminBtn">Tạo & Quản lý câu hỏi</button>
       <button class="outline" id="authNavBtn">Đăng nhập / Đăng ký</button>
       <button class="secondary hidden" id="logoutNavBtn">Đăng xuất</button>
     </div>
@@ -151,6 +151,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="light" id="exploreBtn">Làm bài trắc nghiệm ↓</button>
           <button class="outline" id="goMaterialsHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">Xem kho tài liệu →</button>
+          <button class="outline hidden" id="goStudioHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">+ Tạo câu hỏi AI</button>
         </div>
         <div class="stats">
           <div><b id="totalQuestions">0</b>Câu hỏi</div>
@@ -173,7 +174,7 @@
       <div class="section-head">
         <div>
           <h2>Kho tài liệu học tập</h2>
-          <p>Mọi người đều có thể xem tài liệu. Đăng nhập để kéo thả file hoặc chia sẻ tài liệu của bạn.</p>
+          <p>Mọi người đều có thể xem tài liệu. Đăng nhập để chia sẻ tài liệu hoặc tạo bộ câu hỏi ôn tập mới.</p>
         </div>
         <div id="userRoleBadge"></div>
       </div>
@@ -236,8 +237,8 @@
 
       <div id="guestMatNotice" class="panel" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div>
-          <b>Bạn muốn chia sẻ tài liệu học tập?</b>
-          <div class="muted" style="font-size:13px">Đăng nhập hoặc tạo tài khoản học sinh để kéo thả file, đăng bài và chỉ quản lý tài liệu do bạn tạo.</div>
+          <b>Bạn muốn đóng góp tài liệu hoặc câu hỏi trắc nghiệm?</b>
+          <div class="muted" style="font-size:13px">Đăng nhập hoặc tạo tài khoản học sinh để đăng tài liệu, tạo bộ câu hỏi AI và quản lý nội dung của bạn.</div>
         </div>
         <button id="loginToPostMatBtn">Đăng nhập / Đăng ký ngay</button>
       </div>
@@ -280,22 +281,22 @@
     <section id="adminView" class="hidden view">
       <div class="section-head">
         <div>
-          <div class="ai-kicker">QUIZSTUDY – QUẢN TRỊ</div>
-          <h2>TẠO CÂU HỎI BẰNG AI</h2>
-          <p>Tạo câu hỏi từ chủ đề hoặc tài liệu PDF, DOCX, PPTX; chọn số lượng & mức độ nhận thức; xem trước, chỉnh sửa và lưu hàng loạt vào ngân hàng QuizStudy.</p>
+          <div class="ai-kicker">QUIZSTUDY · BIÊN SOẠN CÂU HỎI</div>
+          <h2>TẠO & QUẢN LÝ CÂU HỎI BẰNG AI</h2>
+          <p>Mọi thành viên đều có thể tạo câu hỏi từ chủ đề bất kỳ hoặc từ tài liệu PDF, DOCX, PPTX; xem trước, chỉnh sửa và lưu vào ngân hàng QuizStudy.</p>
         </div>
-        <span class="pill admin">Admin</span>
+        <span id="studioRoleBadge" class="pill student">Thành viên</span>
       </div>
 
       <div class="admin-layout">
         <div class="panel">
           <div class="ai-studio">
             <div class="ai-top-bar">
-              <b>TẠO CÂU HỎI BẰNG AI</b>
-              <span class="pill admin" id="aiEndpointBadge">Server-side AI</span>
+              <b>TẠO CÂU HỎI BẰNG AI (GEMINI)</b>
+              <span class="pill admin" id="aiEndpointBadge">AI Trực tuyến</span>
             </div>
             <p class="muted" style="font-size:13px;margin:0 0 10px">
-              Mỗi câu hỏi gồm 4 phương án A–D, đáp án đúng và lời giải thích. Khi tạo từ tài liệu PDF, DOCX, PPTX, AI ưu tiên kiến thức trong tài liệu và không tự ý mở rộng ngoài phạm vi.
+              Mỗi câu hỏi gồm 4 phương án A–D, đáp án đúng và lời giải thích. Khi tạo từ tài liệu PDF, DOCX, PPTX, AI chỉ sử dụng kiến thức trong tài liệu và không tự ý mở rộng ngoài phạm vi.
             </p>
 
             <div class="mode-tabs">
@@ -304,14 +305,14 @@
             </div>
 
             <div class="field">
-              <label>Chủ đề / Ngân hàng đích</label>
-              <input id="aiTopic" placeholder="Ví dụ: Toán 5, Hệ quản trị cơ sở dữ liệu hoặc Lịch sử 12">
+              <label>Chủ đề / Môn học</label>
+              <input id="aiTopic" placeholder="Ví dụ: Toán 5, Tin học 10, Lịch sử 12, Sinh học...">
             </div>
 
             <div id="panelSourceTopic">
               <div class="field">
-                <label>Ghi chú hoặc trọng tâm chủ đề (tùy chọn)</label>
-                <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Ví dụ: Phân số, số thập phân, tỉ số phần trăm, diện tích hình thang, chuyển động đều..."></textarea>
+                <label>Ghi chú hoặc trọng tâm kiến thức (tùy chọn)</label>
+                <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Nhập các chương, bài học hoặc dạng bài cụ thể muốn AI tập trung..."></textarea>
               </div>
             </div>
 
@@ -359,8 +360,8 @@
             </div>
 
             <div class="field">
-              <label>Endpoint máy chủ xử lý AI (API key đặt trên máy chủ / Supabase Edge Function)</label>
-              <input id="aiProxyUrl" type="text" placeholder="Ví dụ: https://<project>.supabase.co/functions/v1/generate-questions">
+              <label>Endpoint máy chủ AI (Supabase Edge Function)</label>
+              <input id="aiProxyUrl" type="text">
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -383,7 +384,7 @@
         <div class="panel">
           <div class="section-head" style="margin:0 0 10px">
             <div>
-              <h3>Ngân hàng câu hỏi QuizStudy</h3>
+              <h3 id="bankHeading">Ngân hàng câu hỏi</h3>
               <p id="adminCount">Đang tải…</p>
             </div>
           </div>
@@ -415,8 +416,7 @@
   const SUPABASE_URL = 'https://lafodcgpnegrcdhvsknz.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Ss753xbTuoD30BU8okAT_w_59n9MqzH';
   const BUCKET_NAME = 'materials';
-  // Cấu hình endpoint máy chủ AI nếu triển khai Edge Function / API server riêng (không nhúng API key ở client)
-  const DEFAULT_AI_PROXY_ENDPOINT = '';
+  const DEFAULT_AI_PROXY_ENDPOINT = `${SUPABASE_URL}/functions/v1/generate-questions`;
 
   const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
@@ -434,78 +434,12 @@
   let aiSourceMode = 'topic';
   let draftQuestions = [];
 
-  const MATH5_BANK = [
-    {
-      cognitive_level: 'Nhận biết',
-      question: 'Phân số thập phân nào bằng phân số 3/4?',
-      options: ['75/100', '34/100', '75/10', '43/100'],
-      correct_index: 0,
-      explanation: 'Nhân cả tử và mẫu của 3/4 với 25 ta được 75/100.'
-    },
-    {
-      cognitive_level: 'Nhận biết',
-      question: 'Chữ số 7 trong số thập phân 45,278 thuộc hàng nào?',
-      options: ['Hàng phần mười', 'Hàng phần trăm', 'Hàng phần nghìn', 'Hàng chục'],
-      correct_index: 1,
-      explanation: 'Sau dấu phẩy: chữ số 2 ở hàng phần mười, chữ số 7 ở hàng phần trăm, chữ số 8 ở hàng phần nghìn.'
-    },
-    {
-      cognitive_level: 'Thông hiểu',
-      question: 'Số thập phân nào lớn nhất trong các số sau?',
-      options: ['5,09', '5,19', '5,109', '5,099'],
-      correct_index: 1,
-      explanation: 'So sánh từng hàng từ trái sang phải: 5,19 có chữ số hàng phần mười là 1 và hàng phần trăm là 9 lớn nhất.'
-    },
-    {
-      cognitive_level: 'Thông hiểu',
-      question: 'Viết tỉ số phần trăm của 12 và 50 dưới dạng kí hiệu phần trăm là bao nhiêu?',
-      options: ['12%', '24%', '48%', '60%'],
-      correct_index: 1,
-      explanation: '12 : 50 = 0,24 = 24%.'
-    },
-    {
-      cognitive_level: 'Vận dụng',
-      question: 'Một hình chữ nhật có chu vi 48 cm, chiều dài gấp 3 lần chiều rộng. Diện tích hình chữ nhật đó là bao nhiêu?',
-      options: ['108 cm²', '144 cm²', '72 cm²', '96 cm²'],
-      correct_index: 0,
-      explanation: 'Nửa chu vi là 48 : 2 = 24 cm. Chiều rộng là 24 : (1 + 3) = 6 cm, chiều dài là 18 cm. Diện tích = 18 × 6 = 108 cm².'
-    },
-    {
-      cognitive_level: 'Vận dụng',
-      question: 'Một ô tô đi quãng đường 120 km trong 2 giờ 30 phút. Vận tốc trung bình của ô tô là bao nhiêu?',
-      options: ['45 km/giờ', '48 km/giờ', '50 km/giờ', '60 km/giờ'],
-      correct_index: 1,
-      explanation: 'Đổi 2 giờ 30 phút = 2,5 giờ. Vận tốc = 120 : 2,5 = 48 km/giờ.'
-    },
-    {
-      cognitive_level: 'Nhận biết',
-      question: 'Công thức tính diện tích hình tam giác có đáy a và chiều cao h là gì?',
-      options: ['S = a × h', 'S = (a × h) : 2', 'S = (a + h) × 2', 'S = a × a × 6'],
-      correct_index: 1,
-      explanation: 'Diện tích hình tam giác bằng độ dài đáy nhân với chiều cao (cùng đơn vị đo) rồi chia cho 2.'
-    },
-    {
-      cognitive_level: 'Thông hiểu',
-      question: '3,5 m³ bằng bao nhiêu đề-xi-mét khối (dm³)?',
-      options: ['35 dm³', '350 dm³', '3 500 dm³', '35 000 dm³'],
-      correct_index: 2,
-      explanation: '1 m³ = 1 000 dm³, nên 3,5 m³ = 3,5 × 1 000 = 3 500 dm³.'
-    },
-    {
-      cognitive_level: 'Vận dụng',
-      question: 'Một lớp học có 40 học sinh, trong đó có 18 học sinh nữ. Tỉ số phần trăm học sinh nữ so với cả lớp là bao nhiêu?',
-      options: ['42%', '45%', '55%', '18%'],
-      correct_index: 1,
-      explanation: 'Tỉ số phần trăm học sinh nữ là (18 : 40) × 100% = 45%.'
-    },
-    {
-      cognitive_level: 'Thông hiểu',
-      question: 'Một hình lập phương có cạnh 4 cm. Diện tích toàn phần của hình lập phương đó là bao nhiêu?',
-      options: ['64 cm²', '96 cm²', '48 cm²', '16 cm²'],
-      correct_index: 1,
-      explanation: 'Diện tích một mặt là 4 × 4 = 16 cm². Diện tích toàn phần (6 mặt) là 16 × 6 = 96 cm².'
-    }
-  ];
+  $('aiProxyUrl').value = localStorage.getItem('quizstudy_ai_endpoint') || DEFAULT_AI_PROXY_ENDPOINT;
+  $('aiProxyUrl').onchange = () => {
+    const val = $('aiProxyUrl').value.trim() || DEFAULT_AI_PROXY_ENDPOINT;
+    $('aiProxyUrl').value = val;
+    localStorage.setItem('quizstudy_ai_endpoint', val);
+  };
 
   function escapeHtml(s = '') {
     return String(s).replace(/[&<>"']/g, c => ({
@@ -584,7 +518,8 @@
 
     $('authNavBtn').classList.toggle('hidden', Boolean(currentUser));
     $('logoutNavBtn').classList.toggle('hidden', !currentUser);
-    $('adminBtn').classList.toggle('hidden', !isAdmin);
+    $('adminBtn').classList.toggle('hidden', !currentUser);
+    $('goStudioHeroBtn').classList.toggle('hidden', !currentUser);
 
     $('materialFormPanel').classList.toggle('hidden', !currentUser);
     $('nicknamePanel').classList.toggle('hidden', !currentUser);
@@ -593,9 +528,14 @@
     if (currentUser) {
       const currentNick = getActiveDisplayName();
       $('nicknameInput').value = getStoredNickname(currentUser.id) || (currentUser.user_metadata?.display_name || '');
-      $('userRoleBadge').innerHTML = isAdmin
+      const roleHtml = isAdmin
         ? `<span class="pill admin">Admin · ${escapeHtml(currentNick)}</span>`
-        : `<span class="pill student">Học sinh · ${escapeHtml(currentNick)}</span>`;
+        : `<span class="pill student">Thành viên · ${escapeHtml(currentNick)}</span>`;
+      $('userRoleBadge').innerHTML = roleHtml;
+      $('studioRoleBadge').outerHTML = isAdmin
+        ? `<span id="studioRoleBadge" class="pill admin">Admin · Quản lý toàn bộ ngân hàng</span>`
+        : `<span id="studioRoleBadge" class="pill student">Thành viên · Quản lý câu hỏi của bạn</span>`;
+      $('bankHeading').textContent = isAdmin ? 'Ngân hàng câu hỏi QuizStudy' : 'Câu hỏi do bạn tạo';
     } else {
       $('nicknameStatus').textContent = '';
       $('userRoleBadge').innerHTML = `<span class="pill">Chế độ khách</span>`;
@@ -620,8 +560,8 @@
     $('tabRegisterBtn').className = mode === 'register' ? '' : 'secondary';
     $('authHeading').textContent = mode === 'login' ? 'Đăng nhập tài khoản' : 'Đăng ký tài khoản học sinh';
     $('authSubtext').textContent = mode === 'login'
-      ? 'Đăng nhập để chia sẻ tài liệu (hoặc quản trị hệ thống).'
-      : 'Tạo tài khoản miễn phí để đăng và quản lý tài liệu học tập của bạn.';
+      ? 'Đăng nhập để chia sẻ tài liệu và tạo bộ câu hỏi trắc nghiệm.'
+      : 'Tạo tài khoản miễn phí để đăng tài liệu và tạo câu hỏi trắc nghiệm bằng AI.';
     $('authSubmitBtn').textContent = mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản';
   }
 
@@ -652,8 +592,8 @@
         await db.auth.updateUser({ data: { display_name: nick } });
       }
       await syncAuthState();
-      showView(isAdmin ? 'adminView' : 'materialsView');
-      if (isAdmin) await loadAdminQuestions();
+      showView('adminView');
+      await loadManageableQuestions();
     } else {
       const { data, error } = await db.auth.signUp({
         email,
@@ -668,7 +608,8 @@
       if (nick && data?.user?.id) setStoredNickname(data.user.id, nick);
       if (data.session) {
         await syncAuthState();
-        showView('materialsView');
+        showView('adminView');
+        await loadManageableQuestions();
       } else {
         $('authMsg').textContent = 'Đăng ký thành công! Bạn có thể chuyển sang tab Đăng nhập ngay.';
       }
@@ -963,11 +904,17 @@
     await loadMaterials();
   };
 
-  // --- QUẢN LÝ NGÂN HÀNG CÂU HỎI: GỘP THEO CHỦ ĐỀ + CHỌN & XÓA NHANH ---
-  async function loadAdminQuestions() {
-    if (!isAdmin) return;
-    const { data, error } = await db.from('questions').select('*').order('created_at', { ascending: false });
-    if (error) { $('questionList').textContent = error.message; return; }
+  async function loadManageableQuestions() {
+    if (!currentUser) return;
+    let query = db.from('questions').select('*').order('created_at', { ascending: false });
+    if (!isAdmin) {
+      query = query.eq('author_id', currentUser.id);
+    }
+    const { data, error } = await query;
+    if (error) {
+      $('questionList').textContent = 'Không tải được danh sách câu hỏi: ' + error.message;
+      return;
+    }
     adminQuestions = data || [];
     const validIds = new Set(adminQuestions.map(q => String(q.id)));
     selectedQuestionIds = new Set([...selectedQuestionIds].filter(id => validIds.has(id)));
@@ -992,11 +939,13 @@
 
   function renderAdminList() {
     const rows = getFilteredAdminQuestions();
-    $('adminCount').textContent = `${adminQuestions.length} câu hỏi trong ngân hàng`;
+    $('adminCount').textContent = isAdmin
+      ? `${adminQuestions.length} câu hỏi trong toàn bộ ngân hàng`
+      : `${adminQuestions.length} câu hỏi do bạn đóng góp`;
     syncSelectionBar(rows);
 
     if (!rows.length) {
-      $('questionList').innerHTML = '<div class="empty">Không tìm thấy câu hỏi.</div>';
+      $('questionList').innerHTML = '<div class="empty">Chưa có câu hỏi nào.</div>';
       return;
     }
 
@@ -1106,7 +1055,7 @@
   $('deleteSelectedBankBtn').onclick = async () => {
     const ids = [...selectedQuestionIds];
     if (!ids.length) return;
-    if (!confirm(`Xóa ${ids.length} câu hỏi đã chọn khỏi ngân hàng?`)) return;
+    if (!confirm(`Xóa ${ids.length} câu hỏi đã chọn?`)) return;
 
     const { error } = await db.from('questions').delete().in('id', ids);
     if (error) {
@@ -1114,7 +1063,7 @@
       return;
     }
     selectedQuestionIds.clear();
-    await Promise.all([loadAdminQuestions(), loadQuestions()]);
+    await Promise.all([loadManageableQuestions(), loadQuestions()]);
   };
 
   async function deleteTopicQuestions(topicName) {
@@ -1130,7 +1079,7 @@
     }
     ids.forEach(id => selectedQuestionIds.delete(String(id)));
     collapsedTopics.delete(topicName);
-    await Promise.all([loadAdminQuestions(), loadQuestions()]);
+    await Promise.all([loadManageableQuestions(), loadQuestions()]);
   }
 
   async function deleteQuestion(id) {
@@ -1139,7 +1088,7 @@
     if (error) alert(error.message);
     else {
       selectedQuestionIds.delete(String(id));
-      await Promise.all([loadAdminQuestions(), loadQuestions()]);
+      await Promise.all([loadManageableQuestions(), loadQuestions()]);
     }
   }
 
@@ -1156,12 +1105,11 @@
       is_active: Boolean(q.is_active),
       _editId: q.id
     }];
-    setAiStatus('Đang nạp câu hỏi từ ngân hàng vào khung xem trước — bạn có thể sửa rồi nhấn Lưu tất cả.', 'info');
+    setAiStatus('Đang nạp câu hỏi vào khung xem trước — bạn có thể sửa rồi nhấn Lưu tất cả.', 'info');
     renderDraftPreview();
     $('draftPreviewSection').scrollIntoView({ behavior: 'smooth' });
   }
 
-  // --- TẠO CÂU HỎI BẰNG AI (CHỦ ĐỀ & TÀI LIỆU PDF, DOCX, PPTX) ---
   function setAiSourceMode(mode) {
     aiSourceMode = mode;
     $('modeTopicBtn').className = mode === 'topic' ? '' : 'secondary';
@@ -1270,7 +1218,7 @@
         return;
       }
 
-      $('aiExtractedText').value = extracted.slice(0, 15000);
+      $('aiExtractedText').value = extracted.slice(0, 28000);
       if (!$('aiTopic').value.trim()) {
         $('aiTopic').value = file.name.replace(/\.(pdf|docx|pptx)$/i, '').replace(/[_-]+/g, ' ').trim();
       }
@@ -1280,174 +1228,16 @@
     }
   };
 
-  function splitStatements(rawText) {
-    return (rawText || '')
-      .replace(/\s+/g, ' ')
-      .split(/(?<=[.!?…])\s+|;\s*|\n+/)
-      .map(s => s.trim())
-      .filter(s => s.length >= 12);
-  }
-
-  function pickMath5Questions(count, cognitiveMode) {
-    const pickByLevel = lvl => MATH5_BANK.filter(q => q.cognitive_level === lvl);
-    const nbPool = pickByLevel('Nhận biết');
-    const thPool = pickByLevel('Thông hiểu');
-    const vdPool = pickByLevel('Vận dụng');
-
-    let ordered = [];
-    if (cognitiveMode === 'nhan_biet') {
-      ordered = Array.from({ length: count }, (_, i) => nbPool[i % nbPool.length]);
-    } else if (cognitiveMode === 'thong_hieu') {
-      ordered = Array.from({ length: count }, (_, i) => thPool[i % thPool.length]);
-    } else if (cognitiveMode === 'van_dung') {
-      ordered = Array.from({ length: count }, (_, i) => vdPool[i % vdPool.length]);
-    } else {
-      const nbCount = Math.round(count * 0.3);
-      const vdCount = Math.round(count * 0.3);
-      const thCount = Math.max(0, count - nbCount - vdCount);
-      ordered = [
-        ...Array.from({ length: nbCount }, (_, i) => nbPool[i % nbPool.length]),
-        ...Array.from({ length: thCount }, (_, i) => thPool[i % thPool.length]),
-        ...Array.from({ length: vdCount }, (_, i) => vdPool[i % vdPool.length])
-      ].slice(0, count);
-    }
-
-    return ordered.map(q => ({
-      ...q,
-      options: [...q.options]
-    }));
-  }
-
-  function generateScopedDraftQuestions({ topic, sourceMode, docText, notesText, count, cognitiveMode }) {
-    const cleanTopic = (topic || 'Ôn tập chủ đề').trim();
-    const hasDoc = sourceMode === 'doc' && Boolean((docText || '').trim());
-
-    if (!hasDoc && !notesText.trim() && /toán\s*5|toan\s*5/i.test(cleanTopic)) {
-      return pickMath5Questions(count, cognitiveMode).map(q => ({
-        category: cleanTopic,
-        cognitive_level: q.cognitive_level,
-        question: q.question,
-        options: q.options,
-        correct_index: q.correct_index,
-        explanation: q.explanation,
-        is_active: true
-      }));
-    }
-
-    const levels = buildCognitiveSequence(count, cognitiveMode);
-    const pool = splitStatements(hasDoc ? docText : notesText);
-
-    return levels.map((lvl, idx) => {
-      const rawStmt = pool.length ? pool[idx % pool.length] : '';
-      const stmt = rawStmt.length > 96 ? rawStmt.slice(0, 93) + '...' : rawStmt;
-
-      if (hasDoc) {
-        const anchor = stmt || `nội dung tài liệu thuộc chủ đề "${cleanTopic}"`;
-        if (lvl === 'Nhận biết') {
-          return {
-            category: cleanTopic,
-            cognitive_level: lvl,
-            question: `[Nhận biết] Theo tài liệu "${cleanTopic}", nhận định nào bám sát ý: "${anchor}"?`,
-            options: [
-              anchor,
-              'Nội dung suy đoán thêm ngoài phạm vi tài liệu',
-              'Nhận định trái với thông tin trong tài liệu',
-              'Nội dung không xuất hiện trong tài liệu'
-            ],
-            correct_index: 0,
-            explanation: `Mức Nhận biết đối chiếu trực tiếp với ý có trong tài liệu "${cleanTopic}".`,
-            is_active: true
-          };
-        }
-        if (lvl === 'Thông hiểu') {
-          return {
-            category: cleanTopic,
-            cognitive_level: lvl,
-            question: `[Thông hiểu] Ý "${anchor}" trong tài liệu "${cleanTopic}" mang ý nghĩa nào?`,
-            options: [
-              'Mở rộng sang khái niệm không có trong tài liệu',
-              'Diễn giải đúng nội dung và phạm vi của đoạn trích trong tài liệu',
-              'Phủ định kết luận nêu trong tài liệu',
-              'Ghép thêm quy tắc ngoài phạm vi tài liệu'
-            ],
-            correct_index: 1,
-            explanation: `Mức Thông hiểu giải thích đúng nội dung trong giới hạn tài liệu.`,
-            is_active: true
-          };
-        }
-        return {
-          category: cleanTopic,
-          cognitive_level: lvl,
-          question: `[Vận dụng] Khi áp dụng ý "${anchor}" trong phạm vi tài liệu "${cleanTopic}", cách làm nào đúng?`,
-          options: [
-            'Dùng kiến thức ngoài tài liệu chưa được đề cập',
-            'Bỏ qua điều kiện ràng buộc trong tài liệu',
-            'Vận dụng trực tiếp nội dung từ tài liệu đúng với yêu cầu bài tập',
-            'Đổi kết luận trái với tài liệu'
-          ],
-          correct_index: 2,
-          explanation: `Mức Vận dụng áp dụng kiến thức đúng phạm vi tài liệu vào tình huống bài học.`,
-          is_active: true
-        };
-      }
-
-      const focusLabel = stmt || `${cleanTopic} (mục ${idx + 1})`;
-      if (lvl === 'Nhận biết') {
-        return {
-          category: cleanTopic,
-          cognitive_level: lvl,
-          question: `[Nhận biết] Nội dung nào phản ánh đúng khái niệm hoặc đặc điểm của "${focusLabel}" trong chủ đề "${cleanTopic}"?`,
-          options: [
-            `Đặc điểm/khái niệm chính gắn với "${focusLabel}" (${cleanTopic})`,
-            `Nội dung thuộc lĩnh vực khác không liên quan "${cleanTopic}"`,
-            `Trường hợp phủ định định nghĩa của "${focusLabel}"`,
-            `Mệnh đề suy đoán không có cơ sở trong "${cleanTopic}"`
-          ],
-          correct_index: 0,
-          explanation: `Mức Nhận biết kiểm tra khả năng nhận diện đúng kiến thức "${focusLabel}".`,
-          is_active: true
-        };
-      }
-      if (lvl === 'Thông hiểu') {
-        return {
-          category: cleanTopic,
-          cognitive_level: lvl,
-          question: `[Thông hiểu] Giải thích nào đúng bản chất về "${focusLabel}" thuộc chủ đề "${cleanTopic}"?`,
-          options: [
-            'Chọn đáp án ngẫu nhiên không cần hiểu bản chất kiến thức',
-            `Hiểu rõ ý nghĩa, quy tắc và cách phân biệt của "${focusLabel}" trong "${cleanTopic}"`,
-            'Áp dụng máy móc trái với định nghĩa của chủ đề',
-            'Bỏ qua mối liên hệ giữa các dữ kiện'
-          ],
-          correct_index: 1,
-          explanation: `Mức Thông hiểu giúp nắm bản chất và phân biệt chính xác "${focusLabel}".`,
-          is_active: true
-        };
-      }
-      return {
-        category: cleanTopic,
-        cognitive_level: lvl,
-        question: `[Vận dụng] Khi giải bài tập về "${focusLabel}" (${cleanTopic}), bước làm nào đúng nhất?`,
-        options: [
-          'Làm vội mà không đọc kỹ giả thiết của bài',
-          'Bỏ qua bước kiểm tra và đối chiếu kết quả',
-          `Phân tích đề bài, vận dụng đúng kiến thức "${focusLabel}" và kiểm tra lại kết quả`,
-          'Dùng sai quy tắc cho mọi dạng bài'
-        ],
-        correct_index: 2,
-        explanation: `Mức Vận dụng yêu cầu vận dụng kiến thức "${focusLabel}" vào giải quyết bài tập cụ thể.`,
-        is_active: true
-      };
-    });
-  }
-
   async function requestBackendAi({ topic, sourceMode, docText, notesText, count, cognitiveMode }) {
     const endpoint = ($('aiProxyUrl').value || DEFAULT_AI_PROXY_ENDPOINT).trim();
-    if (!endpoint) return null;
+    if (!endpoint) throw new Error('Chưa cấu hình Endpoint máy chủ AI.');
 
     const { data: { session } } = await db.auth.getSession();
-    const headers = { 'Content-Type': 'application/json' };
-    if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
+    const headers = {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
+    };
 
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -1459,17 +1249,17 @@
         notes_text: sourceMode === 'topic' ? notesText : '',
         strict_document_scope: sourceMode === 'doc',
         count,
-        cognitive_mode: cognitiveMode,
-        distribution: cognitiveMode === 'balanced'
-          ? { nhan_biet: 0.3, thong_hieu: 0.4, van_dung: 0.3 }
-          : null
+        cognitive_mode: cognitiveMode
       })
     });
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
     const rawList = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
-    if (!rawList.length) throw new Error('Danh sách câu hỏi trống');
+    if (!rawList.length) throw new Error('AI không trả về câu hỏi nào.');
 
     const fallbackLevels = buildCognitiveSequence(count, cognitiveMode);
     return rawList.slice(0, count).map((q, i) => {
@@ -1574,6 +1364,11 @@
   }
 
   $('runAiGenerateBtn').onclick = async () => {
+    if (!currentUser) {
+      setAiStatus('Vui lòng đăng nhập để sử dụng tính năng tạo câu hỏi AI.', 'warn');
+      return;
+    }
+
     const topic = ($('aiTopic').value || '').trim();
     const docText = ($('aiExtractedText').value || '').trim();
     const notesText = ($('aiTopicNotes').value || '').trim();
@@ -1581,11 +1376,11 @@
     const cognitiveMode = $('aiCognitiveMode').value;
 
     if (aiSourceMode === 'doc' && !docText) {
-      setAiStatus('Vui lòng tải tài liệu PDF, DOCX hoặc PPTX (hoặc nhập nội dung tài liệu) trước khi tạo câu hỏi.', 'warn');
+      setAiStatus('Vui lòng tải tài liệu PDF, DOCX hoặc PPTX (hoặc dán nội dung tài liệu) trước khi tạo câu hỏi.', 'warn');
       return;
     }
     if (!topic && !docText && !notesText) {
-      setAiStatus('Vui lòng nhập chủ đề hoặc tải tài liệu để tạo câu hỏi.', 'warn');
+      setAiStatus('Vui lòng nhập chủ đề/môn học hoặc tải tài liệu để tạo câu hỏi.', 'warn');
       return;
     }
 
@@ -1593,31 +1388,23 @@
     if (!topic) $('aiTopic').value = effectiveTopic;
 
     $('runAiGenerateBtn').disabled = true;
-    setAiStatus('Đang tạo câu hỏi theo mức độ nhận thức và phạm vi nguồn...', 'info');
+    setAiStatus('Gemini AI đang phân tích nội dung và tạo câu hỏi...', 'info');
 
     try {
-      const remoteDrafts = await requestBackendAi({
-        topic: effectiveTopic, sourceMode: aiSourceMode, docText, notesText, count, cognitiveMode
-      });
-
-      draftQuestions = remoteDrafts || generateScopedDraftQuestions({
+      draftQuestions = await requestBackendAi({
         topic: effectiveTopic, sourceMode: aiSourceMode, docText, notesText, count, cognitiveMode
       });
 
       const scopeText = aiSourceMode === 'doc'
-        ? ' (ưu tiên nội dung tài liệu, không mở rộng ngoài phạm vi)'
-        : ' (tạo theo chủ đề)';
+        ? ' (bám sát nội dung tài liệu, không mở rộng ngoài phạm vi)'
+        : ` (theo chủ đề "${effectiveTopic}")`;
       setAiStatus(`Đã tạo ${draftQuestions.length} câu hỏi${scopeText}. Xem trước, chỉnh sửa rồi nhấn "Lưu tất cả".`, 'ok');
       renderDraftPreview();
     } catch (err) {
-      draftQuestions = generateScopedDraftQuestions({
-        topic: effectiveTopic, sourceMode: aiSourceMode, docText, notesText, count, cognitiveMode
-      });
       setAiStatus(
-        `Chưa kết nối endpoint máy chủ AI (${err.message}). Đã tạo ${draftQuestions.length} câu hỏi dự phòng theo chủ đề/nội dung — hãy kiểm tra/chỉnh sửa rồi nhấn "Lưu tất cả".`,
+        `Không gọi được Gemini AI: ${err.message}. Hãy kiểm tra Edge Function "generate-questions" và biến GEMINI_API_KEY trên Supabase.`,
         'warn'
       );
-      renderDraftPreview();
     } finally {
       $('runAiGenerateBtn').disabled = false;
     }
@@ -1630,7 +1417,7 @@
   };
 
   $('saveAllDraftsBtn').onclick = async () => {
-    if (!isAdmin) return;
+    if (!currentUser) return;
     if (!draftQuestions.length) {
       setAiStatus('Chưa có câu hỏi nào để lưu.', 'warn');
       return;
@@ -1651,7 +1438,10 @@
         is_active: d.is_active !== false
       };
       if (d._editId) toUpdate.push({ id: d._editId, payload: basePayload });
-      else toInsert.push({ payload: basePayload, cognitive_level: d.cognitive_level || 'Thông hiểu' });
+      else toInsert.push({
+        payload: { ...basePayload, author_id: currentUser.id },
+        cognitive_level: d.cognitive_level || 'Thông hiểu'
+      });
     }
 
     if (!toInsert.length && !toUpdate.length) {
@@ -1689,14 +1479,19 @@
     draftQuestions = [];
     renderDraftPreview();
     setAiStatus(`Đã lưu thành công ${toInsert.length + toUpdate.length} câu hỏi vào ngân hàng QuizStudy!`, 'ok');
-    await Promise.all([loadAdminQuestions(), loadQuestions()]);
+    await Promise.all([loadManageableQuestions(), loadQuestions()]);
   };
 
   $('brandHome').onclick = $('homeBtn').onclick = () => showView('homeView');
   $('exploreBtn').onclick = () => $('topicGrid').scrollIntoView({ behavior: 'smooth' });
   $('materialsBtn').onclick = $('goMaterialsHeroBtn').onclick = () => { showView('materialsView'); loadMaterials(); };
   $('authNavBtn').onclick = $('loginToPostMatBtn').onclick = () => { setAuthMode('login'); showView('authView'); };
-  $('adminBtn').onclick = async () => { if (isAdmin) { showView('adminView'); await loadAdminQuestions(); } };
+  $('adminBtn').onclick = $('goStudioHeroBtn').onclick = async () => {
+    if (currentUser) {
+      showView('adminView');
+      await loadManageableQuestions();
+    }
+  };
 
   updateDistributionBadge();
   await syncAuthState();
@@ -1704,4 +1499,3 @@
 </script>
 </body>
 </html>
-```[cite: 5]
