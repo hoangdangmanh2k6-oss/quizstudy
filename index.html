@@ -23,8 +23,8 @@
     .secondary{background:#eef2f8;color:#25324a}
     .danger{background:#fff0f1;color:#b52f42}
     .outline{background:#fff;color:var(--blue);border:1px solid #d8e1ff}
-    .wrap{max-width:1120px;margin:auto;padding:24px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+    .wrap{max-width:1160px;margin:auto;padding:24px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.5px;cursor:pointer}
     .logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--blue);color:#fff;font-weight:900}
     .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -51,26 +51,57 @@
     .pill.level{background:#f3f4f8;color:#39465e}
     .muted{color:var(--muted)}
     .hidden{display:none!important}
-    .view{margin-top:18px}
-    .quiz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
-    .progress{height:8px;border-radius:20px;background:#edf0f6;overflow:hidden;margin:14px 0 22px}
-    .progress span{height:100%;display:block;background:var(--blue);width:0;transition:width .2s}
-    .qtitle{font-size:21px;line-height:1.4;margin:8px 0 20px}
-    .answers{display:grid;gap:10px}
-    .answer{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:14px;border-radius:13px;font-weight:550}
-    .answer .letter{width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#f0f3f9;display:grid;place-items:center;font-weight:800;color:#53617a}
-    .answer.selected{border-color:var(--blue);background:#f4f7ff}
-    .answer.correct{border-color:#78c9a1;background:#f0fbf5}
-    .answer.wrong{border-color:#efa0a8;background:#fff4f5}
-    .feedback{margin-top:16px;padding:14px;border-radius:12px;background:#f5f7fb}
-    .feedback.good{background:#effaf4;color:#176e46}
-    .feedback.bad{background:#fff2f3;color:#a72f40}
-    .quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-    .result-score{font-size:52px;font-weight:900;letter-spacing:-2px;color:var(--blue)}
+    .view{margin-top:8px}
+
+    /* Màn hình làm trắc nghiệm riêng & giao diện kiểu LMS */
+    .crumb{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .quiz-page-title{margin:0 0 16px;font-size:24px;color:var(--ink)}
+    .lms-layout{display:grid;grid-template-columns:1fr 270px;gap:20px;align-items:start}
+    .lms-side-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:sticky;top:16px}
+    .lms-side-panel h4{margin:0 0 12px;font-size:14px;text-align:center;color:var(--ink)}
+    .nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+    .q-nav-btn{position:relative;padding:7px 4px;border-radius:7px;font-size:13px;font-weight:750;background:#fff;color:var(--ink);border:1px solid #cbd5e1;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+    .q-nav-btn.answered{background:#189b60;border-color:#189b60;color:#fff}
+    .q-nav-btn.wrong-review{background:#e14b5a;border-color:#e14b5a;color:#fff}
+    .q-nav-btn.active{outline:2px solid var(--blue);outline-offset:1px}
+    .q-nav-btn.flagged::after{content:"";position:absolute;top:2px;right:2px;width:0;height:0;border-top:8px solid #f59e0b;border-left:8px solid transparent}
+    .q-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+    .q-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;background:#eef5fb;border-bottom:1px solid #d9e6f2;flex-wrap:wrap}
+    .q-box-body{padding:18px}
+    .q-badge-state{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;background:#e2e8f0;color:#334155}
+    .q-badge-state.ok{background:#d1fae5;color:#065f46}
+    .q-badge-state.bad{background:#fee2e2;color:#991b1b}
+    .flag-btn{padding:6px 11px;font-size:12px;border-radius:8px;background:var(--blue);color:#fff}
+    .flag-btn.flagged{background:#d97706}
+    .qtitle{font-size:18px;line-height:1.45;margin:0 0 16px}
+    .answers{display:grid;gap:9px}
+    .answer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f8fafc;color:var(--ink);border:1px solid #e2e8f0;padding:11px 13px;border-radius:10px;font-weight:550}
+    .answer .letter{width:25px;height:25px;flex:0 0 25px;border-radius:7px;background:#e2e8f0;display:grid;place-items:center;font-weight:800;font-size:12px;color:#334155}
+    .answer.selected{border-color:var(--blue);background:#eef3ff}
+    .answer.correct{border-color:#34d399;background:#dcfce7;color:#065f46;font-weight:650}
+    .answer.wrong{border-color:#f87171;background:#fee2e2;color:#991b1b}
+    .feedback{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px}
+    .feedback.good{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+    .feedback.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+    .quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+    .summary-info-box{background:#eef5fc;border:1px solid #cfe0f5;border-radius:12px;padding:16px 20px;margin-bottom:20px;font-size:14px;color:#1e3a5f}
+    .summary-table-wrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+    table.attempt-table{width:100%;border-collapse:collapse;font-size:14px}
+    table.attempt-table th{background:#f1f5f9;color:#475569;font-weight:750;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+    table.attempt-table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+    table.attempt-table tr.latest-row td{background:#e6f2fa}
+    .meta-kv-table{width:100%;max-width:760px;border-collapse:collapse;margin-bottom:20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+    .meta-kv-table td{padding:10px 14px;border-bottom:1px solid var(--line)}
+    .meta-kv-table td:first-child{width:190px;background:#f8fafc;font-weight:700;color:#334155}
+
     .field{display:grid;gap:6px;margin:12px 0}
     .field label{font-size:13px;font-weight:750;color:#47546b}
     .field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #dce2ec;border-radius:10px;background:#fff;color:var(--ink)}
     .field textarea{min-height:82px;resize:vertical}
+    .file-picker-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .attached-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .attached-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#eaf0ff;color:#2349c9;font-size:12px;font-weight:650}
     .dropzone{border:2px dashed #c8d5f5;background:#f8faff;border-radius:14px;padding:18px;text-align:center;transition:.15s;cursor:pointer}
     .dropzone.dragover{border-color:var(--blue);background:var(--blue2)}
     .dropzone strong{display:block;color:var(--ink);margin-bottom:4px}
@@ -122,9 +153,13 @@
     .status-banner.ok{background:#edf9f2;color:#146c43}
     .empty{text-align:center;padding:30px;color:var(--muted)}
     footer{text-align:center;color:#8993a5;font-size:12px;padding:32px 0 14px}
+    @media(max-width:860px){
+      .lms-layout{grid-template-columns:1fr}
+      .lms-side-panel{position:static}
+    }
     @media(max-width:720px){
       .wrap{padding:15px}.hero{padding:25px 21px}.admin-layout{grid-template-columns:1fr}
-      .dist-row{grid-template-columns:1fr}.panel{padding:17px}.qtitle{font-size:19px}
+      .dist-row{grid-template-columns:1fr}.panel{padding:17px}.qtitle{font-size:17px}
       .quiz-actions button{padding:10px 12px}
     }
   </style>
@@ -161,14 +196,14 @@
       </div>
 
       <div class="section-head">
-        <div><h2>Chủ đề ôn tập</h2><p>Chọn một chủ đề để bắt đầu làm bài trắc nghiệm.</p></div>
+        <div><h2>Chủ đề ôn tập</h2><p>Chọn một chủ đề để mở màn hình làm bài trắc nghiệm riêng.</p></div>
         <span class="pill">Công khai</span>
       </div>
       <div id="topicGrid" class="grid"><div class="panel empty">Đang tải chủ đề…</div></div>
-
-      <section id="quizView" class="view hidden"></section>
-      <section id="resultView" class="view hidden"></section>
     </section>
+
+    <!-- MÀN HÌNH LÀM BÀI & XEM LẠI TRẮC NGHIỆM RIÊNG -->
+    <section id="quizSessionView" class="hidden view"></section>
 
     <section id="materialsView" class="hidden view">
       <div class="section-head">
@@ -318,8 +353,14 @@
 
             <div id="panelSourceDoc" class="hidden">
               <div class="field">
-                <label>Tải một hoặc nhiều tài liệu (.pdf, .docx, .pptx)</label>
-                <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx" multiple>
+                <label>Tải một hoặc nhiều tài liệu (.pdf, .docx, .pptx — giữ Ctrl/Shift hoặc bấm Gắn thêm tệp)</label>
+                <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx" multiple class="hidden">
+                <div class="file-picker-row">
+                  <button type="button" class="secondary" id="pickDocBtn" style="padding:8px 12px;font-size:13px">Chọn tệp</button>
+                  <button type="button" class="outline" id="addMoreDocBtn" style="padding:8px 12px;font-size:13px">+ Gắn thêm tệp</button>
+                  <button type="button" class="danger" id="clearDocListBtn" style="padding:8px 12px;font-size:13px">Xóa danh sách tệp</button>
+                </div>
+                <div id="loadedFilesList" class="attached-list"></div>
               </div>
               <div id="aiDocStatus" class="muted" style="font-size:12px;margin-bottom:8px">Chưa chọn tài liệu.</div>
               <div class="field">
@@ -366,6 +407,7 @@
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
               <button type="button" id="runAiGenerateBtn">Tạo câu hỏi bằng AI</button>
+              <button type="button" class="danger" id="stopAiGenerateBtn" disabled>Ngừng tạo câu hỏi</button>
               <button type="button" class="secondary" id="clearAiDraftsBtn">Xóa danh sách nháp</button>
             </div>
 
@@ -425,14 +467,28 @@
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
 
-  let questions = [], quizQuestions = [], current = 0, selected = {}, revealed = {};
+  let questions = [];
+  let quizTopic = '';
+  let quizQuestions = [];
+  let current = 0;
+  let selected = {};
+  let flagged = {};
+  let quizStartedAt = 0;
+  let quizTimerInterval = null;
+  let quizScreenMode = 'summary'; // 'summary' | 'taking' | 'review'
+  let reviewIndex = 0;
+  let singleQuestionMode = true;
+  let activeAttemptId = null;
+
   let materials = [], adminQuestions = [];
   let selectedQuestionIds = new Set();
   let collapsedTopics = new Set();
   let currentUser = null, isAdmin = false, authMode = 'login';
   let droppedFile = null;
   let aiSourceMode = 'topic';
+  let loadedDocNames = [];
   let draftQuestions = [];
+  let aiAbortController = null;
 
   $('aiProxyUrl').value = localStorage.getItem('quizstudy_ai_endpoint') || DEFAULT_AI_PROXY_ENDPOINT;
   $('aiProxyUrl').onchange = () => {
@@ -447,6 +503,56 @@
     }[c]));
   }
 
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    if (m > 0) return `${m} phút ${rem} giây`;
+    return `${rem} giây`;
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const rem = String(s % 60).padStart(2, '0');
+    return `${m}:${rem}`;
+  }
+
+  function formatDateTimeVi(ts) {
+    return new Date(ts).toLocaleString('vi-VN', {
+      weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+
+  function getAttemptsKey(topic) {
+    const userKey = currentUser?.id || 'guest';
+    return `quizstudy_attempts_${userKey}_${encodeURIComponent(topic)}`;
+  }
+
+  function loadTopicAttempts(topic) {
+    try {
+      const raw = localStorage.getItem(getAttemptsKey(topic));
+      const parsed = JSON.parse(raw || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveTopicAttempt(topic, attemptObj) {
+    const list = loadTopicAttempts(topic);
+    list.push(attemptObj);
+    localStorage.setItem(getAttemptsKey(topic), JSON.stringify(list.slice(-30)));
+  }
+
+  function clearQuizTimer() {
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+    }
+  }
+
   function setAiStatus(msg, tone = 'info') {
     const el = $('aiStatusBanner');
     if (!msg) {
@@ -456,6 +562,15 @@
     }
     el.className = `status-banner ${tone === 'warn' ? 'warn' : tone === 'ok' ? 'ok' : ''}`;
     el.textContent = msg;
+  }
+
+  function renderLoadedFilesList() {
+    const el = $('loadedFilesList');
+    if (!loadedDocNames.length) {
+      el.innerHTML = '';
+      return;
+    }
+    el.innerHTML = loadedDocNames.map(name => `<span class="attached-tag">${escapeHtml(name)}</span>`).join('');
   }
 
   function normalizeUrl(raw = '') {
@@ -496,13 +611,10 @@
   }
 
   function showView(viewId) {
-    ['homeView', 'materialsView', 'authView', 'adminView'].forEach(id => {
+    if (viewId !== 'quizSessionView') clearQuizTimer();
+    ['homeView', 'quizSessionView', 'materialsView', 'authView', 'adminView'].forEach(id => {
       $(id).classList.toggle('hidden', id !== viewId);
     });
-    if (viewId === 'homeView') {
-      $('quizView').classList.add('hidden');
-      $('resultView').classList.add('hidden');
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -646,77 +758,348 @@
       </button>`;
     }).join('') : '<div class="panel empty">Chưa có câu hỏi nào được xuất bản.</div>';
 
-    document.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => startQuiz(b.dataset.topic)));
+    document.querySelectorAll('[data-topic]').forEach(b => b.addEventListener('click', () => openTopicSummary(b.dataset.topic)));
   }
 
-  function startQuiz(topic) {
-    quizQuestions = questions.filter(q => q.category === topic).sort(() => Math.random() - .5);
-    current = 0; selected = {}; revealed = {};
-    $('quizView').classList.remove('hidden');
-    $('resultView').classList.add('hidden');
-    renderQuestion();
-    $('quizView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function openTopicSummary(topic) {
+    clearQuizTimer();
+    quizTopic = topic;
+    quizScreenMode = 'summary';
+    activeAttemptId = null;
+    showView('quizSessionView');
+    renderQuizSessionView();
   }
 
-  function renderQuestion() {
-    const q = quizQuestions[current], opts = getOptions(q), done = Object.prototype.hasOwnProperty.call(revealed, current);
-    const pct = ((current + 1) / quizQuestions.length) * 100;
-    $('quizView').innerHTML = `<div class="panel">
-      <div class="quiz-top"><span class="pill">${escapeHtml(q.category)}</span><span class="muted">Câu ${current + 1}/${quizQuestions.length}</span></div>
-      <div class="progress"><span style="width:${pct}%"></span></div>
-      <h2 class="qtitle">${escapeHtml(q.question)}</h2>
-      <div class="answers">${opts.map((o, i) => {
-        let cls = 'answer';
-        if (selected[current] === i) cls += ' selected';
-        if (done && i === Number(q.correct_index)) cls += ' correct';
-        if (done && selected[current] === i && i !== Number(q.correct_index)) cls += ' wrong';
-        return `<button class="${cls}" data-answer="${i}" ${done ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span><span>${escapeHtml(o)}</span></button>`;
-      }).join('')}</div>
-      ${done ? `<div class="feedback ${selected[current] === Number(q.correct_index) ? 'good' : 'bad'}"><b>${selected[current] === Number(q.correct_index) ? 'Chính xác!' : 'Chưa chính xác.'}</b>${q.explanation ? `<div style="margin-top:4px">${escapeHtml(q.explanation)}</div>` : ''}</div>` : ''}
-      <div class="quiz-actions">
-        <button class="secondary" id="prevBtn" ${current === 0 ? 'disabled' : ''}>← Câu trước</button>
-        ${done && current === quizQuestions.length - 1 ? '<button id="finishBtn">Xem kết quả</button>' : `<button id="nextBtn" ${!done ? 'disabled' : ''}>Câu tiếp theo →</button>`}
+  function beginNewAttempt(topic) {
+    const pool = questions.filter(q => q.category === topic);
+    if (!pool.length) return;
+    quizTopic = topic;
+    quizQuestions = [...pool].sort(() => Math.random() - .5);
+    current = 0;
+    selected = {};
+    flagged = {};
+    singleQuestionMode = true;
+    quizScreenMode = 'taking';
+    quizStartedAt = Date.now();
+
+    clearQuizTimer();
+    quizTimerInterval = setInterval(() => {
+      const clockEl = $('liveQuizClock');
+      if (clockEl && quizScreenMode === 'taking') {
+        clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
+      }
+    }, 1000);
+
+    showView('quizSessionView');
+    renderQuizSessionView();
+  }
+
+  function submitCurrentAttempt() {
+    clearQuizTimer();
+    const endedAt = Date.now();
+    const elapsedSec = Math.max(1, Math.round((endedAt - quizStartedAt) / 1000));
+    const total = quizQuestions.length;
+    const correctCount = quizQuestions.filter((q, idx) => selected[idx] === Number(q.correct_index)).length;
+    const score10 = total ? Number(((correctCount / total) * 10).toFixed(2)) : 0;
+    const pct = total ? Math.round((correctCount / total) * 100) : 0;
+
+    const attemptRecord = {
+      id: String(endedAt),
+      startedAt: quizStartedAt,
+      endedAt,
+      elapsedSec,
+      correctCount,
+      total,
+      score10,
+      pct,
+      selected: { ...selected },
+      flagged: { ...flagged },
+      snapshotQuestions: quizQuestions.map(q => ({
+        id: q.id,
+        category: q.category,
+        question: q.question,
+        options: getOptions(q),
+        correct_index: Number(q.correct_index),
+        explanation: q.explanation || '',
+        cognitive_level: q.cognitive_level || ''
+      }))
+    };
+
+    saveTopicAttempt(quizTopic, attemptRecord);
+    activeAttemptId = attemptRecord.id;
+    reviewIndex = 0;
+    singleQuestionMode = true;
+    quizScreenMode = 'review';
+    renderQuizSessionView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openAttemptReview(attemptId) {
+    clearQuizTimer();
+    const attempts = loadTopicAttempts(quizTopic);
+    const found = attempts.find(a => a.id === attemptId);
+    if (!found) return;
+    activeAttemptId = found.id;
+    quizQuestions = found.snapshotQuestions || [];
+    selected = found.selected || {};
+    flagged = found.flagged || {};
+    reviewIndex = 0;
+    singleQuestionMode = true;
+    quizScreenMode = 'review';
+    renderQuizSessionView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderSingleQuestionCard(q, idx, isReviewMode) {
+    const opts = getOptions(q);
+    const userAns = selected[idx];
+    const rightAns = Number(q.correct_index);
+    const isCorrect = userAns === rightAns;
+    const isFlagged = Boolean(flagged[idx]);
+
+    let stateBadgeHtml = '';
+    if (isReviewMode) {
+      stateBadgeHtml = isCorrect
+        ? `<span class="q-badge-state ok">Đúng</span>`
+        : `<span class="q-badge-state bad">Chưa đúng</span>`;
+    } else {
+      stateBadgeHtml = `<span class="q-badge-state">${Object.prototype.hasOwnProperty.call(selected, idx) ? 'Đã chọn đáp án' : 'Chưa trả lời'}</span>`;
+    }
+
+    return `<div class="q-box" id="qCard_${idx}">
+      <div class="q-box-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b>Câu hỏi ${idx + 1}</b>
+          ${stateBadgeHtml}
+          ${q.cognitive_level ? `<span class="pill level">${escapeHtml(q.cognitive_level)}</span>` : ''}
+        </div>
+        <button type="button" class="flag-btn ${isFlagged ? 'flagged' : ''}" data-flag-idx="${idx}">
+          ${isFlagged ? '⚑ Đã đặt cờ' : '⚐ Đặt cờ'}
+        </button>
+      </div>
+      <div class="q-box-body">
+        <h3 class="qtitle">${escapeHtml(q.question)}</h3>
+        <div class="answers">
+          ${opts.map((o, oIdx) => {
+            let cls = 'answer';
+            if (!isReviewMode && userAns === oIdx) cls += ' selected';
+            if (isReviewMode && oIdx === rightAns) cls += ' correct';
+            if (isReviewMode && userAns === oIdx && oIdx !== rightAns) cls += ' wrong';
+            const disabledAttr = isReviewMode ? 'disabled' : '';
+            return `<button type="button" class="${cls}" data-pick-q="${idx}" data-pick-o="${oIdx}" ${disabledAttr}>
+              <span class="letter">${'ABCD'[oIdx]}</span>
+              <span>${escapeHtml(o)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${isReviewMode ? `<div class="feedback ${isCorrect ? 'good' : 'bad'}">
+          <b>${isCorrect ? 'Chính xác!' : `Chưa chính xác — Đáp án đúng là ${'ABCD'[rightAns] ?? ''}.`}</b>
+          ${q.explanation ? `<div style="margin-top:4px">${escapeHtml(q.explanation)}</div>` : ''}
+        </div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function renderQuizSessionView() {
+    const container = $('quizSessionView');
+    const attempts = loadTopicAttempts(quizTopic);
+
+    const topBarHtml = `<div class="crumb">
+      <div>Trắc nghiệm / <b>${escapeHtml(quizTopic)}</b></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${quizScreenMode === 'taking'
+          ? `<span class="pill admin">⏱ Thời gian: <b id="liveQuizClock" style="margin-left:3px">${formatClock((Date.now() - quizStartedAt) / 1000)}</b></span>`
+          : ''}
+        <button type="button" class="secondary" style="padding:7px 12px;font-size:13px" id="backToTopicsBtn">← Danh sách chủ đề</button>
       </div>
     </div>`;
 
-    document.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => {
-      selected[current] = Number(b.dataset.answer);
-      revealed[current] = true;
-      renderQuestion();
-    }));
-    $('prevBtn').onclick = () => { current--; renderQuestion(); };
-    if ($('nextBtn')) $('nextBtn').onclick = () => { current++; renderQuestion(); };
-    if ($('finishBtn')) $('finishBtn').onclick = showResult;
-  }
+    if (quizScreenMode === 'summary') {
+      const bestScore = attempts.length ? Math.max(...attempts.map(a => Number(a.score10) || 0)).toFixed(2) : null;
+      const latestId = attempts.length ? attempts[attempts.length - 1].id : null;
 
-  function showResult() {
-    const correct = quizQuestions.filter((q, i) => selected[i] === Number(q.correct_index)).length;
-    const pct = Math.round(correct / quizQuestions.length * 100);
-    $('quizView').classList.add('hidden');
-    $('resultView').classList.remove('hidden');
-    $('resultView').innerHTML = `<div class="panel" style="text-align:center">
-      <div class="eyebrow" style="color:var(--blue)">Hoàn thành lượt ôn tập</div>
-      <h2 style="margin:8px 0">Kết quả của bạn</h2>
-      <div class="result-score">${pct}%</div>
-      <p class="muted">Bạn trả lời đúng <b>${correct}/${quizQuestions.length}</b> câu hỏi.</p>
-      <div class="progress"><span style="width:${pct}%"></span></div>
-      <button id="reviewBtn" class="outline">Xem lại từng câu</button>
-      <button id="againBtn">Làm lại</button>
-      <button id="backHomeBtn" class="secondary">Về trang chủ</button>
-      <div id="reviewArea" class="hidden" style="text-align:left;margin-top:22px"></div>
-    </div>`;
+      container.innerHTML = `${topBarHtml}
+        <h2 class="quiz-page-title">${escapeHtml(quizTopic)}</h2>
+        <div class="summary-info-box">
+          <div><b>Số câu hỏi trong lượt ôn:</b> ${questions.filter(q => q.category === quizTopic).length} câu trắc nghiệm (4 phương án A–D)</div>
+          <div style="margin-top:4px"><b>Phương thức tính điểm:</b> Lần cao nhất${bestScore !== null ? ` (${bestScore} / 10,00)` : ''}</div>
+        </div>
+        <div style="margin-bottom:24px;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" id="startAttemptBtn">${attempts.length ? 'Làm lại bài' : 'Bắt đầu làm bài'}</button>
+        </div>
+        <h3 style="margin:0 0 12px;font-size:18px">Tổng kết lần kiểm tra trước đó của bạn:</h3>
+        ${attempts.length ? `<div class="summary-table-wrap">
+          <table class="attempt-table">
+            <thead>
+              <tr>
+                <th style="width:90px">Lần</th>
+                <th>Trạng thái</th>
+                <th style="width:140px">Điểm / 10,00</th>
+                <th style="width:120px">Xem lại</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${attempts.map((a, idx) => `<tr class="${a.id === latestId ? 'latest-row' : ''}">
+                <td>${idx + 1}</td>
+                <td><b>Đã kết thúc</b><div class="muted" style="font-size:12px">Đã nộp bài · ${escapeHtml(formatDateTimeVi(a.endedAt))}</div></td>
+                <td><b>${Number(a.score10).toFixed(2).replace('.', ',')}</b> <span class="muted">(${a.pct}%)</span></td>
+                <td><button type="button" class="outline" style="padding:6px 12px;font-size:12px" data-review-attempt="${a.id}">Xem lại</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '<div class="panel empty">Bạn chưa có lượt làm bài nào cho chủ đề này. Nhấn nút phía trên để bắt đầu.</div>'}`;
 
-    $('reviewBtn').onclick = () => {
-      const area = $('reviewArea');
-      area.classList.toggle('hidden');
-      area.innerHTML = quizQuestions.map((q, i) => `<div style="padding:13px 0;border-bottom:1px solid var(--line)">
-        <b>${i + 1}. ${escapeHtml(q.question)}</b>
-        <p class="muted" style="margin:5px 0">Bạn chọn: ${'ABCD'[selected[i]] ?? 'Chưa chọn'} · Đáp án đúng: ${'ABCD'[Number(q.correct_index)]}</p>
-        ${q.explanation ? `<small>${escapeHtml(q.explanation)}</small>` : ''}
-      </div>`).join('');
-    };
-    $('againBtn').onclick = () => startQuiz(quizQuestions[0].category);
-    $('backHomeBtn').onclick = () => showView('homeView');
+      $('backToTopicsBtn').onclick = () => showView('homeView');
+      $('startAttemptBtn').onclick = () => beginNewAttempt(quizTopic);
+      container.querySelectorAll('[data-review-attempt]').forEach(btn => {
+        btn.onclick = () => openAttemptReview(btn.dataset.reviewAttempt);
+      });
+      return;
+    }
+
+    const isReview = quizScreenMode === 'review';
+    const currentAttempt = isReview ? attempts.find(a => a.id === activeAttemptId) || attempts[attempts.length - 1] : null;
+    const focusIdx = isReview ? reviewIndex : current;
+
+    const navButtonsHtml = quizQuestions.map((q, idx) => {
+      let cls = 'q-nav-btn';
+      if (idx === focusIdx) cls += ' active';
+      if (flagged[idx]) cls += ' flagged';
+      if (isReview) {
+        cls += selected[idx] === Number(q.correct_index) ? ' answered' : ' wrong-review';
+      } else if (Object.prototype.hasOwnProperty.call(selected, idx)) {
+        cls += ' answered';
+      }
+      return `<button type="button" class="${cls}" data-jump-q="${idx}">${idx + 1}</button>`;
+    }).join('');
+
+    const summaryHeaderHtml = isReview && currentAttempt ? `
+      <table class="meta-kv-table">
+        <tr><td>Bắt đầu vào lúc</td><td>${escapeHtml(formatDateTimeVi(currentAttempt.startedAt))}</td></tr>
+        <tr><td>Trạng thái</td><td>Đã kết thúc</td></tr>
+        <tr><td>Kết thúc lúc</td><td>${escapeHtml(formatDateTimeVi(currentAttempt.endedAt))}</td></tr>
+        <tr><td>Thời gian thực hiện</td><td>${escapeHtml(formatDuration(currentAttempt.elapsedSec))}</td></tr>
+        <tr><td>Điểm</td><td><b>${Number(currentAttempt.score10).toFixed(2).replace('.', ',')}</b> trên 10,00 (<b>${currentAttempt.pct}%</b> · đúng ${currentAttempt.correctCount}/${currentAttempt.total} câu)</td></tr>
+      </table>` : '';
+
+    const questionsAreaHtml = singleQuestionMode
+      ? renderSingleQuestionCard(quizQuestions[focusIdx], focusIdx, isReview)
+      : quizQuestions.map((q, idx) => renderSingleQuestionCard(q, idx, isReview)).join('');
+
+    const stepFooterHtml = singleQuestionMode ? `<div class="quiz-actions">
+      <button type="button" class="secondary" id="stepPrevBtn" ${focusIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${!isReview ? `<button type="button" id="submitQuizBtn">Nộp bài</button>` : ''}
+        <button type="button" id="stepNextBtn" ${focusIdx === quizQuestions.length - 1 ? 'disabled' : ''}>Câu tiếp theo →</button>
+      </div>
+    </div>` : (!isReview ? `<div class="quiz-actions">
+      <button type="button" class="secondary" id="backSummaryFromTakeBtn">Quay lại</button>
+      <button type="button" id="submitQuizBtn">Nộp bài</button>
+    </div>` : '');
+
+    container.innerHTML = `${topBarHtml}
+      <h2 class="quiz-page-title">${escapeHtml(quizTopic)}</h2>
+      ${summaryHeaderHtml}
+      <div class="lms-layout">
+        <div>
+          ${questionsAreaHtml}
+          ${stepFooterHtml}
+        </div>
+        <aside class="lms-side-panel">
+          <h4>Các câu hỏi trong bài kiểm tra</h4>
+          <div class="nav-grid">${navButtonsHtml}</div>
+          <div style="display:grid;gap:8px">
+            ${!isReview ? `<button type="button" id="sideSubmitBtn">Nộp bài</button>` : ''}
+            <button type="button" class="outline" style="padding:8px 10px;font-size:12px" id="toggleDisplayModeBtn">
+              ${singleQuestionMode ? 'Hiển thị tất cả câu hỏi' : 'Hiển thị một câu hỏi tại một thời điểm'}
+            </button>
+            ${isReview ? `<button type="button" id="finishReviewBtn">Hoàn thành xem lại bài kiểm tra</button>` : ''}
+          </div>
+        </aside>
+      </div>`;
+
+    $('backToTopicsBtn').onclick = () => showView('homeView');
+
+    container.querySelectorAll('[data-jump-q]').forEach(btn => {
+      btn.onclick = () => {
+        const targetIdx = Number(btn.dataset.jumpQ);
+        if (isReview) reviewIndex = targetIdx;
+        else current = targetIdx;
+        renderQuizSessionView();
+        if (!singleQuestionMode) {
+          $(`qCard_${targetIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
+    });
+
+    container.querySelectorAll('[data-flag-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.flagIdx);
+        flagged[idx] = !flagged[idx];
+        renderQuizSessionView();
+      };
+    });
+
+    container.querySelectorAll('[data-pick-q]').forEach(btn => {
+      btn.onclick = () => {
+        if (isReview) return;
+        const qIdx = Number(btn.dataset.pickQ);
+        const oIdx = Number(btn.dataset.pickO);
+        selected[qIdx] = oIdx;
+        renderQuizSessionView();
+      };
+    });
+
+    if ($('stepPrevBtn')) {
+      $('stepPrevBtn').onclick = () => {
+        if (isReview) reviewIndex = Math.max(0, reviewIndex - 1);
+        else current = Math.max(0, current - 1);
+        renderQuizSessionView();
+      };
+    }
+
+    if ($('stepNextBtn')) {
+      $('stepNextBtn').onclick = () => {
+        if (isReview) reviewIndex = Math.min(quizQuestions.length - 1, reviewIndex + 1);
+        else current = Math.min(quizQuestions.length - 1, current + 1);
+        renderQuizSessionView();
+      };
+    }
+
+    if ($('toggleDisplayModeBtn')) {
+      $('toggleDisplayModeBtn').onclick = () => {
+        singleQuestionMode = !singleQuestionMode;
+        renderQuizSessionView();
+      };
+    }
+
+    if ($('backSummaryFromTakeBtn')) {
+      $('backSummaryFromTakeBtn').onclick = () => openTopicSummary(quizTopic);
+    }
+
+    if ($('submitQuizBtn')) {
+      $('submitQuizBtn').onclick = () => {
+        const answeredCount = Object.keys(selected).length;
+        if (answeredCount < quizQuestions.length && !confirm(`Bạn mới trả lời ${answeredCount}/${quizQuestions.length} câu. Vẫn nộp bài chứ?`)) {
+          return;
+        }
+        submitCurrentAttempt();
+      };
+    }
+
+    if ($('sideSubmitBtn')) {
+      $('sideSubmitBtn').onclick = () => {
+        const answeredCount = Object.keys(selected).length;
+        if (answeredCount < quizQuestions.length && !confirm(`Bạn mới trả lời ${answeredCount}/${quizQuestions.length} câu. Vẫn nộp bài chứ?`)) {
+          return;
+        }
+        submitCurrentAttempt();
+      };
+    }
+
+    if ($('finishReviewBtn')) {
+      $('finishReviewBtn').onclick = () => openTopicSummary(quizTopic);
+    }
   }
 
   function updateFileBadge() {
@@ -1208,13 +1591,31 @@
     throw new Error(`File "${file.name}" không hỗ trợ (chỉ hỗ trợ .pdf, .docx, .pptx).`);
   }
 
+  function openDocPicker(appendMode = false) {
+    const input = $('aiDocInput');
+    input.dataset.appendMode = appendMode ? '1' : '0';
+    input.value = '';
+    input.click();
+  }
+
+  $('pickDocBtn').onclick = () => openDocPicker(false);
+  $('addMoreDocBtn').onclick = () => openDocPicker(true);
+  $('clearDocListBtn').onclick = () => {
+    loadedDocNames = [];
+    $('aiExtractedText').value = '';
+    $('aiDocInput').value = '';
+    renderLoadedFilesList();
+    $('aiDocStatus').textContent = 'Đã xóa danh sách tệp đã nạp.';
+  };
+
   $('aiDocInput').onchange = async e => {
     const files = [...(e.target.files || [])];
     if (!files.length) return;
+    const isAppend = $('aiDocInput').dataset.appendMode === '1';
     $('aiDocStatus').textContent = `Đang trích xuất nội dung từ ${files.length} file...`;
 
     const sections = [];
-    const loadedNames = [];
+    const batchNames = [];
     const failedMsgs = [];
     let totalChars = 0;
 
@@ -1223,7 +1624,7 @@
         const extracted = await extractSingleFileText(file);
         if (extracted.trim()) {
           sections.push(`--- Tài liệu: ${file.name} ---\n${extracted.trim()}`);
-          loadedNames.push(file.name);
+          batchNames.push(file.name);
           totalChars += extracted.trim().length;
         } else {
           failedMsgs.push(`${file.name} (không có chữ)`);
@@ -1234,21 +1635,25 @@
     }
 
     if (sections.length) {
-      const existingText = ($('aiExtractedText').value || '').trim();
-      const combined = existingText ? `${existingText}\n\n${sections.join('\n\n')}` : sections.join('\n\n');
+      loadedDocNames = isAppend
+        ? [...new Set([...loadedDocNames, ...batchNames])]
+        : batchNames;
+      const baseText = isAppend ? ($('aiExtractedText').value || '').trim() : '';
+      const combined = baseText ? `${baseText}\n\n${sections.join('\n\n')}` : sections.join('\n\n');
       $('aiExtractedText').value = combined.slice(0, 45000);
+      renderLoadedFilesList();
       if (!$('aiTopic').value.trim()) {
-        $('aiTopic').value = loadedNames[0].replace(/\.(pdf|docx|pptx)$/i, '').replace(/[_-]+/g, ' ').trim();
+        $('aiTopic').value = loadedDocNames[0].replace(/\.(pdf|docx|pptx)$/i, '').replace(/[_-]+/g, ' ').trim();
       }
     }
 
-    const summary = loadedNames.length
-      ? `Đã nạp ${loadedNames.length} file (${loadedNames.join(', ')}) · ${totalChars} ký tự.`
+    const summary = loadedDocNames.length
+      ? `Đang dùng ${loadedDocNames.length} file (${loadedDocNames.join(', ')}) · +${totalChars} ký tự mới.`
       : 'Không trích xuất được chữ từ các file đã chọn.';
     $('aiDocStatus').textContent = failedMsgs.length ? `${summary} Bỏ qua: ${failedMsgs.join('; ')}.` : summary;
   };
 
-  async function requestBackendAi({ topic, sourceMode, docText, notesText, count, cognitiveMode }) {
+  async function requestBackendAi({ topic, sourceMode, docText, notesText, count, cognitiveMode, signal }) {
     const endpoint = ($('aiProxyUrl').value || DEFAULT_AI_PROXY_ENDPOINT).trim();
     if (!endpoint) throw new Error('Chưa cấu hình Endpoint máy chủ AI.');
 
@@ -1262,6 +1667,7 @@
     const res = await fetch(endpoint, {
       method: 'POST',
       headers,
+      signal,
       body: JSON.stringify({
         topic,
         source_mode: sourceMode,
@@ -1383,6 +1789,16 @@
     });
   }
 
+  $('stopAiGenerateBtn').onclick = () => {
+    if (aiAbortController) {
+      aiAbortController.abort();
+      aiAbortController = null;
+    }
+    $('runAiGenerateBtn').disabled = false;
+    $('stopAiGenerateBtn').disabled = true;
+    setAiStatus('Đã ngừng tạo câu hỏi.', 'warn');
+  };
+
   $('runAiGenerateBtn').onclick = async () => {
     if (!currentUser) {
       setAiStatus('Vui lòng đăng nhập để sử dụng tính năng tạo câu hỏi AI.', 'warn');
@@ -1407,12 +1823,20 @@
     const effectiveTopic = topic || 'Tài liệu ôn tập';
     if (!topic) $('aiTopic').value = effectiveTopic;
 
+    aiAbortController = new AbortController();
     $('runAiGenerateBtn').disabled = true;
-    setAiStatus('Gemini AI đang phân tích nội dung và tạo câu hỏi...', 'info');
+    $('stopAiGenerateBtn').disabled = false;
+    setAiStatus('Gemini AI đang phân tích nội dung và tạo câu hỏi... (nhấn "Ngừng tạo câu hỏi" nếu muốn dừng)', 'info');
 
     try {
       draftQuestions = await requestBackendAi({
-        topic: effectiveTopic, sourceMode: aiSourceMode, docText, notesText, count, cognitiveMode
+        topic: effectiveTopic,
+        sourceMode: aiSourceMode,
+        docText,
+        notesText,
+        count,
+        cognitiveMode,
+        signal: aiAbortController.signal
       });
 
       const scopeText = aiSourceMode === 'doc'
@@ -1421,12 +1845,18 @@
       setAiStatus(`Đã tạo ${draftQuestions.length} câu hỏi${scopeText}. Xem trước, chỉnh sửa rồi nhấn "Lưu tất cả".`, 'ok');
       renderDraftPreview();
     } catch (err) {
-      setAiStatus(
-        `Không gọi được Gemini AI: ${err.message}. Hãy kiểm tra Edge Function "generate-questions" và biến GEMINI_API_KEY trên Supabase.`,
-        'warn'
-      );
+      if (err?.name === 'AbortError') {
+        setAiStatus('Đã ngừng tạo câu hỏi.', 'warn');
+      } else {
+        setAiStatus(
+          `Không gọi được Gemini AI: ${err.message}. Hãy kiểm tra Edge Function "generate-questions" và biến GEMINI_API_KEY trên Supabase.`,
+          'warn'
+        );
+      }
     } finally {
+      aiAbortController = null;
       $('runAiGenerateBtn').disabled = false;
+      $('stopAiGenerateBtn').disabled = true;
     }
   };
 
