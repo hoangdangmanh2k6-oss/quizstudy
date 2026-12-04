@@ -37,7 +37,6 @@
     .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
     .theme-btn{padding:9px 12px;border-radius:10px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:13px}
 
-    /* Dropdown tài khoản & đăng xuất */
     .user-menu-wrap{position:relative}
     .user-chip-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:13px;font-weight:700}
     .user-avatar-dot{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
@@ -75,13 +74,12 @@
     .pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;background:var(--paper-2);color:var(--muted);border:1px solid var(--line);font-size:12px;font-weight:700}
     .pill.admin{background:var(--blue2);color:var(--blue);border-color:transparent}
     .pill.student{background:rgba(22,134,83,.14);color:var(--green);border-color:transparent}
-    .pill.warn{background:rgba(217,119,6,.16);color:#d97706;border-color:transparent}
     .pill.level{background:var(--paper-2);color:var(--ink)}
     .muted{color:var(--muted)}
     .hidden{display:none!important}
     .view{margin-top:8px}
 
-    /* Màn hình làm trắc nghiệm riêng & 3 chế độ */
+    /* Làm trắc nghiệm & ô câu sai khi làm xong chủ đề */
     .crumb{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .quiz-page-title{margin:0 0 16px;font-size:24px;color:var(--ink)}
     .mode-selector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px}
@@ -118,6 +116,10 @@
     .feedback.bad{background:rgba(240,100,117,.14);color:var(--red);border:1px solid rgba(240,100,117,.35)}
     .quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 
+    .wrong-finish-box{background:var(--paper);border:1px solid rgba(196,62,77,.35);border-radius:14px;padding:18px 20px;margin-bottom:20px;box-shadow:var(--shadow)}
+    .wrong-finish-box h3{margin:0 0 6px;font-size:17px;color:var(--red)}
+    .wrong-item-preview{padding:10px 12px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line);margin-top:8px;font-size:13px}
+
     .summary-info-box{background:var(--blue2);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:18px;font-size:14px;color:var(--ink)}
     .summary-table-wrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
     table.attempt-table{width:100%;border-collapse:collapse;font-size:14px}
@@ -128,14 +130,53 @@
     .meta-kv-table td{padding:10px 14px;border-bottom:1px solid var(--line)}
     .meta-kv-table td:first-child{width:190px;background:var(--paper-2);font-weight:700;color:var(--muted)}
 
-    /* Video ôn tập & AI sinh video + lồng tiếng */
-    .video-stage-wrap{background:#0b0f19;border-radius:16px;padding:14px;border:1px solid var(--line);box-shadow:var(--shadow)}
-    .video-canvas{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:#0f172a}
-    .video-controls-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
-    .slide-chip-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .slide-chip{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:650;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);cursor:pointer}
-    .slide-chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-    .video-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+    /* Video bài giảng chuẩn giao diện ảnh 2, 3, 4 */
+    .video-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:14px}
+    .v-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.15s}
+    .v-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+    .v-thumb{position:relative;aspect-ratio:16/9;background:#f8fafc;color:#182235;padding:18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border-bottom:1px solid var(--line)}
+    body.dark .v-thumb{background:#fbf8ff;color:#181226}
+    .v-thumb-kicker{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue)}
+    .v-thumb h3{margin:4px 0;font-size:18px;line-height:1.25}
+    .v-thumb small{font-size:12px;color:#64748b}
+    .v-play-circle{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+    .v-dur-badge{position:absolute;right:12px;bottom:12px;background:rgba(15,23,42,.86);color:#fff;font-size:12px;font-weight:750;padding:3px 8px;border-radius:7px}
+    .v-card-body{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+    .v-card-sub{font-size:12px;color:var(--muted);font-weight:650}
+    .v-card-title{margin:0;font-size:16px;font-weight:750}
+    .v-resume-pill{display:inline-flex;align-items:center;width:fit-content;padding:3px 9px;border-radius:6px;background:var(--blue2);color:var(--blue);font-size:12px;font-weight:700;margin-top:4px}
+
+    .player-layout{display:grid;grid-template-columns:1fr 270px;gap:20px;align-items:start}
+    .player-shell{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+    .player-stage-wrap{position:relative;background:#090d16}
+    .player-canvas{width:100%;aspect-ratio:16/9;display:block;cursor:pointer}
+    .player-bottom-bar{background:rgba(10,14,24,.94);color:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+    .player-scrubber{width:100%;accent-color:var(--blue);cursor:pointer;height:5px}
+    .player-controls-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .player-ctrl-left,.player-ctrl-right{display:flex;align-items:center;gap:8px}
+    .ctrl-icon-btn{background:rgba(255,255,255,.12);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700}
+    .ctrl-icon-btn:hover{background:rgba(255,255,255,.22)}
+    .vol-range{width:76px;accent-color:var(--blue);cursor:pointer}
+    .more-menu-wrap{position:relative}
+    .more-menu-pop{position:absolute;right:0;bottom:calc(100% + 8px);width:200px;background:#1b2234;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.45);z-index:40}
+    .more-menu-btn{width:100%;text-align:left;background:transparent;color:#fff;padding:9px 11px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+    .more-menu-btn:hover{background:rgba(255,255,255,.12)}
+
+    .player-meta-bar{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+    .speed-pills{display:flex;gap:6px;align-items:center}
+    .speed-pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:750;background:var(--paper-2);color:var(--ink);border:1px solid var(--line)}
+    .speed-pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .resume-strip{margin:14px 18px 18px;padding:12px 16px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+    .resume-link-btn{background:transparent;color:var(--blue);padding:0;font-weight:750;border-radius:0}
+
+    .playlist-sidebar{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+    .playlist-sidebar h4{margin:0 0 12px;font-size:15px}
+    .playlist-item{display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;border:1px solid transparent;background:var(--paper-2);margin-bottom:8px;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+    .playlist-item:last-child{margin-bottom:0}
+    .playlist-item.active{border-color:var(--blue);background:var(--blue2)}
+    .playlist-mini-thumb{width:64px;height:40px;flex:0 0 64px;border-radius:7px;background:#fff;color:#182235;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;font-weight:800;padding:4px;text-align:center;line-height:1.15}
+    .playlist-item-info b{display:block;font-size:12px;line-height:1.3}
+    .playlist-item-info small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 
     .field{display:grid;gap:6px;margin:12px 0}
     .field label{font-size:13px;font-weight:750;color:var(--muted)}
@@ -196,7 +237,7 @@
     .empty{text-align:center;padding:30px;color:var(--muted)}
     footer{text-align:center;color:var(--muted);font-size:12px;padding:32px 0 14px}
     @media(max-width:920px){
-      .home-main-grid{grid-template-columns:1fr}
+      .home-main-grid,.player-layout{grid-template-columns:1fr}
       .side-stack{position:static}
     }
     @media(max-width:860px){
@@ -217,7 +258,6 @@
     <div class="top-actions">
       <button class="secondary" id="homeBtn">Đề ôn tập</button>
       <button class="secondary" id="videoNavBtn">Video</button>
-      <button class="secondary" id="wrongBankNavBtn">Câu sai (<span id="navWrongCount">0</span>)</button>
       <button class="secondary" id="materialsBtn">Tài liệu</button>
       <button class="outline hidden" id="adminBtn">Ngân hàng & Tạo câu</button>
       <button class="theme-btn" id="themeToggleBtn" title="Chuyển sáng / tối">🌙 Tối</button>
@@ -235,7 +275,6 @@
             <small id="ddAccountInfo"></small>
           </div>
           <button type="button" class="user-dd-item" id="ddHistoryBtn">🕒 Lịch sử làm bài</button>
-          <button type="button" class="user-dd-item" id="ddWrongBtn">✕ Câu sai của bạn</button>
           <button type="button" class="user-dd-item danger-txt" id="logoutNavBtn">↩ Đăng xuất</button>
         </div>
       </div>
@@ -251,7 +290,6 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="light" id="exploreBtn">▶ Bắt đầu ôn tập</button>
           <button class="outline" id="openRandomBuilderBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">⚡ Đề tổng hợp ngẫu nhiên</button>
-          <button class="outline" id="goWrongHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">✕ Câu sai (<span id="heroWrongCount">0</span>)</button>
           <button class="outline" id="goVideoHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">▷ Video ôn tập</button>
           <button class="outline" id="goMaterialsHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">Kho tài liệu →</button>
           <button class="outline hidden" id="goStudioHeroBtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)">+ Tạo câu hỏi</button>
@@ -293,113 +331,133 @@
             </div>
             <button type="button" id="createRandomQuizBtn" style="width:100%">⚡ Tạo đề ngay</button>
           </div>
-
-          <div class="side-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <h3 style="margin:0">✕ Câu làm sai</h3>
-              <span class="pill" id="sideWrongBadge">0 câu</span>
-            </div>
-            <p>Ôn lại những câu đã trả lời sai. Trả lời đúng thì câu tự rời danh sách.</p>
-            <div style="display:flex;gap:8px">
-              <button type="button" class="secondary" id="sideReviewWrongBtn" style="flex:1;padding:9px 10px;font-size:13px">Xem lại</button>
-              <button type="button" id="sidePracticeWrongBtn" style="flex:1;padding:9px 10px;font-size:13px">Luyện lại</button>
-            </div>
-          </div>
         </aside>
       </div>
     </section>
 
-    <!-- MÀN HÌNH LÀM BÀI, 3 CÁCH LÀM & XEM LẠI TRẮC NGHIỆM RIÊNG -->
     <section id="quizSessionView" class="hidden view"></section>
 
-    <!-- MÀN HÌNH VIDEO ÔN TẬP & AI TẠO VIDEO + LỒNG TIẾNG -->
+    <!-- MÀN HÌNH VIDEO BÀI GIẢNG & DỰNG VIDEO TỪ FILE (THỜI GIAN + SLIDE + LỒNG TIẾNG) -->
     <section id="videoView" class="hidden view">
-      <div class="section-head">
-        <div>
-          <div class="ai-kicker">QUIZSTUDY · VIDEO ÔN TẬP AI & LỒNG TIẾNG</div>
-          <h2>Video ôn tập & Tạo video từ file / chủ đề</h2>
-          <p>Gửi file tài liệu (.pdf, .docx, .pptx, .txt, .md) hoặc nhập chủ đề để AI tạo slide tóm tắt, dựng video và lồng tiếng tự động.</p>
+      <div id="videoCatalogMode">
+        <div class="section-head">
+          <div>
+            <span class="pill admin" id="videoSummaryBadge">0 VIDEO · 0 PHÚT</span>
+            <h2 style="margin-top:8px">Video bài giảng</h2>
+            <p id="videoProgressSummary">Gửi file tài liệu (.pdf, .docx, .pptx, .txt, .md) để dựng video theo thời gian + slide có lồng tiếng, hoặc chọn video bên dưới để xem.</p>
+          </div>
+          <button type="button" class="secondary" id="backFromVideoHomeBtn">← Về đề ôn tập</button>
         </div>
-        <button type="button" class="secondary" id="backFromVideoBtn">← Về đề ôn tập</button>
-      </div>
 
-      <div class="admin-layout">
-        <div class="panel">
-          <h3 style="margin-top:0">Gửi file / Chủ đề nhờ AI tạo video & lồng tiếng</h3>
-
-          <div class="field">
-            <label>Tên chủ đề / Bài học</label>
-            <input id="vidTopicInput" placeholder="Ví dụ: Chương 2 Giao diện người dùng Android, Xử lí ảnh số...">
-          </div>
-
-          <div class="field">
-            <label>Gửi file tài liệu để AI tạo video (.pdf, .docx, .pptx, .txt, .md)</label>
-            <div class="file-picker-row">
-              <button type="button" class="secondary" id="pickVidDocBtn" style="padding:8px 12px;font-size:13px">📎 Chọn file tài liệu</button>
-              <button type="button" class="danger" id="clearVidDocBtn" style="padding:8px 12px;font-size:13px">Xóa file</button>
-            </div>
-            <input id="vidDocInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md" multiple class="hidden">
-            <div id="vidDocStatus" class="muted" style="font-size:12px;margin-top:6px">Chưa gửi file (có thể gửi file hoặc nhập chủ đề/ghi chú).</div>
-          </div>
-
-          <div class="field">
-            <label>Nội dung tài liệu / Ghi chú kiến thức</label>
-            <textarea id="vidSourceText" style="min-height:110px" placeholder="Nội dung trích xuất từ file hoặc ghi chú kiến thức sẽ hiển thị tại đây..."></textarea>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="panel" style="margin-bottom:20px">
+          <h3 style="margin-top:0">Tạo video từ nội dung file (theo thời gian + slide & lồng tiếng)</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
             <div class="field" style="margin:0">
-              <label>Số phân cảnh (slide) video</label>
-              <select id="vidSlideCount">
-                <option value="3">3 phân cảnh</option>
-                <option value="5" selected>5 phân cảnh</option>
-                <option value="7">7 phân cảnh</option>
+              <label>Tên video / Chủ đề</label>
+              <input id="vidTopicInput" placeholder="Ví dụ: Chương 2 Giao diện người dùng...">
+            </div>
+            <div class="field" style="margin:0">
+              <label>Thời lượng mục tiêu mỗi phân cảnh (giây)</label>
+              <select id="vidSecPerSlide">
+                <option value="auto" selected>Tự tính theo độ dài nội dung file</option>
+                <option value="10">10 giây / phân cảnh</option>
+                <option value="15">15 giây / phân cảnh</option>
+                <option value="25">25 giây / phân cảnh</option>
               </select>
             </div>
             <div class="field" style="margin:0">
               <label>Lồng tiếng thuyết minh</label>
               <select id="vidVoiceMode">
                 <option value="vi" selected>Lồng tiếng Việt tự động</option>
-                <option value="silent">Chỉ chạy slide (tắt lồng tiếng)</option>
+                <option value="silent">Tắt tiếng (chỉ chạy thời gian & slide)</option>
               </select>
             </div>
           </div>
 
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-            <button type="button" id="generateAiVideoBtn">🎬 Tạo video & lồng tiếng AI</button>
-            <button type="button" class="danger" id="stopAiVideoGenBtn" disabled>Ngừng tạo</button>
-            <button type="button" class="outline" id="saveVideoToLibraryBtn" disabled>Lưu vào danh sách video</button>
+          <div class="field">
+            <label>Gửi file tài liệu để lấy đúng nội dung vào video (.pdf, .docx, .pptx, .txt, .md)</label>
+            <div class="file-picker-row">
+              <button type="button" class="secondary" id="pickVidDocBtn" style="padding:8px 12px;font-size:13px">📎 Gửi file tài liệu</button>
+              <button type="button" class="danger" id="clearVidDocBtn" style="padding:8px 12px;font-size:13px">Xóa file</button>
+            </div>
+            <input id="vidDocInput" type="file" accept=".pdf,.docx,.pptx,.txt,.md" multiple class="hidden">
+            <div id="vidDocStatus" class="muted" style="font-size:12px;margin-top:4px">Chưa gửi file nào.</div>
           </div>
 
+          <div class="field">
+            <label>Nội dung trích xuất từ file (dùng trực tiếp để dựng các slide & mốc thời gian)</label>
+            <textarea id="vidSourceText" style="min-height:92px" placeholder="Khi gửi file, nội dung thật của file sẽ xuất hiện tại đây và chia thành các phân cảnh có thời lượng rõ ràng..."></textarea>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="generateAiVideoBtn">🎬 Tạo video theo thời gian + slide</button>
+            <button type="button" class="danger" id="stopAiVideoGenBtn" disabled>Ngừng tạo</button>
+          </div>
           <div id="vidStatusBanner" class="status-banner hidden"></div>
         </div>
 
-        <div class="panel">
-          <h3 style="margin-top:0">Trình phát video ôn tập có lồng tiếng</h3>
-          <div class="video-stage-wrap">
-            <canvas id="videoCanvas" width="960" height="540" class="video-canvas"></canvas>
-            <div class="video-controls-bar">
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" id="playVidBtn" style="padding:8px 14px;font-size:13px">▶ Phát & lồng tiếng</button>
-                <button type="button" class="secondary" id="pauseVidBtn" style="padding:8px 14px;font-size:13px">⏸ Tạm dừng</button>
-                <button type="button" class="secondary" id="restartVidBtn" style="padding:8px 14px;font-size:13px">↺ Phát lại</button>
-                <button type="button" class="outline" id="exportVidWebmBtn" style="padding:8px 14px;font-size:13px">⬇ Tải video (.webm)</button>
-              </div>
-              <span class="pill" id="vidSlideCounter">Chưa có kịch bản</span>
-            </div>
-          </div>
-          <div id="vidSlideChips" class="slide-chip-list"></div>
-          <div id="vidNarrationBox" class="panel" style="margin-top:12px;padding:12px 14px;font-size:13px">
-            <b>Lời lồng tiếng phân cảnh:</b>
-            <p id="vidNarrationText" class="muted" style="margin:4px 0 0">Gửi file tài liệu hoặc nhập chủ đề rồi nhấn "Tạo video & lồng tiếng AI".</p>
-          </div>
-        </div>
+        <div id="videoCatalogGrid" class="video-catalog-grid"></div>
       </div>
 
-      <div class="section-head">
-        <div><h2>Danh sách video ôn tập đã lưu</h2><p>Chọn bất kỳ video nào để phát lại và nghe lồng tiếng ngay.</p></div>
+      <div id="videoPlayerMode" class="hidden">
+        <div class="crumb">
+          <button type="button" class="secondary" style="padding:7px 12px;font-size:13px" id="backToAllVideosBtn">← Tất cả video</button>
+          <span class="pill" id="playerTopMeta">Video 1/1</span>
+        </div>
+
+        <div class="player-layout">
+          <div class="player-shell">
+            <div class="player-stage-wrap" id="playerStageBox">
+              <canvas id="videoCanvas" width="960" height="540" class="player-canvas"></canvas>
+              <div class="player-bottom-bar">
+                <input type="range" id="playerScrubber" class="player-scrubber" min="0" max="100" step="0.5" value="0">
+                <div class="player-controls-row">
+                  <div class="player-ctrl-left">
+                    <button type="button" class="ctrl-icon-btn" id="playerPlayBtn">▶</button>
+                    <span id="playerTimeLabel" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums">0:00 / 0:00</span>
+                  </div>
+                  <div class="player-ctrl-right">
+                    <button type="button" class="ctrl-icon-btn" id="playerMuteBtn" title="Bật/tắt âm thanh">🔊</button>
+                    <input type="range" id="playerVolSlider" class="vol-range" min="0" max="1" step="0.05" value="1" title="Âm lượng">
+                    <button type="button" class="ctrl-icon-btn" id="playerFullscreenBtn" title="Phóng to toàn màn hình">⛶</button>
+                    <div class="more-menu-wrap">
+                      <button type="button" class="ctrl-icon-btn" id="playerMoreBtn" title="Tùy chọn thêm">⋮</button>
+                      <div id="playerMorePop" class="more-menu-pop hidden">
+                        <button type="button" class="more-menu-btn" id="menuDownloadBtn">⬇ Tải xuống (.webm)</button>
+                        <button type="button" class="more-menu-btn" id="menuCycleSpeedBtn">▷ Tốc độ phát lại</button>
+                        <button type="button" class="more-menu-btn" id="menuPipBtn">⧉ Ảnh trong ảnh</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-meta-bar">
+              <div>
+                <div class="muted" style="font-size:12px" id="playerSubline">Video 1/1 · 0:00</div>
+                <h2 style="margin:2px 0 0;font-size:20px" id="playerHeadingTitle">Tiêu đề video</h2>
+              </div>
+              <div class="speed-pills" id="speedPillsWrap">
+                <button type="button" class="speed-pill active" data-rate="1">1×</button>
+                <button type="button" class="speed-pill" data-rate="1.25">1.25×</button>
+                <button type="button" class="speed-pill" data-rate="1.5">1.5×</button>
+                <button type="button" class="speed-pill" data-rate="2">2×</button>
+              </div>
+            </div>
+
+            <div class="resume-strip">
+              <span>Tiếp tục từ <b id="resumeTimeText">0:00</b>.</span>
+              <button type="button" class="resume-link-btn" id="restartFromZeroBtn">Xem từ đầu</button>
+            </div>
+          </div>
+
+          <aside class="playlist-sidebar">
+            <h4>Danh sách video</h4>
+            <div id="playerPlaylistList"></div>
+          </aside>
+        </div>
       </div>
-      <div id="savedVideosGrid" class="grid"></div>
     </section>
 
     <section id="materialsView" class="hidden view">
@@ -537,7 +595,6 @@
               <button type="button" class="secondary" id="modeManualBtn">Tạo thủ công</button>
             </div>
 
-            <!-- CHẾ ĐỘ TẠO THỦ CÔNG -->
             <div id="panelSourceManual" class="hidden">
               <div class="field">
                 <label>Chuyên đề / Chủ đề</label>
@@ -582,7 +639,6 @@
               </div>
             </div>
 
-            <!-- CHẾ ĐỘ TẠO BẰNG AI (CHỦ ĐỀ & TÀI LIỆU) -->
             <div id="panelAiBuilder">
               <p class="muted" style="font-size:13px;margin:0 0 10px">
                 Mỗi câu hỏi gồm 4 phương án A–D, đáp án đúng và lời giải thích. Khi tạo từ tài liệu PDF, DOCX, PPTX, AI chỉ sử dụng kiến thức trong tài liệu và không tự ý mở rộng ngoài phạm vi.
@@ -729,8 +785,8 @@
   let quizStartedAt = 0;
   let quizTimerInterval = null;
   let quizScreenMode = 'summary'; // 'summary' | 'taking' | 'review'
-  let quizAnswerMode = 'submit'; // 'submit' (1. làm xong có kết quả) | 'instant' (2. vừa làm vừa check kết quả)
-  let sessionSourceKind = 'topic'; // 'topic' | 'random_group' | 'wrong_bank'
+  let quizAnswerMode = 'submit'; // 'submit' | 'instant'
+  let sessionSourceKind = 'topic'; // 'topic' | 'random_group' | 'wrong_retry'
   let reviewIndex = 0;
   let singleQuestionMode = true;
   let activeAttemptId = null;
@@ -740,16 +796,21 @@
   let collapsedTopics = new Set();
   let currentUser = null, isAdmin = false, isVirtualEmailUser = false, authMode = 'login';
   let droppedFile = null;
-  let aiSourceMode = 'topic'; // 'topic' | 'doc' | 'manual'
+  let aiSourceMode = 'topic';
   let loadedDocNames = [];
   let draftQuestions = [];
   let aiAbortController = null;
 
-  // Trạng thái Video ôn tập AI + lồng tiếng
-  let currentVideoScript = null;
-  let activeSlideIdx = 0;
-  let isPlayingVideo = false;
-  let videoAdvanceTimer = null;
+  // Video theo thời gian + slide + lồng tiếng + trình phát kiểu ảnh 3/4
+  let videosCatalog = [];
+  let activeVideo = null;
+  let videoElapsedSec = 0;
+  let videoPlaying = false;
+  let videoPlaybackRate = 1;
+  let videoVolume = 1;
+  let videoMuted = false;
+  let videoTickTimer = null;
+  let lastSpokenSlideIdx = -1;
   let videoGenAbortController = null;
 
   const VIRTUAL_DOMAINS = new Set([
@@ -778,7 +839,7 @@
     document.body.classList.toggle('dark', isDark);
     $('themeToggleBtn').textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
     localStorage.setItem('quizstudy_theme', isDark ? 'dark' : 'light');
-    if (currentVideoScript) drawVideoSlide(activeSlideIdx);
+    if (activeVideo) drawVideoAtTime(activeVideo, videoElapsedSec);
   }
 
   $('themeToggleBtn').onclick = () => {
@@ -809,6 +870,13 @@
     return `${rem} giây`;
   }
 
+  function formatMinSec(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = String(s % 60).padStart(2, '0');
+    return `${m}:${rem}`;
+  }
+
   function formatClock(sec) {
     const s = Math.max(0, Math.floor(sec));
     const m = String(Math.floor(s / 60)).padStart(2, '0');
@@ -823,7 +891,6 @@
     });
   }
 
-  // Gộp chủ đề theo nhóm chung
   function getTopicGroupName(category = '') {
     const clean = String(category || 'Chưa phân loại').trim();
     const numPrefixMatch = clean.match(/^(\d+(?:\.\d+)?)\s*[-–:.]\s*(.+)/);
@@ -857,64 +924,6 @@
     }));
   }
 
-  // Kho câu sai cá nhân
-  function getWrongBankKey() {
-    return `quizstudy_wrong_bank_${currentUser?.id || 'guest'}`;
-  }
-
-  function loadWrongBank() {
-    try {
-      const raw = localStorage.getItem(getWrongBankKey());
-      const arr = JSON.parse(raw || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveWrongBank(list) {
-    localStorage.setItem(getWrongBankKey(), JSON.stringify(list.slice(-150)));
-    updateWrongCounters();
-  }
-
-  function recordWrongQuestion(q) {
-    if (!q || !q.question) return;
-    const list = loadWrongBank();
-    const key = `${q.category || ''}::${q.question.trim()}`;
-    const existing = list.find(item => `${item.category || ''}::${item.question.trim()}` === key);
-    if (existing) {
-      existing.wrongCount = (existing.wrongCount || 1) + 1;
-      existing.updatedAt = Date.now();
-    } else {
-      list.unshift({
-        id: q.id || key,
-        category: q.category || 'Ôn tập',
-        question: q.question,
-        options: getOptions(q),
-        correct_index: Number(q.correct_index) || 0,
-        explanation: q.explanation || '',
-        cognitive_level: q.cognitive_level || '',
-        wrongCount: 1,
-        updatedAt: Date.now()
-      });
-    }
-    saveWrongBank(list);
-  }
-
-  function removeCorrectFromWrongBank(q) {
-    if (!q || !q.question) return;
-    const key = `${q.category || ''}::${q.question.trim()}`;
-    const filtered = loadWrongBank().filter(item => `${item.category || ''}::${item.question.trim()}` !== key);
-    saveWrongBank(filtered);
-  }
-
-  function updateWrongCounters() {
-    const c = loadWrongBank().length;
-    if ($('navWrongCount')) $('navWrongCount').textContent = c;
-    if ($('heroWrongCount')) $('heroWrongCount').textContent = c;
-    if ($('sideWrongBadge')) $('sideWrongBadge').textContent = `${c} câu`;
-  }
-
   function getAttemptsKey(topic) {
     const userKey = currentUser?.id || 'guest';
     return `quizstudy_attempts_${userKey}_${encodeURIComponent(topic)}`;
@@ -943,7 +952,7 @@
     }
   }
 
-  function stopSpeechSynthesis() {
+  function stopSpeech() {
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
@@ -1022,13 +1031,19 @@
     alert(`Tài khoản đăng ký nhanh bằng email ảo chỉ được làm câu hỏi ôn tập. Hãy đăng ký bằng email chuẩn để dùng ${featureName}.`);
   }
 
+  function stopVideoLoop() {
+    videoPlaying = false;
+    if (videoTickTimer) {
+      clearInterval(videoTickTimer);
+      videoTickTimer = null;
+    }
+    stopSpeech();
+    if ($('playerPlayBtn')) $('playerPlayBtn').textContent = '▶';
+  }
+
   function showView(viewId) {
     if (viewId !== 'quizSessionView') clearQuizTimer();
-    if (viewId !== 'videoView') {
-      isPlayingVideo = false;
-      if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
-      stopSpeechSynthesis();
-    }
+    if (viewId !== 'videoView') stopVideoLoop();
     $('userDropdown')?.classList.add('hidden');
 
     if ((viewId === 'materialsView' || viewId === 'adminView' || viewId === 'videoView') && currentUser && isVirtualEmailUser) {
@@ -1098,7 +1113,6 @@
       $('userRoleBadge').innerHTML = `<span class="pill">Chế độ khách</span>`;
     }
 
-    updateWrongCounters();
     renderMaterials();
   }
 
@@ -1110,17 +1124,15 @@
     if (!$('userMenuWrap')?.contains(e.target)) {
       $('userDropdown')?.classList.add('hidden');
     }
+    if (!$('playerMoreBtn')?.contains(e.target) && !$('playerMorePop')?.contains(e.target)) {
+      $('playerMorePop')?.classList.add('hidden');
+    }
   });
 
   $('ddHistoryBtn').onclick = () => {
     $('userDropdown').classList.add('hidden');
     const firstTopic = questions[0]?.category || 'Ôn tập';
     openTopicSummary(firstTopic);
-  };
-
-  $('ddWrongBtn').onclick = () => {
-    $('userDropdown').classList.add('hidden');
-    startWrongBankPractice(true);
   };
 
   $('saveNicknameBtn').onclick = async () => {
@@ -1330,36 +1342,6 @@
     renderQuizSessionView();
   }
 
-  function startWrongBankPractice(autoStartTaking = true) {
-    const wrongList = loadWrongBank();
-    if (!wrongList.length) {
-      alert('Hiện chưa có câu hỏi nào trong danh sách câu sai.');
-      return;
-    }
-    quizTopic = `Đề luyện câu sai (${wrongList.length} câu)`;
-    sessionSourceKind = 'wrong_bank';
-    quizQuestions = [...wrongList].sort(() => Math.random() - 0.5);
-    current = 0;
-    selected = {};
-    flagged = {};
-    singleQuestionMode = true;
-    quizScreenMode = autoStartTaking ? 'taking' : 'summary';
-    quizStartedAt = Date.now();
-
-    clearQuizTimer();
-    if (autoStartTaking) {
-      quizTimerInterval = setInterval(() => {
-        const clockEl = $('liveQuizClock');
-        if (clockEl && quizScreenMode === 'taking') {
-          clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
-        }
-      }, 1000);
-    }
-
-    showView('quizSessionView');
-    renderQuizSessionView();
-  }
-
   function beginNewAttempt(topic) {
     const pool = getPoolForTopicOrGroup(topic);
     if (!pool.length) return;
@@ -1385,6 +1367,32 @@
     renderQuizSessionView();
   }
 
+  function retryWrongQuestionsInAttempt(attemptRecord) {
+    const wrongItems = (attemptRecord?.snapshotQuestions || []).filter((q, idx) => {
+      return attemptRecord.selected?.[idx] !== Number(q.correct_index);
+    });
+    if (!wrongItems.length) return;
+    sessionSourceKind = 'wrong_retry';
+    quizQuestions = [...wrongItems].sort(() => Math.random() - 0.5);
+    current = 0;
+    selected = {};
+    flagged = {};
+    singleQuestionMode = true;
+    quizScreenMode = 'taking';
+    quizStartedAt = Date.now();
+
+    clearQuizTimer();
+    quizTimerInterval = setInterval(() => {
+      const clockEl = $('liveQuizClock');
+      if (clockEl && quizScreenMode === 'taking') {
+        clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
+      }
+    }, 1000);
+
+    renderQuizSessionView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function submitCurrentAttempt() {
     clearQuizTimer();
     const endedAt = Date.now();
@@ -1392,14 +1400,10 @@
     const total = quizQuestions.length;
 
     let correctCount = 0;
+    const wrongIndices = [];
     quizQuestions.forEach((q, idx) => {
-      const isRight = selected[idx] === Number(q.correct_index);
-      if (isRight) {
-        correctCount += 1;
-        removeCorrectFromWrongBank(q);
-      } else if (Object.prototype.hasOwnProperty.call(selected, idx)) {
-        recordWrongQuestion(q);
-      }
+      if (selected[idx] === Number(q.correct_index)) correctCount += 1;
+      else wrongIndices.push(idx);
     });
 
     const score10 = total ? Number(((correctCount / total) * 10).toFixed(2)) : 0;
@@ -1411,6 +1415,7 @@
       endedAt,
       elapsedSec,
       correctCount,
+      wrongIndices,
       total,
       score10,
       pct,
@@ -1568,6 +1573,34 @@
     const currentAttempt = isReview ? attempts.find(a => a.id === activeAttemptId) || attempts[attempts.length - 1] : null;
     const focusIdx = isReview ? reviewIndex : current;
 
+    const wrongQuestionsInAttempt = isReview && currentAttempt
+      ? (currentAttempt.snapshotQuestions || []).filter((q, idx) => currentAttempt.selected?.[idx] !== Number(q.correct_index))
+      : [];
+
+    // Ô câu sai CHỈ xuất hiện khi làm xong (chế độ xem lại kết quả sau khi nộp bài)
+    const wrongAfterFinishBoxHtml = isReview && currentAttempt ? `
+      <div class="wrong-finish-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h3>Câu sai trong bài vừa làm (${wrongQuestionsInAttempt.length} câu)</h3>
+            <div class="muted" style="font-size:13px">Trộn ngẫu nhiên các câu sai của chủ đề này để làm lại, hoặc làm lại toàn bộ đề.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${wrongQuestionsInAttempt.length
+              ? `<button type="button" id="retryWrongOnlyBtn">🔀 Trộn & làm lại ${wrongQuestionsInAttempt.length} câu sai</button>`
+              : `<span class="pill student">✓ Đúng hết 100%</span>`}
+            <button type="button" class="outline" id="retryAllQuestionsBtn">↺ Làm lại tất cả (${currentAttempt.snapshotQuestions?.length || 0} câu)</button>
+          </div>
+        </div>
+        ${wrongQuestionsInAttempt.length ? wrongQuestionsInAttempt.map((wq, wIdx) => {
+          const rightLetter = 'ABCD'[Number(wq.correct_index)] || '';
+          return `<div class="wrong-item-preview">
+            <b>Câu sai ${wIdx + 1}:</b> ${escapeHtml(wq.question)}
+            <div class="muted" style="font-size:12px;margin-top:3px">Đáp án đúng: <b>${rightLetter}</b>${wq.explanation ? ` — ${escapeHtml(wq.explanation)}` : ''}</div>
+          </div>`;
+        }).join('') : ''}
+      </div>` : '';
+
     const navButtonsHtml = quizQuestions.map((q, idx) => {
       let cls = 'q-nav-btn';
       if (idx === focusIdx) cls += ' active';
@@ -1623,6 +1656,7 @@
       <h2 class="quiz-page-title">${escapeHtml(quizTopic)}</h2>
       ${modeSelectorHtml}
       ${summaryHeaderHtml}
+      ${wrongAfterFinishBoxHtml}
       <div class="lms-layout">
         <div>
           ${questionsAreaHtml}
@@ -1643,6 +1677,31 @@
 
     $('backToTopicsBtn').onclick = () => showView('homeView');
 
+    if ($('retryWrongOnlyBtn') && currentAttempt) {
+      $('retryWrongOnlyBtn').onclick = () => retryWrongQuestionsInAttempt(currentAttempt);
+    }
+    if ($('retryAllQuestionsBtn') && currentAttempt) {
+      $('retryAllQuestionsBtn').onclick = () => {
+        sessionSourceKind = 'topic';
+        quizQuestions = [...(currentAttempt.snapshotQuestions || [])].sort(() => Math.random() - 0.5);
+        current = 0;
+        selected = {};
+        flagged = {};
+        singleQuestionMode = true;
+        quizScreenMode = 'taking';
+        quizStartedAt = Date.now();
+        clearQuizTimer();
+        quizTimerInterval = setInterval(() => {
+          const clockEl = $('liveQuizClock');
+          if (clockEl && quizScreenMode === 'taking') {
+            clockEl.textContent = formatClock((Date.now() - quizStartedAt) / 1000);
+          }
+        }, 1000);
+        renderQuizSessionView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
     if ($('setModeSubmitBtn')) {
       $('setModeSubmitBtn').onclick = () => {
         quizAnswerMode = 'submit';
@@ -1652,13 +1711,6 @@
     if ($('setModeInstantBtn')) {
       $('setModeInstantBtn').onclick = () => {
         quizAnswerMode = 'instant';
-        Object.entries(selected).forEach(([qIdxStr, chosen]) => {
-          const qObj = quizQuestions[Number(qIdxStr)];
-          if (qObj) {
-            if (chosen === Number(qObj.correct_index)) removeCorrectFromWrongBank(qObj);
-            else recordWrongQuestion(qObj);
-          }
-        });
         renderQuizSessionView();
       };
     }
@@ -1689,11 +1741,6 @@
         const qIdx = Number(btn.dataset.pickQ);
         const oIdx = Number(btn.dataset.pickO);
         selected[qIdx] = oIdx;
-        const qObj = quizQuestions[qIdx];
-        if (qObj) {
-          if (oIdx === Number(qObj.correct_index)) removeCorrectFromWrongBank(qObj);
-          else recordWrongQuestion(qObj);
-        }
         renderQuizSessionView();
       };
     });
@@ -1753,7 +1800,7 @@
     }
   }
 
-  // Trích xuất nhiều định dạng tài liệu cho cả Ngân hàng AI và Video AI
+  // Trích xuất nội dung file thật (.pdf, .docx, .pptx, .txt, .md)
   async function extractPdfText(file) {
     if (!window.pdfjsLib) throw new Error('Chưa tải được thư viện đọc PDF.');
     const buf = await file.arrayBuffer();
@@ -1803,273 +1850,466 @@
     throw new Error(`File "${file.name}" không hỗ trợ.`);
   }
 
-  // Video ôn tập: gửi file + tạo kịch bản slide & lồng tiếng
-  function getSavedVideos() {
+  // Dựng video lấy đúng nội dung file + chia slide theo mốc thời gian (startSec -> endSec)
+  function getVideoProgressMap() {
     try {
-      const raw = localStorage.getItem('quizstudy_ai_videos_v1');
-      const arr = JSON.parse(raw || '[]');
-      return Array.isArray(arr) ? arr : [];
+      return JSON.parse(localStorage.getItem('quizstudy_video_progress_v1') || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveVideoProgress(videoId, sec) {
+    const map = getVideoProgressMap();
+    map[videoId] = Math.max(0, Math.floor(sec));
+    localStorage.setItem('quizstudy_video_progress_v1', JSON.stringify(map));
+  }
+
+  function loadSavedVideos() {
+    try {
+      const raw = localStorage.getItem('quizstudy_user_videos_v1');
+      const parsed = JSON.parse(raw || '[]');
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   }
 
-  function saveVideoItem(item) {
-    const list = getSavedVideos();
-    list.unshift(item);
-    localStorage.setItem('quizstudy_ai_videos_v1', JSON.stringify(list.slice(0, 20)));
-    renderSavedVideos();
+  function saveUserVideo(vidObj) {
+    const list = loadSavedVideos();
+    list.unshift(vidObj);
+    localStorage.setItem('quizstudy_user_videos_v1', JSON.stringify(list.slice(0, 30)));
   }
 
-  function renderSavedVideos() {
-    const grid = $('savedVideosGrid');
-    if (!grid) return;
-    const list = getSavedVideos();
-    if (!list.length) {
-      grid.innerHTML = '<div class="panel empty" style="grid-column:1/-1">Chưa có video ôn tập nào được lưu. Gửi file hoặc nhập chủ đề ở trên để tạo video mới.</div>';
+  function buildTimelineSlidesFromFileContent(title, rawText, fixedSecPerSlide) {
+    const lines = String(rawText || '')
+      .split(/\r?\n+/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0 && !/^--- Tài liệu:/i.test(l));
+
+    const segments = [];
+    let buffer = [];
+    for (const line of lines) {
+      buffer.push(line);
+      const joined = buffer.join(' ');
+      if (joined.length >= 240 || buffer.length >= 4) {
+        segments.push(joined);
+        buffer = [];
+      }
+    }
+    if (buffer.length) segments.push(buffer.join(' '));
+    if (!segments.length) segments.push(title);
+
+    let cursorSec = 0;
+    const slides = segments.map((seg, idx) => {
+      const cleanSeg = seg.replace(/\s+/g, ' ').trim();
+      const bulletParts = cleanSeg
+        .split(/(?<=[.!?。])\s+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 3);
+
+      const bullets = bulletParts.length ? bulletParts : [cleanSeg.slice(0, 140)];
+      const computedDur = fixedSecPerSlide === 'auto'
+        ? Math.max(8, Math.min(35, Math.round(cleanSeg.length / 11)))
+        : Math.max(5, Number(fixedSecPerSlide) || 12);
+
+      const startSec = cursorSec;
+      const endSec = cursorSec + computedDur;
+      cursorSec = endSec;
+
+      const heading = idx === 0
+        ? `${title} — Phần 1`
+        : `${bullets[0].slice(0, 56)}${bullets[0].length > 56 ? '…' : ''}`;
+
+      return {
+        index: idx,
+        heading,
+        bullets,
+        narration: `${heading}. ${bullets.join('. ')}.`,
+        startSec,
+        endSec,
+        durationSec: computedDur
+      };
+    });
+
+    return {
+      slides,
+      totalDurationSec: cursorSec
+    };
+  }
+
+  function renderVideoCatalog() {
+    videosCatalog = loadSavedVideos();
+    const progMap = getVideoProgressMap();
+    const totalSecAll = videosCatalog.reduce((acc, v) => acc + (Number(v.totalDurationSec) || 0), 0);
+    const totalMin = Math.max(1, Math.round(totalSecAll / 60));
+
+    $('videoSummaryBadge').textContent = `${videosCatalog.length} VIDEO · KHOẢNG ${totalMin} PHÚT`;
+    $('videoProgressSummary').textContent = videosCatalog.length
+      ? `Đã tạo ${videosCatalog.length} video từ tài liệu. Bấm vào từng video để xem theo thời gian + slide & lồng tiếng.`
+      : 'Gửi file tài liệu ở khung trên để dựng video theo đúng nội dung file, có mốc thời gian từng slide và lồng tiếng.';
+
+    const grid = $('videoCatalogGrid');
+    if (!videosCatalog.length) {
+      grid.innerHTML = '<div class="panel empty" style="grid-column:1/-1">Chưa có video nào. Hãy gửi file tài liệu ở trên rồi nhấn "Tạo video theo thời gian + slide".</div>';
       return;
     }
-    grid.innerHTML = list.map((v, idx) => `<div class="video-card">
-      <div>
-        <span class="pill admin">${(v.slides || []).length} phân cảnh</span>
-        <h3 style="margin:8px 0 4px;font-size:16px">${escapeHtml(v.title)}</h3>
-        <div class="muted" style="font-size:12px">Nguồn: ${escapeHtml(v.sourceLabel || 'Chủ đề ôn tập')}</div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button type="button" style="padding:8px 12px;font-size:12px" data-load-vid="${idx}">▶ Phát video</button>
-        <button type="button" class="danger" style="padding:8px 10px;font-size:12px" data-del-vid="${idx}">Xóa</button>
-      </div>
-    </div>`).join('');
 
-    grid.querySelectorAll('[data-load-vid]').forEach(btn => {
-      btn.onclick = () => {
-        const v = getSavedVideos()[Number(btn.dataset.loadVid)];
-        if (v) {
-          currentVideoScript = v;
-          activeSlideIdx = 0;
-          $('saveVideoToLibraryBtn').disabled = false;
-          renderVideoSlideChips();
-          drawVideoSlide(0);
-          playVideoSequence(0);
-        }
-      };
-    });
+    grid.innerHTML = videosCatalog.map((v, idx) => {
+      const savedSec = progMap[v.id] || 0;
+      const firstSlide = v.slides?.[0];
+      return `<div class="v-card" data-open-vid="${idx}">
+        <div class="v-thumb">
+          <div>
+            <div class="v-thumb-kicker">VIDEO ${String(idx + 1).padStart(2, '0')} / ${String(videosCatalog.length).padStart(2, '0')}</div>
+            <h3>${escapeHtml(v.title)}</h3>
+            <small>${escapeHtml(firstSlide?.bullets?.[0]?.slice(0, 75) || v.sourceFileName || 'Nội dung từ file')}</small>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="v-play-circle">▶</div>
+            <span class="v-dur-badge">${formatMinSec(v.totalDurationSec || 0)}</span>
+          </div>
+        </div>
+        <div class="v-card-body">
+          <div class="v-card-sub">Video ${idx + 1}/${videosCatalog.length} · ${v.slides?.length || 1} slide · ${formatMinSec(v.totalDurationSec || 0)}</div>
+          <h4 class="v-card-title">${escapeHtml(v.title)}</h4>
+          ${savedSec > 0 ? `<span class="v-resume-pill">Đã xem tới ${formatMinSec(savedSec)}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
 
-    grid.querySelectorAll('[data-del-vid]').forEach(btn => {
-      btn.onclick = () => {
-        const list = getSavedVideos();
-        list.splice(Number(btn.dataset.delVid), 1);
-        localStorage.setItem('quizstudy_ai_videos_v1', JSON.stringify(list));
-        renderSavedVideos();
+    grid.querySelectorAll('[data-open-vid]').forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.dataset.openVid);
+        openVideoPlayer(videosCatalog[idx], idx);
       };
     });
   }
 
-  function drawVideoSlide(idx) {
+  function getSlideAtSec(videoObj, sec) {
+    const slides = videoObj?.slides || [];
+    for (let i = 0; i < slides.length; i++) {
+      if (sec >= slides[i].startSec && sec < slides[i].endSec) return i;
+    }
+    return Math.max(0, slides.length - 1);
+  }
+
+  function drawVideoAtTime(videoObj, sec) {
     const canvas = $('videoCanvas');
-    if (!canvas) return;
+    if (!canvas || !videoObj) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     const isDark = document.body.classList.contains('dark');
+    const slides = videoObj.slides || [];
+    const sIdx = getSlideAtSec(videoObj, sec);
+    const slide = slides[sIdx] || { heading: videoObj.title, bullets: [], startSec: 0, endSec: 10 };
 
     ctx.clearRect(0, 0, w, h);
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    if (isDark) {
-      bgGrad.addColorStop(0, '#1e1035');
-      bgGrad.addColorStop(1, '#3b1557');
-    } else {
-      bgGrad.addColorStop(0, '#152a5c');
-      bgGrad.addColorStop(1, '#2b54c9');
-    }
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = isDark ? '#181126' : '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
-    if (!currentVideoScript || !currentVideoScript.slides?.length) {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText('QuizStudy · Video Ôn Tập & Lồng Tiếng AI', 64, 140);
-      ctx.font = '18px Inter, sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      ctx.fillText('Gửi file tài liệu hoặc nhập chủ đề bên trái để tạo video.', 64, 185);
-      return;
+    // Thanh tiêu đề phân cảnh + mốc thời gian của slide
+    ctx.fillStyle = isDark ? '#2b1d42' : '#e2e8f0';
+    ctx.fillRect(42, 28, w - 84, 38);
+    ctx.fillStyle = isDark ? '#f4effc' : '#1e293b';
+    ctx.font = 'bold 14px Inter, sans-serif';
+    ctx.fillText(
+      `SLIDE ${sIdx + 1}/${slides.length}  ·  Mốc ${formatMinSec(slide.startSec)} – ${formatMinSec(slide.endSec)}  ·  ${videoObj.title}`,
+      58,
+      52
+    );
+
+    // Tiêu đề slide
+    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 28px Inter, sans-serif';
+    const titleLines = wrapCanvasLines(ctx, slide.heading, w - 100);
+    let ty = 108;
+    for (const ln of titleLines.slice(0, 2)) {
+      ctx.fillText(ln, 46, ty);
+      ty += 35;
     }
 
-    const slide = currentVideoScript.slides[idx] || currentVideoScript.slides[0];
-    const totalSlides = currentVideoScript.slides.length;
+    // Các thẻ nội dung trích từ file (giống bố cục thẻ cột như ảnh 3)
+    const cols = Math.min(3, Math.max(1, slide.bullets.length));
+    const gap = 16;
+    const cardW = (w - 92 - gap * (cols - 1)) / cols;
+    const cardTop = ty + 8;
+    const cardH = 215;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(64, 46, w - 128, 42);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 16px Inter, sans-serif';
-    ctx.fillText(`${currentVideoScript.title}  ·  Phân cảnh ${idx + 1}/${totalSlides}`, 82, 73);
+    for (let c = 0; c < cols; c++) {
+      const cx = 46 + c * (cardW + gap);
+      ctx.fillStyle = isDark ? '#241938' : '#ffffff';
+      ctx.fillRect(cx, cardTop, cardW, cardH);
+      ctx.strokeStyle = isDark ? '#46326b' : '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx, cardTop, cardW, cardH);
 
-    ctx.font = 'bold 34px Inter, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(slide.heading || `Nội dung ${idx + 1}`, 64, 142);
+      ctx.fillStyle = isDark ? '#e9468c' : '#2563eb';
+      ctx.fillRect(cx + 14, cardTop + 14, 54, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`Ý ${c + 1}`, cx + 26, cardTop + 30);
 
-    ctx.font = '21px Inter, sans-serif';
-    let yPos = 200;
-    for (const b of (slide.bullets || [])) {
-      const wrapped = wrapCanvasText(ctx, `• ${b}`, w - 140);
-      for (const line of wrapped) {
-        if (yPos > h - 90) break;
-        ctx.fillStyle = '#f1f5ff';
-        ctx.fillText(line, 74, yPos);
-        yPos += 33;
+      ctx.fillStyle = isDark ? '#ede9fe' : '#1e293b';
+      ctx.font = '16px Inter, sans-serif';
+      const wrapped = wrapCanvasLines(ctx, slide.bullets[c] || '', cardW - 28);
+      let by = cardTop + 62;
+      for (const wLine of wrapped) {
+        if (by > cardTop + cardH - 16) break;
+        ctx.fillText(wLine, cx + 14, by);
+        by += 23;
       }
-      yPos += 8;
     }
 
-    const prog = (idx + 1) / totalSlides;
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.fillRect(64, h - 38, w - 128, 8);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(64, h - 38, (w - 128) * prog, 8);
+    // Dải ghi chú tóm tắt phía dưới
+    const noteY = cardTop + cardH + 14;
+    ctx.fillStyle = isDark ? 'rgba(233,70,140,.16)' : '#fef3c7';
+    ctx.fillRect(46, noteY, w - 92, 54);
+    ctx.fillStyle = isDark ? '#fbcfe8' : '#78350f';
+    ctx.font = 'bold 12px Inter, sans-serif';
+    ctx.fillText('NỘI DUNG TỪ FILE', 60, noteY + 22);
+    ctx.font = '13px Inter, sans-serif';
+    const notePreview = wrapCanvasLines(ctx, slide.bullets.join(' · '), w - 190)[0] || '';
+    ctx.fillText(notePreview, 175, noteY + 22);
 
-    $('vidSlideCounter').textContent = `Phân cảnh ${idx + 1} / ${totalSlides}`;
-    $('vidNarrationText').textContent = slide.narration || '';
+    const totalDur = Math.max(1, Number(videoObj.totalDurationSec) || 1);
+    $('playerScrubber').max = totalDur;
+    $('playerScrubber').value = Math.min(sec, totalDur);
+    $('playerTimeLabel').textContent = `${formatMinSec(sec)} / ${formatMinSec(totalDur)}`;
   }
 
-  function wrapCanvasText(ctx, text, maxWidth) {
-    const words = String(text || '').split(/\s+/);
+  function wrapCanvasLines(ctx, text, maxW) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
     const lines = [];
-    let currentLine = '';
-    for (const word of words) {
-      const testLine = currentLine ? `${currentLine} ${word}` : word;
-      if (ctx.measureText(testLine).width > maxWidth && currentLine) {
-        lines.push(currentLine);
-        currentLine = word;
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
       } else {
-        currentLine = testLine;
+        cur = test;
       }
     }
-    if (currentLine) lines.push(currentLine);
+    if (cur) lines.push(cur);
     return lines;
   }
 
-  function renderVideoSlideChips() {
-    const wrap = $('vidSlideChips');
-    if (!currentVideoScript?.slides?.length) {
-      wrap.innerHTML = '';
-      return;
-    }
-    wrap.innerHTML = currentVideoScript.slides.map((s, idx) =>
-      `<button type="button" class="slide-chip ${idx === activeSlideIdx ? 'active' : ''}" data-slide-jump="${idx}">
-        ${idx + 1}. ${escapeHtml(s.heading || `Phần ${idx + 1}`)}
-      </button>`
-    ).join('');
-
-    wrap.querySelectorAll('[data-slide-jump]').forEach(btn => {
-      btn.onclick = () => {
-        activeSlideIdx = Number(btn.dataset.slideJump);
-        stopSpeechSynthesis();
-        if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
-        drawVideoSlide(activeSlideIdx);
-        renderVideoSlideChips();
-        if (isPlayingVideo) playVideoSequence(activeSlideIdx);
-      };
-    });
-  }
-
-  function speakNarrationText(text, onDone) {
-    const voiceMode = $('vidVoiceMode')?.value || 'vi';
-    if (voiceMode === 'silent' || !('speechSynthesis' in window) || !text) {
-      videoAdvanceTimer = setTimeout(onDone, 4200);
-      return;
-    }
-    stopSpeechSynthesis();
-    const utter = new SpeechSynthesisUtterance(text);
+  function speakSlideVoice(slide) {
+    const mode = $('vidVoiceMode')?.value || 'vi';
+    if (mode === 'silent' || videoMuted || videoVolume <= 0 || !('speechSynthesis' in window)) return;
+    stopSpeech();
+    const utter = new SpeechSynthesisUtterance(slide.narration || slide.heading || '');
     utter.lang = 'vi-VN';
-    utter.rate = 1.0;
+    utter.rate = Math.min(2, Math.max(0.7, videoPlaybackRate));
+    utter.volume = Math.min(1, Math.max(0, videoVolume));
     const voices = window.speechSynthesis.getVoices() || [];
     const viVoice = voices.find(v => /vi/i.test(v.lang));
     if (viVoice) utter.voice = viVoice;
-
-    let finished = false;
-    const completeOnce = () => {
-      if (finished) return;
-      finished = true;
-      if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
-      onDone();
-    };
-    utter.onend = completeOnce;
-    utter.onerror = completeOnce;
-    videoAdvanceTimer = setTimeout(completeOnce, Math.max(4500, text.length * 68));
-    window.speechSynthesis.speak(utter);
+    try { window.speechSynthesis.speak(utter); } catch {}
   }
 
-  function playVideoSequence(startIdx = activeSlideIdx) {
-    if (!currentVideoScript?.slides?.length) return;
-    isPlayingVideo = true;
-    activeSlideIdx = startIdx;
-    drawVideoSlide(activeSlideIdx);
-    renderVideoSlideChips();
+  function startVideoPlayback() {
+    if (!activeVideo) return;
+    const totalDur = Math.max(1, Number(activeVideo.totalDurationSec) || 1);
+    if (videoElapsedSec >= totalDur) videoElapsedSec = 0;
 
-    const step = idx => {
-      if (!isPlayingVideo) return;
-      if (idx >= currentVideoScript.slides.length) {
-        isPlayingVideo = false;
+    videoPlaying = true;
+    $('playerPlayBtn').textContent = '⏸';
+    const curSlideIdx = getSlideAtSec(activeVideo, videoElapsedSec);
+    lastSpokenSlideIdx = curSlideIdx;
+    speakSlideVoice(activeVideo.slides[curSlideIdx]);
+
+    if (videoTickTimer) clearInterval(videoTickTimer);
+    videoTickTimer = setInterval(() => {
+      if (!videoPlaying || !activeVideo) return;
+      videoElapsedSec += 0.25 * videoPlaybackRate;
+      const dur = Math.max(1, Number(activeVideo.totalDurationSec) || 1);
+      if (videoElapsedSec >= dur) {
+        videoElapsedSec = dur;
+        saveVideoProgress(activeVideo.id, videoElapsedSec);
+        drawVideoAtTime(activeVideo, videoElapsedSec);
+        stopVideoLoop();
         return;
       }
-      activeSlideIdx = idx;
-      drawVideoSlide(idx);
-      renderVideoSlideChips();
-      const slide = currentVideoScript.slides[idx];
-      speakNarrationText(slide.narration || slide.heading || '', () => {
-        if (!isPlayingVideo) return;
-        step(idx + 1);
-      });
-    };
-    step(startIdx);
+      const nextSlideIdx = getSlideAtSec(activeVideo, videoElapsedSec);
+      if (nextSlideIdx !== lastSpokenSlideIdx) {
+        lastSpokenSlideIdx = nextSlideIdx;
+        speakSlideVoice(activeVideo.slides[nextSlideIdx]);
+      }
+      saveVideoProgress(activeVideo.id, videoElapsedSec);
+      drawVideoAtTime(activeVideo, videoElapsedSec);
+    }, 250);
   }
 
-  $('playVidBtn').onclick = () => playVideoSequence(activeSlideIdx);
-  $('pauseVidBtn').onclick = () => {
-    isPlayingVideo = false;
-    if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
-    stopSpeechSynthesis();
-  };
-  $('restartVidBtn').onclick = () => playVideoSequence(0);
+  function openVideoPlayer(videoObj, catalogIdx = 0) {
+    stopVideoLoop();
+    activeVideo = videoObj;
+    const progMap = getVideoProgressMap();
+    const savedSec = progMap[videoObj.id] || 0;
+    videoElapsedSec = savedSec < (videoObj.totalDurationSec || 0) ? savedSec : 0;
+    lastSpokenSlideIdx = -1;
 
-  $('exportVidWebmBtn').onclick = async () => {
-    if (!currentVideoScript?.slides?.length) {
-      alert('Hãy tạo video ôn tập trước khi tải file.');
-      return;
+    $('videoCatalogMode').classList.add('hidden');
+    $('videoPlayerMode').classList.remove('hidden');
+
+    $('playerTopMeta').textContent = `Video ${catalogIdx + 1}/${videosCatalog.length}`;
+    $('playerSubline').textContent = `Video ${catalogIdx + 1}/${videosCatalog.length} · ${videoObj.slides?.length || 1} slide · ${formatMinSec(videoObj.totalDurationSec || 0)}`;
+    $('playerHeadingTitle').textContent = videoObj.title;
+    $('resumeTimeText').textContent = formatMinSec(videoElapsedSec);
+
+    $('playerPlaylistList').innerHTML = videosCatalog.map((item, i) => {
+      const sProg = progMap[item.id] || 0;
+      return `<button type="button" class="playlist-item ${item.id === videoObj.id ? 'active' : ''}" data-pick-playlist="${i}">
+        <div class="playlist-mini-thumb">${escapeHtml((item.title || '').slice(0, 18))}</div>
+        <div class="playlist-item-info">
+          <b>${i + 1}. ${escapeHtml(item.title)}</b>
+          <small>${formatMinSec(item.totalDurationSec || 0)}${sProg > 0 ? ` · Đã xem ${formatMinSec(sProg)}` : ''}</small>
+        </div>
+      </button>`;
+    }).join('');
+
+    $('playerPlaylistList').querySelectorAll('[data-pick-playlist]').forEach(btn => {
+      btn.onclick = () => {
+        const pickIdx = Number(btn.dataset.pickPlaylist);
+        openVideoPlayer(videosCatalog[pickIdx], pickIdx);
+      };
+    });
+
+    drawVideoAtTime(activeVideo, videoElapsedSec);
+    startVideoPlayback();
+  }
+
+  $('backToAllVideosBtn').onclick = () => {
+    stopVideoLoop();
+    $('videoPlayerMode').classList.add('hidden');
+    $('videoCatalogMode').classList.remove('hidden');
+    renderVideoCatalog();
+  };
+
+  $('playerPlayBtn').onclick = () => {
+    if (videoPlaying) stopVideoLoop();
+    else startVideoPlayback();
+  };
+  $('videoCanvas').onclick = () => {
+    if (videoPlaying) stopVideoLoop();
+    else startVideoPlayback();
+  };
+
+  $('playerScrubber').oninput = e => {
+    if (!activeVideo) return;
+    videoElapsedSec = Number(e.target.value) || 0;
+    lastSpokenSlideIdx = -1;
+    saveVideoProgress(activeVideo.id, videoElapsedSec);
+    drawVideoAtTime(activeVideo, videoElapsedSec);
+  };
+
+  $('playerMuteBtn').onclick = () => {
+    videoMuted = !videoMuted;
+    $('playerMuteBtn').textContent = videoMuted ? '🔇' : '🔊';
+    if (videoMuted) stopSpeech();
+    else if (videoPlaying && activeVideo) {
+      speakSlideVoice(activeVideo.slides[getSlideAtSec(activeVideo, videoElapsedSec)]);
     }
+  };
+
+  $('playerVolSlider').oninput = e => {
+    videoVolume = Number(e.target.value);
+    videoMuted = videoVolume <= 0;
+    $('playerMuteBtn').textContent = videoMuted ? '🔇' : '🔊';
+    if (videoMuted) stopSpeech();
+  };
+
+  $('playerFullscreenBtn').onclick = () => {
+    const box = $('playerStageBox');
+    if (!document.fullscreenElement) {
+      box.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  $('playerMoreBtn').onclick = e => {
+    e.stopPropagation();
+    $('playerMorePop').classList.toggle('hidden');
+  };
+
+  const speeds = [1, 1.25, 1.5, 2];
+  function setPlaybackRate(rate) {
+    videoPlaybackRate = rate;
+    document.querySelectorAll('.speed-pill').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.rate) === rate);
+    });
+    if (videoPlaying && activeVideo) {
+      speakSlideVoice(activeVideo.slides[getSlideAtSec(activeVideo, videoElapsedSec)]);
+    }
+  }
+  document.querySelectorAll('.speed-pill').forEach(btn => {
+    btn.onclick = () => setPlaybackRate(Number(btn.dataset.rate));
+  });
+  $('menuCycleSpeedBtn').onclick = () => {
+    $('playerMorePop').classList.add('hidden');
+    const nextIdx = (speeds.indexOf(videoPlaybackRate) + 1) % speeds.length;
+    setPlaybackRate(speeds[nextIdx]);
+  };
+
+  $('menuDownloadBtn').onclick = async () => {
+    $('playerMorePop').classList.add('hidden');
+    if (!activeVideo?.slides?.length) return;
     const canvas = $('videoCanvas');
     if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-      alert('Trình duyệt của bạn chưa hỗ trợ xuất trực tiếp .webm từ canvas.');
+      alert('Trình duyệt không hỗ trợ tải trực tiếp .webm.');
       return;
     }
-    isPlayingVideo = false;
-    stopSpeechSynthesis();
-    if (videoAdvanceTimer) { clearTimeout(videoAdvanceTimer); videoAdvanceTimer = null; }
-
+    stopVideoLoop();
     const stream = canvas.captureStream(25);
-    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-    const recorder = new MediaRecorder(stream, { mimeType });
+    const recorder = new MediaRecorder(stream);
     const chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
     recorder.onstop = () => {
       const blob = new Blob(chunks, { type: 'video/webm' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${(currentVideoScript.title || 'video-on-tap').replace(/[^\w\-]+/g, '_')}.webm`;
+      a.download = `${(activeVideo.title || 'video-bai-giang').replace(/[^\w\-]+/g, '_')}.webm`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setVidStatus('Đã xuất file video ôn tập (.webm).', 'ok');
     };
-
     recorder.start();
-    setVidStatus('Đang ghi hình các phân cảnh video (.webm)...', 'info');
-    for (let i = 0; i < currentVideoScript.slides.length; i++) {
-      activeSlideIdx = i;
-      drawVideoSlide(i);
-      renderVideoSlideChips();
-      await new Promise(r => setTimeout(r, 1500));
+    for (let i = 0; i < activeVideo.slides.length; i++) {
+      drawVideoAtTime(activeVideo, activeVideo.slides[i].startSec);
+      await new Promise(r => setTimeout(r, 900));
     }
     recorder.stop();
+  };
+
+  $('menuPipBtn').onclick = async () => {
+    $('playerMorePop').classList.add('hidden');
+    const canvas = $('videoCanvas');
+    if (!canvas.captureStream || !document.pictureInPictureEnabled) {
+      alert('Trình duyệt của bạn chưa hỗ trợ Ảnh trong ảnh (PiP) cho canvas.');
+      return;
+    }
+    try {
+      const tmpVid = document.createElement('video');
+      tmpVid.srcObject = canvas.captureStream(20);
+      tmpVid.muted = true;
+      await tmpVid.play();
+      await tmpVid.requestPictureInPicture();
+    } catch {
+      alert('Không thể bật chế độ Ảnh trong ảnh lúc này.');
+    }
+  };
+
+  $('restartFromZeroBtn').onclick = () => {
+    if (!activeVideo) return;
+    videoElapsedSec = 0;
+    lastSpokenSlideIdx = -1;
+    saveVideoProgress(activeVideo.id, 0);
+    $('resumeTimeText').textContent = '0:00';
+    drawVideoAtTime(activeVideo, 0);
+    startVideoPlayback();
   };
 
   $('pickVidDocBtn').onclick = () => {
@@ -2080,7 +2320,7 @@
   $('clearVidDocBtn').onclick = () => {
     $('vidDocInput').value = '';
     $('vidSourceText').value = '';
-    $('vidDocStatus').textContent = 'Đã xóa file tài liệu đính kèm.';
+    $('vidDocStatus').textContent = 'Đã xóa file tài liệu.';
   };
 
   $('vidDocInput').onchange = async e => {
@@ -2093,79 +2333,21 @@
       try {
         const txt = await extractAnyStudyFileText(f);
         if (txt.trim()) {
-          parts.push(`[${f.name}]\n${txt.trim()}`);
+          parts.push(`--- Tài liệu: ${f.name} ---\n${txt.trim()}`);
           names.push(f.name);
         }
       } catch (err) {
-        parts.push(`[${f.name}] (Lỗi đọc file: ${err.message})`);
+        parts.push(`--- Tài liệu: ${f.name} ---\n(Lỗi đọc file: ${err.message})`);
       }
     }
     if (parts.length) {
-      $('vidSourceText').value = parts.join('\n\n').slice(0, 30000);
+      $('vidSourceText').value = parts.join('\n\n').slice(0, 45000);
       if (!$('vidTopicInput').value.trim() && names.length) {
         $('vidTopicInput').value = names[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
       }
     }
-    $('vidDocStatus').textContent = names.length ? `Đã gắn file: ${names.join(', ')}` : 'Không đọc được nội dung file.';
+    $('vidDocStatus').textContent = names.length ? `Đã gắn file: ${names.join(', ')}` : 'Không trích xuất được nội dung file.';
   };
-
-  function buildFallbackVideoSlides(topic, sourceText, slideCount) {
-    const cleanSource = String(sourceText || '').replace(/\s+/g, ' ').trim();
-    const sentences = cleanSource
-      ? cleanSource.split(/(?<=[.!?。\n])\s+/).map(s => s.trim()).filter(s => s.length > 15)
-      : [];
-
-    const slides = [];
-    for (let i = 0; i < slideCount; i++) {
-      const chunk = sentences.slice(i * 2, i * 2 + 2);
-      const bullets = chunk.length
-        ? chunk.map(c => c.slice(0, 120))
-        : [
-            `Trọng tâm kiến thức phần ${i + 1} của chủ đề ${topic}`,
-            `Ghi nhớ định nghĩa, quy tắc và ví dụ minh họa cốt lõi`,
-            `Liên hệ làm bài tập trắc nghiệm để củng cố kiến thức`
-          ];
-      const heading = i === 0
-        ? `Tổng quan: ${topic}`
-        : i === slideCount - 1
-          ? `Tổng kết & ghi nhớ trọng tâm`
-          : `Nội dung trọng tâm phần ${i + 1}`;
-      const narration = `${heading}. ${bullets.join('. ')}.`;
-      slides.push({ heading, bullets, narration });
-    }
-    return slides;
-  }
-
-  async function requestAiVideoScript({ topic, sourceText, slideCount, signal }) {
-    const endpoint = ($('aiProxyUrl').value || DEFAULT_AI_PROXY_ENDPOINT).trim();
-    const { data: { session } } = await db.auth.getSession();
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
-      },
-      body: JSON.stringify({
-        task: 'video_script',
-        topic,
-        document_text: sourceText,
-        slide_count: slideCount
-      })
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && Array.isArray(data.slides) && data.slides.length) {
-      return data.slides.slice(0, slideCount).map((s, idx) => ({
-        heading: String(s.heading || `Phân cảnh ${idx + 1}`).trim(),
-        bullets: Array.isArray(s.bullets) && s.bullets.length ? s.bullets.map(b => String(b).trim()) : [String(s.narration || '').trim()],
-        narration: String(s.narration || (Array.isArray(s.bullets) ? s.bullets.join('. ') : '') || s.heading || '').trim()
-      }));
-    }
-    return buildFallbackVideoSlides(topic, sourceText, slideCount);
-  }
 
   $('stopAiVideoGenBtn').onclick = () => {
     if (videoGenAbortController) {
@@ -2174,78 +2356,42 @@
     }
     $('generateAiVideoBtn').disabled = false;
     $('stopAiVideoGenBtn').disabled = true;
-    setVidStatus('Đã ngừng tạo video AI.', 'warn');
+    setVidStatus('Đã ngừng tạo video.', 'warn');
   };
 
   $('generateAiVideoBtn').onclick = async () => {
-    const topic = ($('vidTopicInput').value || '').trim();
-    const sourceText = ($('vidSourceText').value || '').trim();
-    const slideCount = Number($('vidSlideCount').value) || 5;
+    const title = ($('vidTopicInput').value || '').trim() || 'Video ôn tập từ tài liệu';
+    const rawText = ($('vidSourceText').value || '').trim();
+    const secPerSlide = $('vidSecPerSlide').value;
 
-    if (!topic && !sourceText) {
-      setVidStatus('Vui lòng nhập tên chủ đề hoặc gửi file tài liệu để tạo video.', 'warn');
+    if (!rawText && !title) {
+      setVidStatus('Vui lòng gửi file tài liệu hoặc nhập nội dung/chủ đề.', 'warn');
       return;
     }
 
-    const title = topic || 'Video ôn tập tài liệu';
-    if (!topic) $('vidTopicInput').value = title;
-
-    videoGenAbortController = new AbortController();
     $('generateAiVideoBtn').disabled = true;
     $('stopAiVideoGenBtn').disabled = false;
-    setVidStatus('Đang dựng kịch bản phân cảnh & chuẩn bị lồng tiếng...', 'info');
+    setVidStatus('Đang chia nội dung file thành các slide theo mốc thời gian...', 'info');
 
-    try {
-      const slides = await requestAiVideoScript({
-        topic: title,
-        sourceText,
-        slideCount,
-        signal: videoGenAbortController.signal
-      });
-      const filesText = [...($('vidDocInput').files || [])].map(f => f.name).join(', ');
-      currentVideoScript = {
-        id: String(Date.now()),
-        title,
-        sourceLabel: filesText || (sourceText ? 'Nội dung tài liệu / ghi chú' : 'Chủ đề ôn tập'),
-        slides
-      };
-      activeSlideIdx = 0;
-      $('saveVideoToLibraryBtn').disabled = false;
-      renderVideoSlideChips();
-      drawVideoSlide(0);
-      setVidStatus(`Đã tạo video ${slides.length} phân cảnh. Nhấn "Phát & lồng tiếng" để nghe thuyết minh.`, 'ok');
-      playVideoSequence(0);
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        setVidStatus('Đã ngừng tạo video AI.', 'warn');
-      } else {
-        const slides = buildFallbackVideoSlides(title, sourceText, slideCount);
-        currentVideoScript = {
-          id: String(Date.now()),
-          title,
-          sourceLabel: sourceText ? 'Tài liệu đã gửi' : 'Chủ đề ôn tập',
-          slides
-        };
-        activeSlideIdx = 0;
-        $('saveVideoToLibraryBtn').disabled = false;
-        renderVideoSlideChips();
-        drawVideoSlide(0);
-        setVidStatus('Đã tạo video phân cảnh từ nội dung tài liệu/chủ đề và sẵn sàng lồng tiếng.', 'ok');
-        playVideoSequence(0);
-      }
-    } finally {
-      videoGenAbortController = null;
-      $('generateAiVideoBtn').disabled = false;
-      $('stopAiVideoGenBtn').disabled = true;
-    }
+    const { slides, totalDurationSec } = buildTimelineSlidesFromFileContent(title, rawText || title, secPerSlide);
+    const fileNames = [...($('vidDocInput').files || [])].map(f => f.name).join(', ');
+    const newVid = {
+      id: `vid_${Date.now()}`,
+      title,
+      sourceFileName: fileNames || 'Nội dung tài liệu',
+      slides,
+      totalDurationSec
+    };
+
+    saveUserVideo(newVid);
+    $('generateAiVideoBtn').disabled = false;
+    $('stopAiVideoGenBtn').disabled = true;
+    setVidStatus(`Đã dựng xong video "${title}" (${slides.length} slide · tổng thời gian ${formatMinSec(totalDurationSec)}).`, 'ok');
+    renderVideoCatalog();
+    openVideoPlayer(newVid, 0);
   };
 
-  $('saveVideoToLibraryBtn').onclick = () => {
-    if (!currentVideoScript) return;
-    saveVideoItem({ ...currentVideoScript, id: String(Date.now()) });
-    setVidStatus('Đã lưu video vào danh sách video ôn tập.', 'ok');
-  };
-
+  // Kho tài liệu
   function updateFileBadge() {
     if (!droppedFile) {
       $('selectedFileBadge').innerHTML = '';
@@ -2436,6 +2582,7 @@
     await loadMaterials();
   };
 
+  // Ngân hàng & Biên soạn câu hỏi
   async function loadManageableQuestions() {
     if (!hasFullFeaturesAccess()) return;
     let query = db.from('questions').select('*').order('created_at', { ascending: false });
@@ -2675,15 +2822,7 @@
       return null;
     }
 
-    return {
-      category,
-      cognitive_level,
-      question,
-      options: opts,
-      correct_index,
-      explanation,
-      is_active: true
-    };
+    return { category, cognitive_level, question, options: opts, correct_index, explanation, is_active: true };
   }
 
   function clearManualInputs() {
@@ -2862,9 +3001,7 @@
     });
 
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || `HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
     const rawList = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
     if (!rawList.length) throw new Error('AI không trả về câu hỏi nào.');
@@ -3123,19 +3260,18 @@
   $('createRandomQuizBtn').onclick = () => {
     startRandomSynthesizedQuiz($('randomGroupSelect').value, $('randomCountSelect').value);
   };
-  $('wrongBankNavBtn').onclick = $('goWrongHeroBtn').onclick = $('sideReviewWrongBtn').onclick = () => startWrongBankPractice(false);
-  $('sidePracticeWrongBtn').onclick = () => startWrongBankPractice(true);
 
   $('videoNavBtn').onclick = $('goVideoHeroBtn').onclick = () => {
     if (currentUser && isVirtualEmailUser) {
-      notifyRestrictedVirtualAccount('video ôn tập AI');
+      notifyRestrictedVirtualAccount('video ôn tập');
       return;
     }
     showView('videoView');
-    renderSavedVideos();
-    drawVideoSlide(activeSlideIdx);
+    $('videoPlayerMode').classList.add('hidden');
+    $('videoCatalogMode').classList.remove('hidden');
+    renderVideoCatalog();
   };
-  $('backFromVideoBtn').onclick = () => showView('homeView');
+  $('backFromVideoHomeBtn').onclick = () => showView('homeView');
 
   $('materialsBtn').onclick = $('goMaterialsHeroBtn').onclick = () => {
     if (currentUser && isVirtualEmailUser) {
@@ -3159,8 +3295,7 @@
 
   applyTheme(localStorage.getItem('quizstudy_theme') || 'light');
   updateDistributionBadge();
-  renderSavedVideos();
-  drawVideoSlide(0);
+  renderVideoCatalog();
   await syncAuthState();
   await Promise.all([loadQuestions(), loadMaterials()]);
 </script>
