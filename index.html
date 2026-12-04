@@ -318,13 +318,13 @@
 
             <div id="panelSourceDoc" class="hidden">
               <div class="field">
-                <label>Tải tài liệu (.pdf, .docx, .pptx)</label>
-                <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx">
+                <label>Tải một hoặc nhiều tài liệu (.pdf, .docx, .pptx)</label>
+                <input id="aiDocInput" type="file" accept=".pdf,.docx,.pptx" multiple>
               </div>
               <div id="aiDocStatus" class="muted" style="font-size:12px;margin-bottom:8px">Chưa chọn tài liệu.</div>
               <div class="field">
                 <label>Nội dung tài liệu trích xuất (ưu tiên bám sát phạm vi này)</label>
-                <textarea id="aiExtractedText" style="min-height:110px" placeholder="Nội dung trích xuất từ PDF, DOCX hoặc PPTX sẽ hiển thị tại đây..."></textarea>
+                <textarea id="aiExtractedText" style="min-height:110px" placeholder="Nội dung trích xuất từ một hoặc nhiều file PDF, DOCX, PPTX sẽ hiển thị tại đây..."></textarea>
               </div>
             </div>
 
@@ -1200,32 +1200,52 @@
     return slideTexts.join('\n');
   }
 
-  $('aiDocInput').onchange = async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function extractSingleFileText(file) {
     const lower = file.name.toLowerCase();
-    $('aiDocStatus').textContent = `Đang trích xuất nội dung từ "${file.name}"...`;
+    if (lower.endsWith('.pdf')) return await extractPdfText(file);
+    if (lower.endsWith('.docx')) return await extractDocxText(file);
+    if (lower.endsWith('.pptx')) return await extractPptxText(file);
+    throw new Error(`File "${file.name}" không hỗ trợ (chỉ hỗ trợ .pdf, .docx, .pptx).`);
+  }
 
-    try {
-      let extracted = '';
-      if (lower.endsWith('.pdf')) extracted = await extractPdfText(file);
-      else if (lower.endsWith('.docx')) extracted = await extractDocxText(file);
-      else if (lower.endsWith('.pptx')) extracted = await extractPptxText(file);
-      else throw new Error('Chỉ hỗ trợ định dạng PDF, DOCX hoặc PPTX.');
+  $('aiDocInput').onchange = async e => {
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
+    $('aiDocStatus').textContent = `Đang trích xuất nội dung từ ${files.length} file...`;
 
-      if (!extracted.trim()) {
-        $('aiDocStatus').textContent = `Không trích xuất được chữ từ "${file.name}" (có thể file dạng ảnh scan). Bạn có thể dán văn bản vào ô bên dưới.`;
-        return;
+    const sections = [];
+    const loadedNames = [];
+    const failedMsgs = [];
+    let totalChars = 0;
+
+    for (const file of files) {
+      try {
+        const extracted = await extractSingleFileText(file);
+        if (extracted.trim()) {
+          sections.push(`--- Tài liệu: ${file.name} ---\n${extracted.trim()}`);
+          loadedNames.push(file.name);
+          totalChars += extracted.trim().length;
+        } else {
+          failedMsgs.push(`${file.name} (không có chữ)`);
+        }
+      } catch (err) {
+        failedMsgs.push(`${file.name} (${err.message})`);
       }
-
-      $('aiExtractedText').value = extracted.slice(0, 28000);
-      if (!$('aiTopic').value.trim()) {
-        $('aiTopic').value = file.name.replace(/\.(pdf|docx|pptx)$/i, '').replace(/[_-]+/g, ' ').trim();
-      }
-      $('aiDocStatus').textContent = `Đã trích xuất "${file.name}" (${extracted.length} ký tự). AI sẽ bám sát tài liệu này.`;
-    } catch (err) {
-      $('aiDocStatus').textContent = 'Lỗi đọc tài liệu: ' + err.message;
     }
+
+    if (sections.length) {
+      const existingText = ($('aiExtractedText').value || '').trim();
+      const combined = existingText ? `${existingText}\n\n${sections.join('\n\n')}` : sections.join('\n\n');
+      $('aiExtractedText').value = combined.slice(0, 45000);
+      if (!$('aiTopic').value.trim()) {
+        $('aiTopic').value = loadedNames[0].replace(/\.(pdf|docx|pptx)$/i, '').replace(/[_-]+/g, ' ').trim();
+      }
+    }
+
+    const summary = loadedNames.length
+      ? `Đã nạp ${loadedNames.length} file (${loadedNames.join(', ')}) · ${totalChars} ký tự.`
+      : 'Không trích xuất được chữ từ các file đã chọn.';
+    $('aiDocStatus').textContent = failedMsgs.length ? `${summary} Bỏ qua: ${failedMsgs.join('; ')}.` : summary;
   };
 
   async function requestBackendAi({ topic, sourceMode, docText, notesText, count, cognitiveMode }) {
@@ -1376,7 +1396,7 @@
     const cognitiveMode = $('aiCognitiveMode').value;
 
     if (aiSourceMode === 'doc' && !docText) {
-      setAiStatus('Vui lòng tải tài liệu PDF, DOCX hoặc PPTX (hoặc dán nội dung tài liệu) trước khi tạo câu hỏi.', 'warn');
+      setAiStatus('Vui lòng tải một hoặc nhiều tài liệu PDF, DOCX, PPTX trước khi tạo câu hỏi.', 'warn');
       return;
     }
     if (!topic && !docText && !notesText) {
@@ -1396,7 +1416,7 @@
       });
 
       const scopeText = aiSourceMode === 'doc'
-        ? ' (bám sát nội dung tài liệu, không mở rộng ngoài phạm vi)'
+        ? ' (bám sát nội dung các tài liệu đã nạp, không mở rộng ngoài phạm vi)'
         : ` (theo chủ đề "${effectiveTopic}")`;
       setAiStatus(`Đã tạo ${draftQuestions.length} câu hỏi${scopeText}. Xem trước, chỉnh sửa rồi nhấn "Lưu tất cả".`, 'ok');
       renderDraftPreview();
