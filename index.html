@@ -195,6 +195,9 @@
     .topic-body{padding:6px 14px;background:var(--paper)}
     .question-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .question-row:last-child{border:0}
+    .inline-edit-box{margin-top:10px;padding:12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);display:grid;gap:8px;width:100%}
+    .inline-edit-box input,.inline-edit-box select,.inline-edit-box textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px}
+    .history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);margin-bottom:10px;flex-wrap:wrap}
     .q-check-wrap{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
     .q-check-wrap input[type="checkbox"]{margin-top:4px;width:16px;height:16px;flex-shrink:0;cursor:pointer}
     .question-row p{margin:0;font-weight:650;font-size:14px}
@@ -1063,6 +1066,8 @@
   let lastSpokenSlideIdx = -1;
   let draftScenes = [];
   let postVideoDraftQuestions = [];
+  let editingVideoId = null;
+  let editingQuestionId = null;
 
   const BLOCKED_TEMP_DOMAINS = new Set([
     'mailinator.com', 'tempmail.com', '10minutemail.com', 'guerrillamail.com',
@@ -1446,10 +1451,58 @@
     if (!e.target.closest('#userMenuWrap')) $('userDropdown').classList.add('hidden');
   });
   $('logoutNavBtn').onclick = async () => { await db.auth.signOut(); showView('homeView'); };
+  function getQuizHistoryKey() {
+    return `quizstudy_history_${currentUser?.id || 'guest'}`;
+  }
+  function loadQuizHistory() {
+    try { return JSON.parse(localStorage.getItem(getQuizHistoryKey()) || '[]') || []; }
+    catch { return []; }
+  }
+  function saveQuizHistoryEntry(entry) {
+    try {
+      const list = loadQuizHistory();
+      list.unshift(entry);
+      localStorage.setItem(getQuizHistoryKey(), JSON.stringify(list.slice(0, 30)));
+    } catch {}
+  }
+  function renderQuizHistoryView() {
+    const list = loadQuizHistory();
+    const box = $('quizSessionView');
+    box.innerHTML = `
+      <div class="crumb">
+        <button type="button" class="secondary" style="padding:7px 12px;font-size:13px" id="backHomeFromHistBtn">← Về trang chủ</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pill">Lịch sử làm bài (${list.length})</span>
+          ${list.length ? `<button type="button" class="danger" style="padding:6px 10px;font-size:12px" id="clearHistoryBtn">Xóa lịch sử</button>` : ''}
+        </div>
+      </div>
+      <h2 class="quiz-page-title">Lịch sử làm bài gần đây</h2>
+      <div class="panel">
+        ${list.length ? list.map(h => `
+          <div class="history-row">
+            <div>
+              <b>${esc(h.topic)}</b>
+              <div class="muted" style="font-size:12px">${new Date(h.at).toLocaleString('vi-VN')} · Thời gian: ${formatSec(h.elapsedSec || 0)}</div>
+            </div>
+            <span class="pill ${h.pct >= 80 ? 'student' : ''}">${h.correct}/${h.total} (${h.pct}%)</span>
+          </div>
+        `).join('') : '<div class="empty">Chưa có lượt làm bài nào được lưu trên thiết bị này.</div>'}
+      </div>
+    `;
+    $('backHomeFromHistBtn').onclick = () => showView('homeView');
+    if ($('clearHistoryBtn')) {
+      $('clearHistoryBtn').onclick = () => {
+        if (!confirm('Xóa toàn bộ lịch sử làm bài trên thiết bị này?')) return;
+        try { localStorage.removeItem(getQuizHistoryKey()); } catch {}
+        renderQuizHistoryView();
+      };
+    }
+    showView('quizSessionView');
+  }
+
   $('ddHistoryBtn').onclick = () => {
     $('userDropdown').classList.add('hidden');
-    if (quizQuestions.length) { quizScreenMode = 'summary'; renderQuizSession(); showView('quizSessionView'); }
-    else { alert('Chưa có lượt làm bài nào trong phiên hiện tại. Hãy chọn một chủ đề để bắt đầu!'); showView('homeView'); }
+    renderQuizHistoryView();
   };
   $('ddFavoritesBtn').onclick = () => {
     $('userDropdown').classList.add('hidden');
@@ -1753,7 +1806,13 @@
     });
     if ($('prevQBtn')) $('prevQBtn').onclick = () => { current = Math.max(0, current - 1); renderQuizSession(); };
     if ($('nextQBtn')) $('nextQBtn').onclick = () => { current = Math.min(quizQuestions.length - 1, current + 1); renderQuizSession(); };
-    const finishFn = () => { quizScreenMode = 'summary'; renderQuizSession(); };
+    const finishFn = () => {
+      const { correctCount, total, pct } = computeScoreInfo();
+      const elapsedSec = Math.round((Date.now() - quizStartedAt) / 1000);
+      saveQuizHistoryEntry({ topic: quizTopic, correct: correctCount, total, pct, elapsedSec, at: Date.now() });
+      quizScreenMode = 'summary';
+      renderQuizSession();
+    };
     if ($('finishQuizBtn')) $('finishQuizBtn').onclick = finishFn;
     $('sideSubmitBtn').onclick = finishFn;
     box.querySelectorAll('.q-nav-btn').forEach(btn => {
@@ -2246,7 +2305,17 @@
       if (c && document.pictureInPictureEnabled && !c.classList.contains('hidden')) await c.requestPictureInPicture();
     } catch {}
   };
-  $('menuDownloadBtn').onclick = () => alert('Tính năng xuất file tải xuống trực tiếp được kích hoạt khi video có tệp nguồn trên hệ thống lưu trữ.');
+  $('menuDownloadBtn').onclick = () => {
+    if (activeVideo?.video_url && activeVideo.source_type === 'upload') {
+      const a = document.createElement('a');
+      a.href = activeVideo.video_url;
+      a.download = `${(activeVideo.title || 'video').replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`;
+      a.target = '_blank';
+      a.click();
+    } else {
+      alert('Tải xuống trực tiếp chỉ khả dụng với video có tệp MP4/WebM đã tải lên hệ thống.');
+    }
+  };
   $('restartFromZeroBtn').onclick = () => {
     videoElapsedSec = 0;
     lastSpokenSlideIdx = -1;
@@ -2533,8 +2602,24 @@
       published_at: targetStatus === 'published' ? new Date().toISOString() : null
     };
 
-    const { data: savedVid, error } = await db.from('videos').insert(rowPayload).select().single();
-    if (error) return alert('Lỗi lưu video: ' + error.message);
+    let savedVid = null;
+    if (editingVideoId) {
+      const updatePayload = { ...rowPayload };
+      if (!videoUrl && !uploadFile) {
+        delete updatePayload.video_url;
+        delete updatePayload.storage_path;
+        delete updatePayload.source_type;
+      }
+      const { data: upd, error: updErr } = await db.from('videos').update(updatePayload).eq('id', editingVideoId).select().single();
+      if (updErr) return alert('Lỗi cập nhật video: ' + updErr.message);
+      savedVid = upd;
+      await db.from('video_scenes').delete().eq('video_id', editingVideoId);
+      await db.from('video_question_links').delete().eq('video_id', editingVideoId);
+    } else {
+      const { data: ins, error } = await db.from('videos').insert(rowPayload).select().single();
+      if (error) return alert('Lỗi lưu video: ' + error.message);
+      savedVid = ins;
+    }
 
     if (draftScenes.length) {
       let runningSec = 0;
@@ -2564,6 +2649,7 @@
         question_ids: []
       });
     }
+    editingVideoId = null;
 
     await recordStudioJob('Hoàn thành', 100);
     $('vsStatusBanner').className = 'status-banner ok';
@@ -2705,6 +2791,7 @@
             <small>${esc([v.subject_name, v.chapter_name, v.lesson_name].filter(Boolean).join(' / ') || 'Chưa gắn môn/chương/bài')} · ${v.views_count || 0} lượt xem · ${v.favorites_count || 0} yêu thích</small>
           </div>
           <div class="row-actions">
+            <button type="button" class="outline" data-edit-vid="${esc(v.id)}">Sửa</button>
             ${v.status !== 'published'
               ? `<button type="button" data-pub-vid="${esc(v.id)}">Xuất bản</button>`
               : `<button type="button" class="secondary" data-hide-vid="${esc(v.id)}">Ẩn video</button>`}
@@ -2713,6 +2800,43 @@
         </div>
       `).join('');
 
+      $('studioManageList').querySelectorAll('[data-edit-vid]').forEach(btn => {
+        btn.onclick = () => {
+          const v = videosCatalog.find(x => String(x.id) === String(btn.dataset.editVid));
+          if (!v) return;
+          editingVideoId = v.id;
+          $('vsDraftTitle').value = v.title || '';
+          $('vsDraftDesc').value = v.description || '';
+          $('vsSubject').value = v.subject_name || '';
+          $('vsChapter').value = v.chapter_name || '';
+          $('vsLesson').value = v.lesson_name || '';
+          $('vsTopic').value = v.topic_name || '';
+          $('vsExternalUrl').value = v.source_type === 'external_url' ? (v.video_url || '') : '';
+          $('vsAspectRatio').value = v.aspect_ratio || '16:9';
+          $('vsVisualStyle').value = v.visual_style || 'Video bài giảng';
+          $('vsDetailLevel').value = v.detail_level || 'Chuẩn';
+          $('vsVoiceGender').value = v.voice_gender || 'Nữ';
+          $('vsVoiceSpeed').value = String(v.voice_speed || 1);
+          $('vsSubtitles').value = v.subtitles_enabled === false ? '0' : '1';
+          const catObj = videoCategories.find(c => String(c.id) === String(v.category_id));
+          $('vsCategoryName').value = catObj?.name || '';
+          const linkObj = questionLinks.find(l => String(l.video_id) === String(v.id));
+          $('vsLinkedQuestionCategory').value = linkObj?.linked_category || '';
+          draftScenes = (v._scenes || []).map((s, i) => ({
+            scene_order: i + 1,
+            title: s.title || '',
+            narration: s.narration || '',
+            subtitle_text: s.subtitle_text || '',
+            visual_prompt: s.visual_prompt || '',
+            duration_sec: Number(s.duration_sec) || 15
+          }));
+          renderDraftScenesEditor();
+          renderStudioTabs('create');
+          $('vsStatusBanner').className = 'status-banner';
+          $('vsStatusBanner').classList.remove('hidden');
+          $('vsStatusBanner').textContent = `Đang chỉnh sửa video "${v.title}". Bấm Lưu bản nháp hoặc Xuất bản video để cập nhật.`;
+        };
+      });
       $('studioManageList').querySelectorAll('[data-pub-vid]').forEach(btn => {
         btn.onclick = async () => {
           await db.from('videos').update({ status: 'published', published_at: new Date().toISOString() }).eq('id', btn.dataset.pubVid);
@@ -2779,11 +2903,29 @@
             ${m.file_url ? `<a class="mat-link" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 Tải file</a>` : ''}
             ${m.external_url ? `<a class="mat-link" href="${esc(m.external_url)}" target="_blank" rel="noopener">🔗 Liên kết</a>` : ''}
           </div>
-          ${canEdit ? `<button type="button" class="danger del-mat-btn" data-id="${esc(m.id)}" data-path="${esc(m.file_path || '')}" style="padding:6px 10px;font-size:12px">Xóa</button>` : ''}
+          ${canEdit ? `<div style="display:flex;gap:6px"><button type="button" class="outline edit-mat-btn" data-id="${esc(m.id)}" style="padding:6px 10px;font-size:12px">Sửa</button><button type="button" class="danger del-mat-btn" data-id="${esc(m.id)}" data-path="${esc(m.file_path || '')}" style="padding:6px 10px;font-size:12px">Xóa</button></div>` : ''}
         </div>
       </div>`;
     }).join('');
 
+    $('materialGrid').querySelectorAll('.edit-mat-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (!guardFullFeature('sửa tài liệu')) return;
+        const m = materials.find(x => String(x.id) === String(btn.dataset.id));
+        if (!m) return;
+        $('matEditId').value = m.id;
+        $('matOldPath').value = m.file_path || '';
+        $('matCategory').value = m.category || '';
+        $('matTitle').value = m.title || '';
+        $('matDesc').value = m.description || '';
+        $('matUrl').value = m.external_url || '';
+        $('matFormHeading').textContent = 'Cập nhật tài liệu';
+        $('saveMatBtn').textContent = 'Lưu thay đổi';
+        droppedFile = null;
+        $('selectedFileBadge').innerHTML = m.file_url ? `<span class="file-chip">📄 Đã có tệp đính kèm (chọn tệp mới để thay thế)</span>` : '';
+        $('materialFormPanel').scrollIntoView({ behavior: 'smooth' });
+      };
+    });
     $('materialGrid').querySelectorAll('.del-mat-btn').forEach(btn => {
       btn.onclick = async () => {
         if (!guardFullFeature('xóa tài liệu')) return;
@@ -2815,6 +2957,10 @@
   };
   $('resetMatBtn').onclick = () => {
     $('materialForm').reset();
+    $('matEditId').value = '';
+    $('matOldPath').value = '';
+    $('matFormHeading').textContent = 'Đăng tài liệu mới';
+    $('saveMatBtn').textContent = 'Đăng tài liệu';
     droppedFile = null;
     $('selectedFileBadge').innerHTML = '';
     $('matFormMsg').textContent = '';
@@ -2823,8 +2969,10 @@
   $('materialForm').onsubmit = async e => {
     e.preventDefault();
     if (!guardFullFeature('đăng tài liệu')) return;
+    const editId = ($('matEditId').value || '').trim();
+    const oldPath = ($('matOldPath').value || '').trim();
     $('saveMatBtn').disabled = true;
-    $('matFormMsg').textContent = 'Đang tải tài liệu lên...';
+    $('matFormMsg').textContent = editId ? 'Đang cập nhật tài liệu...' : 'Đang tải tài liệu lên...';
     try {
       let fileUrl = '', filePath = '';
       if (droppedFile) {
@@ -2835,20 +2983,35 @@
         if (upErr) throw upErr;
         const { data: pub } = db.storage.from(BUCKET_NAME).getPublicUrl(filePath);
         fileUrl = pub?.publicUrl || '';
+        if (oldPath) await db.storage.from(BUCKET_NAME).remove([oldPath]).catch(() => {});
       }
-      const { error } = await db.from('materials').insert({
-        user_id: currentUser.id,
-        author_name: getDisplayAuthorName(),
-        category: $('matCategory').value.trim(),
-        title: $('matTitle').value.trim(),
-        description: $('matDesc').value.trim(),
-        external_url: $('matUrl').value.trim(),
-        file_url: fileUrl,
-        file_path: filePath
-      });
-      if (error) throw error;
-      $('resetMatBtn').onclick();
-      $('matFormMsg').textContent = 'Đã đăng tài liệu thành công!';
+      if (editId) {
+        const updPayload = {
+          category: $('matCategory').value.trim(),
+          title: $('matTitle').value.trim(),
+          description: $('matDesc').value.trim(),
+          external_url: $('matUrl').value.trim()
+        };
+        if (fileUrl) { updPayload.file_url = fileUrl; updPayload.file_path = filePath; }
+        const { error } = await db.from('materials').update(updPayload).eq('id', editId);
+        if (error) throw error;
+        $('resetMatBtn').onclick();
+        $('matFormMsg').textContent = 'Đã cập nhật tài liệu thành công!';
+      } else {
+        const { error } = await db.from('materials').insert({
+          user_id: currentUser.id,
+          author_name: getDisplayAuthorName(),
+          category: $('matCategory').value.trim(),
+          title: $('matTitle').value.trim(),
+          description: $('matDesc').value.trim(),
+          external_url: $('matUrl').value.trim(),
+          file_url: fileUrl,
+          file_path: filePath
+        });
+        if (error) throw error;
+        $('resetMatBtn').onclick();
+        $('matFormMsg').textContent = 'Đã đăng tài liệu thành công!';
+      }
       await loadAll();
     } catch (err) {
       $('matFormMsg').textContent = 'Lỗi: ' + (err.message || err);
@@ -3242,17 +3405,44 @@
         </div>
         ${isCollapsed ? '' : `<div class="topic-body">
           ${items.map(item => `
-            <div class="question-row">
-              <div class="q-check-wrap">
-                <input type="checkbox" class="q-row-cb" data-id="${esc(item.id)}" ${selectedQuestionIds.has(item.id) ? 'checked' : ''}>
-                <div>
-                  <p>${esc(item.question)}</p>
-                  <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
+            <div class="question-row" style="flex-direction:column;align-items:stretch">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                <div class="q-check-wrap">
+                  <input type="checkbox" class="q-row-cb" data-id="${esc(item.id)}" ${selectedQuestionIds.has(item.id) ? 'checked' : ''}>
+                  <div>
+                    <p>${esc(item.question)}</p>
+                    <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="outline edit-q-btn" data-id="${esc(item.id)}">Sửa</button>
+                  <button type="button" class="danger del-q-btn" data-id="${esc(item.id)}">Xóa</button>
                 </div>
               </div>
-              <div class="row-actions">
-                <button type="button" class="danger del-q-btn" data-id="${esc(item.id)}">Xóa</button>
-              </div>
+              ${String(editingQuestionId) === String(item.id) ? `
+                <div class="inline-edit-box" data-edit-box="${esc(item.id)}">
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+                    <input class="eq-cat" value="${esc(item.category || '')}" placeholder="Chủ đề">
+                    <select class="eq-lvl">
+                      <option value="Nhận biết" ${item.level === 'Nhận biết' ? 'selected' : ''}>Nhận biết</option>
+                      <option value="Thông hiểu" ${(item.level || 'Thông hiểu') === 'Thông hiểu' ? 'selected' : ''}>Thông hiểu</option>
+                      <option value="Vận dụng" ${item.level === 'Vận dụng' ? 'selected' : ''}>Vận dụng</option>
+                    </select>
+                    <select class="eq-ans">
+                      ${[0, 1, 2, 3].map(i => `<option value="${i}" ${Number(item.correct_index) === i ? 'selected' : ''}>Đáp án ${String.fromCharCode(65 + i)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <textarea class="eq-q" style="min-height:60px" placeholder="Nội dung câu hỏi">${esc(item.question || '')}</textarea>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    ${[0, 1, 2, 3].map(i => `<input class="eq-opt-${i}" value="${esc((item.options || [])[i] || '')}" placeholder="Đáp án ${String.fromCharCode(65 + i)}">`).join('')}
+                  </div>
+                  <input class="eq-exp" value="${esc(item.explanation || '')}" placeholder="Lời giải thích">
+                  <div style="display:flex;gap:8px;justify-content:flex-end">
+                    <button type="button" class="secondary cancel-eq-btn">Hủy</button>
+                    <button type="button" class="save-eq-btn" data-id="${esc(item.id)}">Lưu câu hỏi</button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
           `).join('')}
         </div>`}
@@ -3272,6 +3462,35 @@
         if (cb.checked) selectedQuestionIds.add(cb.dataset.id);
         else selectedQuestionIds.delete(cb.dataset.id);
         renderAdminQuestions();
+      };
+    });
+    $('questionList').querySelectorAll('.edit-q-btn').forEach(btn => {
+      btn.onclick = () => {
+        editingQuestionId = String(editingQuestionId) === String(btn.dataset.id) ? null : btn.dataset.id;
+        renderAdminQuestions();
+      };
+    });
+    $('questionList').querySelectorAll('.cancel-eq-btn').forEach(btn => {
+      btn.onclick = () => { editingQuestionId = null; renderAdminQuestions(); };
+    });
+    $('questionList').querySelectorAll('.save-eq-btn').forEach(btn => {
+      btn.onclick = async () => {
+        if (!guardFullFeature('sửa câu hỏi')) return;
+        const box = btn.closest('.inline-edit-box');
+        const opts = [0, 1, 2, 3].map(i => box.querySelector(`.eq-opt-${i}`).value.trim());
+        const qText = box.querySelector('.eq-q').value.trim();
+        if (!qText || opts.some(x => !x)) return alert('Vui lòng nhập đầy đủ câu hỏi và 4 phương án A–D.');
+        const { error } = await db.from('questions').update({
+          category: box.querySelector('.eq-cat').value.trim() || 'Chưa phân loại',
+          level: box.querySelector('.eq-lvl').value,
+          correct_index: Number(box.querySelector('.eq-ans').value) || 0,
+          question: qText,
+          options: opts,
+          explanation: box.querySelector('.eq-exp').value.trim()
+        }).eq('id', btn.dataset.id);
+        if (error) return alert('Lỗi cập nhật câu hỏi: ' + error.message);
+        editingQuestionId = null;
+        await loadAll();
       };
     });
     $('questionList').querySelectorAll('.del-q-btn').forEach(btn => {
@@ -3396,8 +3615,10 @@
 
   const urlVid = new URLSearchParams(location.search).get('video');
   if (urlVid) {
+    const foundVid = videosCatalog.find(v => String(v.id) === String(urlVid));
     showView('videoView');
-    openVideoPlayer(urlVid);
+    if (foundVid) openVideoPlayer(urlVid);
+    else openVideoCatalog();
   }
 </script>
 </body>
