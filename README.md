@@ -1,49 +1,36 @@
-# QuizStudy – Website ôn tập trực tuyến
+# QuizStudy – Nền tảng ôn tập trắc nghiệm, Video AI Studio & Tài liệu
 
-Bản khởi đầu gồm:
-- Trang chủ công khai, ai có link đều có thể truy cập.
-- Chọn chủ đề và làm bài trắc nghiệm 4 lựa chọn.
-- Chấm điểm, xem lại đáp án và lời giải.
-- Khu vực quản trị đăng nhập riêng: thêm, sửa, xóa, ẩn/hiện câu hỏi.
-- Câu hỏi được lưu trên Supabase để mọi người truy cập cùng một ngân hàng câu hỏi.
+Website học tập tĩnh kết hợp **Supabase** (Database, Auth, Storage, Edge Functions) và **Vercel**, hỗ trợ:
+- **Ôn tập trắc nghiệm cho HS/SV**: Tìm kiếm chủ đề, tạo đề tổng hợp ngẫu nhiên, hẹn giờ làm bài (15/30/45 phút hoặc không giới hạn), phím tắt (`A–D`/`1–4`, `←`/`→`, `F`), làm lại riêng các câu sai và lưu lịch sử tiến độ.
+- **Thư viện Video học tập**: Xem video bài giảng, YouTube hoặc video slide có giọng đọc tiếng Việt và phụ đề; lưu video yêu thích và liên kết sang bộ câu hỏi.
+- **Kho tài liệu**: Tải lên và chia sẻ tài liệu PDF, Word, Excel, PowerPoint, ảnh (tối đa 25MB/tệp) trên Supabase Storage.
+- **Biên soạn câu hỏi AI & Thủ công**: Tạo câu hỏi từ chủ đề (kèm ảnh/tài liệu kéo thả) hoặc từ file `.pdf`, `.docx`, `.pptx` theo tỷ lệ Nhận biết / Thông hiểu / Vận dụng.
+- **Video AI Studio (QTV)**: Xây dựng kịch bản phân cảnh bằng AI, duyệt xuất bản và tạo câu hỏi ôn tập sau video.
 
-## 1. Tạo cơ sở dữ liệu Supabase
-1. Tạo project tại https://supabase.com/.
-2. Mở **SQL Editor** trong project.
-3. Sao chép toàn bộ `schema.sql`, dán vào SQL Editor và bấm Run.
-4. Vào **Project Settings → API** (hoặc Connect) để lấy **Project URL** và **anon/public key**.
-5. Mở `index.html`, tìm hai dòng `SUPABASE_URL` và `SUPABASE_ANON_KEY`, thay giá trị mẫu bằng thông tin project.
-   - Chỉ dùng anon/public key ở trình duyệt.
-   - Tuyệt đối không đưa `service_role` key vào website.
+## 1. Cấu hình cơ sở dữ liệu Supabase
+1. Tạo project tại [Supabase](https://supabase.com/).
+2. Mở **SQL Editor → New query**, dán toàn bộ `schema.sql` và bấm **Run**.
+3. Vào **Project Settings → API** để lấy **Project URL** và **anon/public key**, cập nhật vào `SUPABASE_URL` và `SUPABASE_ANON_KEY` trong `index.html` (không đưa `service_role` key vào `index.html`).
 
-## 2. Tạo tài khoản quản trị
-1. Trong Supabase, vào **Authentication → Users → Add user**.
-2. Tạo tài khoản bằng email và mật khẩu của quản trị viên.
-3. Mở SQL Editor, thay `admin@example.com` trong lệnh dưới đây bằng email vừa tạo rồi chạy:
-
+## 2. Tạo tài khoản Quản trị viên (QTV)
+1. Vào **Authentication → Users → Add user** để tạo tài khoản bằng email/mật khẩu.
+2. Mở **SQL Editor**, thay `admin@gmail.com` bằng email vừa tạo và chạy:
 ```sql
 insert into public.admin_users (user_id)
-select id from auth.users where email = 'admin@example.com'
+select id from auth.users where email = 'admin@gmail.com'
 on conflict (user_id) do nothing;
 ```
 
-Chỉ tài khoản được thêm vào `admin_users` mới được phép quản lý câu hỏi. Không bật đăng ký công khai nếu không cần tạo thêm tài khoản.
+## 3. Triển khai 2 Supabase Edge Functions (cho AI & mã QTV)
+1. Lấy khóa API tại [Google AI Studio](https://aistudio.google.com/apikey).
+2. Vào **Edge Functions → Secrets** trên Supabase, thêm 2 biến:
+   - `GEMINI_API_KEY`: Khóa Gemini API vừa tạo.
+   - `QTV_MASTER_CODE`: Mã bí mật dùng khi đăng ký/kích hoạt quyền QTV trên web.
+3. Tạo và deploy 2 Edge Function:
+   - `generate-questions` ← dán nội dung file `generate-questions.ts`.
+   - `generate-video-studio` ← dán nội dung file `generate-video-studio.ts`.
 
-## 3. Chạy thử trên máy tính
-- Mở thư mục bằng VS Code.
-- Dùng tiện ích Live Server để mở `index.html` (không nên mở trực tiếp bằng `file://`).
-- Khi chưa cấu hình Supabase, trang hiển thị 3 câu hỏi minh họa và không bật chức năng lưu/quản trị.
-
-## 4. Xuất bản để có đường link Internet bằng Vercel
-1. Tạo tài khoản tại https://vercel.com/.
-2. Đưa các file trong thư mục này lên một repository GitHub mới.
-3. Trong Vercel chọn **Add New → Project**, kết nối repository đó.
-4. Vì đây là website tĩnh, không cần build command; output directory để mặc định hoặc `.` nếu Vercel yêu cầu.
-5. Bấm **Deploy**. Vercel cấp một đường dẫn dạng `https://ten-du-an.vercel.app`.
-6. Gửi đường dẫn đó cho người học. Mọi người có thể làm bài mà không cần tài khoản; chỉ trang quản trị yêu cầu đăng nhập.
-
-## 5. Lưu ý
-- Đường link Vercel chỉ hoạt động sau khi chính bạn hoàn tất bước Deploy trong tài khoản hosting.
-- Dữ liệu câu hỏi dùng chung được lưu trong Supabase, không lưu riêng trên trình duyệt.
-- Bản này chưa có chức năng lưu lịch sử điểm theo từng học sinh, nhập câu hỏi hàng loạt từ Word/Excel hoặc phân quyền nhiều giáo viên.
-- Trước khi dùng chính thức, hãy thêm câu hỏi đã được kiểm tra đáp án và thử quyền truy cập bằng một cửa sổ ẩn danh.
+## 4. Xuất bản lên Internet bằng Vercel
+1. Đưa các file (`index.html`, `schema.sql`, `README.md`) lên GitHub.
+2. Vào [Vercel](https://vercel.com/) → **Add New → Project** → chọn repository GitHub đó → **Deploy**.
+3. Sau khi deploy xong, mỗi lần cập nhật `index.html` trên GitHub, Vercel sẽ tự động cập nhật trang web.
