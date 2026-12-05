@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="QuizStudy - Nền tảng ôn tập trắc nghiệm, Video AI Studio & thư viện tài liệu học tập">
   <title>QuizStudy – Ôn tập, Video AI Studio & Tài liệu</title>
-  <script src="[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js](https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js](https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js)"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root{
       --bg:#f5f7fb;--paper:#fff;--paper-2:#f8fafc;--ink:#182235;--muted:#68758a;--line:#e5eaf2;
@@ -619,7 +619,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div class="field" style="margin:0">
               <label>Nguồn lưu trữ / Đường dẫn ngoài (YouTube / MP4)</label>
-              <input id="vsExternalUrl" placeholder="[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=)... hoặc https://.../video.mp4">
+              <input id="vsExternalUrl" placeholder="https://www.youtube.com/watch?v=... hoặc https://.../video.mp4">
             </div>
             <div class="field" style="margin:0">
               <label>Tải trực tiếp tệp video (.mp4 / .webm)</label>
@@ -1010,9 +1010,9 @@
 </div>
 
 <script type="module">
-  import { createClient } from '[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm)';
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const SUPABASE_URL = '[https://lafodcgpnegrcdhvsknz.supabase.co](https://lafodcgpnegrcdhvsknz.supabase.co)';
+  const SUPABASE_URL = 'https://lafodcgpnegrcdhvsknz.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Ss753xbTuoD30BU8okAT_w_59n9MqzH';
   const BUCKET_NAME = 'materials';
   const DEFAULT_AI_PROXY_ENDPOINT = `${SUPABASE_URL}/functions/v1/generate-questions`;
@@ -1022,7 +1022,7 @@
   const $ = id => document.getElementById(id);
 
   if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = '[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js)';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
 
   let questions = [];
@@ -2143,7 +2143,7 @@
 
     const ytId = vid.source_type === 'external_url' ? extractYouTubeId(vid.video_url) : '';
     if (ytId) {
-      embedEl.src = `[https://www.youtube-nocookie.com/embed/$](https://www.youtube-nocookie.com/embed/$){ytId}?rel=0`;
+      embedEl.src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`;
       embedEl.classList.remove('hidden');
     } else if (vid.source_type === 'upload' && vid.video_url) {
       directEl.src = vid.video_url;
