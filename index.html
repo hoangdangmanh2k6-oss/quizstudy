@@ -3295,7 +3295,7 @@
     $('questionList').querySelectorAll('.del-q-btn').forEach(btn => {
       btn.onclick = async () => {
         if (!guardFullFeature('xóa câu hỏi')) return;
-        await db.from('questions').delete().eq('id', btn.dataset.id);
+        await db.from('questions').delete().eq('id', String(btn.dataset.id));
         selectedQuestionIds.delete(String(btn.dataset.id));
         await loadAll();
       };
