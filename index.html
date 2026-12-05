@@ -3235,32 +3235,43 @@
 
     $('questionList').innerHTML = Array.from(groups.entries()).map(([tName, items]) => {
       const isCollapsed = collapsedTopics.has(tName);
-      return `<div class="topic-box">
-        <div class="topic-header">
-          <div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">
-            <span>${isCollapsed ? '▸' : '▾'}</span>
-            <b>${esc(tName)}</b>
-            <span class="pill">${items.length} câu</span>
-          </div>
-          <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>
-        </div>
-        + (isCollapsed ? '' : `<div class="topic-body">`
-        + items.map(item => {
-          const sid = String(item.id);
-          const isChecked = selectedQuestionIds.has(sid);
-          return `<div class="question-row">
-            <div class="q-check-wrap">
-              <input type="checkbox" class="q-row-cb" data-id="${esc(sid)}" ${isChecked ? 'checked' : ''}>
-              <div>
-                <p>${esc(item.question)}</p>
-                <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
-              </div>
-            </div>
-            <div class="row-actions">
-              <button type="button" class="danger del-q-btn" data-id="${esc(sid)}">Xóa</button>
-            </div>
-          </div>`;
-        }).join('')
+      const bodyHtml = isCollapsed
+        ? ''
+        : '<div class="topic-body">'
+          + items.map(item => {
+            const sid = String(item.id);
+            const isChecked = selectedQuestionIds.has(sid);
+            return (
+              '<div class="question-row">'
+              + '<div class="q-check-wrap">'
+              + `<input type="checkbox" class="q-row-cb" data-id="${esc(sid)}" ${isChecked ? 'checked' : ''}>`
+              + '<div>'
+              + `<p>${esc(item.question)}</p>`
+              + `<small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>`
+              + '</div>'
+              + '</div>'
+              + '<div class="row-actions">'
+              + `<button type="button" class="danger del-q-btn" data-id="${esc(sid)}">Xóa</button>`
+              + '</div>'
+              + '</div>'
+            );
+          }).join('')
+          + '</div>';
+
+      return (
+        '<div class="topic-box">'
+        + '<div class="topic-header">'
+        + `<div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">`
+        + `<span>${isCollapsed ? '▸' : '▾'}</span>`
+        + `<b>${esc(tName)}</b>`
+        + `<span class="pill">${items.length} câu</span>`
+        + '</div>'
+        + `<button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>`
+        + '</div>'
+        + bodyHtml
+        + '</div>'
+      );
+    }).join('');
         + `</div>`)
       + `</div>`;
 
