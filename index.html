@@ -657,7 +657,7 @@
         </div>
       </div>
 
-      
+      <div id="studioPanelManage" class="panel hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
           <h3 style="margin:0">Danh sách toàn bộ video (Nháp / Chờ duyệt / Xuất bản / Ẩn)</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -3212,19 +3212,15 @@
   }
 
   function renderAdminQuestions() {
-  const filtered = getFilteredBankQuestions();
-  const validIds = new Set(filtered.map(x => String(x.id)));
-  const activeCount = Array.from(selectedQuestionIds).filter(id => validIds.has(id)).length;
-  $('adminCount').textContent = `${filtered.length} / ${adminQuestions.length} câu hỏi`;
-  $('selectedBankCount').textContent = `Đã chọn: ${activeCount}`;
-  $('deleteSelectedBankBtn').disabled = activeCount === 0 || !canUseFullFeatures();
-  if ($('clearSelectBankBtn')) $('clearSelectBankBtn').classList.toggle('hidden', !bankSelectionMode && activeCount === 0);
-  if ($('manualSelectBankBtn')) $('manualSelectBankBtn').className = bankSelectionMode ? '' : 'outline';
+    const filtered = getFilteredBankQuestions();
+    $('adminCount').textContent = `${filtered.length} / ${adminQuestions.length} câu hỏi`;
+    $('selectedBankCount').textContent = `Đã chọn: ${selectedQuestionIds.size}`;
+    $('deleteSelectedBankBtn').disabled = selectedQuestionIds.size === 0 || !canUseFullFeatures();
 
-  if (!filtered.length) {
-    $('questionList').innerHTML = '<div class="empty">Không có câu hỏi nào.</div>';
-    return;
-  }
+    if (!filtered.length) {
+      $('questionList').innerHTML = '<div class="empty">Không có câu hỏi nào.</div>';
+      return;
+    }
 
     const groups = new Map();
     for (const item of filtered) {
@@ -3235,45 +3231,33 @@
 
     $('questionList').innerHTML = Array.from(groups.entries()).map(([tName, items]) => {
       const isCollapsed = collapsedTopics.has(tName);
-      const bodyHtml = isCollapsed
-        ? ''
-        : '<div class="topic-body">'
-          + items.map(item => {
-            const sid = String(item.id);
-            const isChecked = selectedQuestionIds.has(sid);
-            return (
-              '<div class="question-row">'
-              + '<div class="q-check-wrap">'
-              + `<input type="checkbox" class="q-row-cb" data-id="${esc(sid)}" ${isChecked ? 'checked' : ''}>`
-              + '<div>'
-              + `<p>${esc(item.question)}</p>`
-              + `<small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>`
-              + '</div>'
-              + '</div>'
-              + '<div class="row-actions">'
-              + `<button type="button" class="danger del-q-btn" data-id="${esc(sid)}">Xóa</button>`
-              + '</div>'
-              + '</div>'
-            );
-          }).join('')
-          + '</div>';
-
-      return (
-        '<div class="topic-box">'
-        + '<div class="topic-header">'
-        + `<div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">`
-        + `<span>${isCollapsed ? '▸' : '▾'}</span>`
-        + `<b>${esc(tName)}</b>`
-        + `<span class="pill">${items.length} câu</span>`
-        + '</div>'
-        + `<button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>`
-        + '</div>'
-        + bodyHtml
-        + '</div>'
-      );
+      return `<div class="topic-box">
+        <div class="topic-header">
+          <div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">
+            <span>${isCollapsed ? '▸' : '▾'}</span>
+            <b>${esc(tName)}</b>
+            <span class="pill">${items.length} câu</span>
+          </div>
+          <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>
+        </div>
+        ${isCollapsed ? '' : `<div class="topic-body">
+          ${items.map(item => `
+            <div class="question-row">
+              <div class="q-check-wrap">
+                <input type="checkbox" class="q-row-cb" data-id="${esc(item.id)}" ${selectedQuestionIds.has(item.id) ? 'checked' : ''}>
+                <div>
+                  <p>${esc(item.question)}</p>
+                  <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="danger del-q-btn" data-id="${esc(item.id)}">Xóa</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>`}
+      </div>`;
     }).join('');
-        + `</div>`
-      + `</div>`;
 
     $('questionList').querySelectorAll('[data-toggle-topic]').forEach(el => {
       el.onclick = () => {
@@ -3284,19 +3268,17 @@
       };
     });
     $('questionList').querySelectorAll('.q-row-cb').forEach(cb => {
-    cb.onchange = () => {
-      const sid = String(cb.dataset.id);
-      bankSelectionMode = true;
-      if (cb.checked) selectedQuestionIds.add(sid);
-      else selectedQuestionIds.delete(sid);
-      renderAdminQuestions();
-    };
-  });
+      cb.onchange = () => {
+        if (cb.checked) selectedQuestionIds.add(cb.dataset.id);
+        else selectedQuestionIds.delete(cb.dataset.id);
+        renderAdminQuestions();
+      };
+    });
     $('questionList').querySelectorAll('.del-q-btn').forEach(btn => {
       btn.onclick = async () => {
         if (!guardFullFeature('xóa câu hỏi')) return;
-        await db.from('questions').delete().eq('id', String(btn.dataset.id));
-        selectedQuestionIds.delete(String(btn.dataset.id));
+        await db.from('questions').delete().eq('id', btn.dataset.id);
+        selectedQuestionIds.delete(btn.dataset.id);
         await loadAll();
       };
     });
@@ -3306,35 +3288,16 @@
         const tName = btn.dataset.delTopic;
         if (!confirm(`Xóa toàn bộ câu hỏi thuộc chủ đề "${tName}"?`)) return;
         await db.from('questions').delete().eq('category', tName);
-      adminQuestions.filter(x => groupKey(x) === tName).forEach(x => selectedQuestionIds.delete(String(x.id)));
         await loadAll();
       };
     });
   }
 
   $('adminSearch').oninput = renderAdminQuestions;
-  if ($('selectAllBankCheckbox')) $('selectAllBankCheckbox').onchange = e => {
+  $('selectAllBankCheckbox').onchange = e => {
     const list = getFilteredBankQuestions();
-    bankSelectionMode = e.target.checked;
-    if (e.target.checked) list.forEach(x => selectedQuestionIds.add(String(x.id)));
-    else list.forEach(x => selectedQuestionIds.delete(String(x.id)));
-    renderAdminQuestions();
-  };
-  if ($('selectAllBankBtn')) $('selectAllBankBtn').onclick = () => {
-    const list = getFilteredBankQuestions();
-    if (!list.length) return;
-    bankSelectionMode = true;
-    list.forEach(x => selectedQuestionIds.add(String(x.id)));
-    renderAdminQuestions();
-  };
-  if ($('manualSelectBankBtn')) $('manualSelectBankBtn').onclick = () => {
-    bankSelectionMode = !bankSelectionMode;
-    if (!bankSelectionMode) selectedQuestionIds.clear();
-    renderAdminQuestions();
-  };
-  if ($('clearSelectBankBtn')) $('clearSelectBankBtn').onclick = () => {
-    bankSelectionMode = false;
-    selectedQuestionIds.clear();
+    if (e.target.checked) list.forEach(x => selectedQuestionIds.add(x.id));
+    else list.forEach(x => selectedQuestionIds.delete(x.id));
     renderAdminQuestions();
   };
   $('toggleAllTopicsBtn').onclick = () => {
@@ -3345,12 +3308,10 @@
   };
   $('deleteSelectedBankBtn').onclick = async () => {
     if (!guardFullFeature('xóa câu hỏi')) return;
-    const validSet = new Set(getFilteredBankQuestions().map(x => String(x.id)));
-    const ids = Array.from(selectedQuestionIds).filter(id => validSet.has(id));
-    if (!ids.length || !confirm(`Xóa ${ids.length} câu hỏi đã chọn?`)) return;
+    if (!selectedQuestionIds.size || !confirm(`Xóa ${selectedQuestionIds.size} câu hỏi đã chọn?`)) return;
+    const ids = Array.from(selectedQuestionIds);
     await db.from('questions').delete().in('id', ids);
-    ids.forEach(id => selectedQuestionIds.delete(id));
-    bankSelectionMode = false;
+    selectedQuestionIds.clear();
     await loadAll();
   };
 
