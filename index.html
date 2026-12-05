@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="QuizStudy - Nền tảng ôn tập trắc nghiệm, Video AI Studio & thư viện tài liệu học tập">
   <title>QuizStudy – Ôn tập, Video AI Studio & Tài liệu</title>
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js](https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js](https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js)"></script>
   <style>
     :root{
       --bg:#f5f7fb;--paper:#fff;--paper-2:#f8fafc;--ink:#182235;--muted:#68758a;--line:#e5eaf2;
@@ -177,9 +177,11 @@
     .file-picker-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .attached-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
     .attached-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--blue2);color:var(--blue);font-size:12px;font-weight:650}
+    .attached-tag button{background:transparent;color:inherit;padding:0 2px;font-size:13px;line-height:1}
     .dropzone{border:2px dashed var(--line);background:var(--paper-2);border-radius:14px;padding:18px;text-align:center;transition:.15s;cursor:pointer}
+    .dropzone.compact{padding:14px;border-radius:12px}
     .dropzone.dragover{border-color:var(--blue);background:var(--blue2)}
-    .dropzone strong{display:block;color:var(--ink);margin-bottom:4px}
+    .dropzone strong{display:block;color:var(--ink);margin-bottom:4px;font-size:14px}
     .dropzone small{color:var(--muted);font-size:12px}
     .file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:rgba(22,134,83,.15);color:var(--green);font-size:13px;font-weight:650}
     .admin-layout{display:grid;grid-template-columns:1.05fr 1.15fr;gap:18px;align-items:start}
@@ -214,7 +216,10 @@
     .mode-tabs button{padding:8px 12px;font-size:13px}
     .dist-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .dist-pill{padding:9px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:12px;text-align:center}
-    .dist-pill b{display:block;font-size:14px;color:var(--ink)}
+    .dist-pill .pct-input-wrap{display:inline-flex;align-items:center;justify-content:center;gap:2px}
+    .dist-pill input{width:54px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--paper-2);color:var(--ink);font-size:14px;font-weight:800;text-align:center}
+    .dist-pill span.lbl{display:block;margin-top:3px;color:var(--muted)}
+    .dist-total-note{margin-top:6px;font-size:12px;font-weight:650}
     .preview-list{display:grid;gap:10px;margin:14px 0;max-height:460px;overflow:auto;padding-right:2px}
     .preview-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:13px}
     .preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
@@ -614,7 +619,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div class="field" style="margin:0">
               <label>Nguồn lưu trữ / Đường dẫn ngoài (YouTube / MP4)</label>
-              <input id="vsExternalUrl" placeholder="https://www.youtube.com/watch?v=... hoặc https://.../video.mp4">
+              <input id="vsExternalUrl" placeholder="[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=)... hoặc https://.../video.mp4">
             </div>
             <div class="field" style="margin:0">
               <label>Tải trực tiếp tệp video (.mp4 / .webm)</label>
@@ -792,7 +797,7 @@
         <div>
           <div class="ai-kicker">QUIZSTUDY · BIÊN SOẠN CÂU HỎI</div>
           <h2>TẠO & QUẢN LÝ CÂU HỎI</h2>
-          <p>Tạo câu hỏi bằng AI (từ chủ đề hoặc nhiều file PDF, DOCX, PPTX) hoặc tạo thủ công từng câu, chọn số lượng tùy ý và lưu vào ngân hàng.</p>
+          <p>Tạo câu hỏi bằng AI (từ chủ đề kèm ảnh/tài liệu kéo thả hoặc nhiều file PDF, DOCX, PPTX) hoặc tạo thủ công từng câu, chọn số lượng tùy ý và lưu vào ngân hàng.</p>
         </div>
         <span id="studioRoleBadge" class="pill student">Thành viên</span>
       </div>
@@ -870,6 +875,16 @@
                   <label>Ghi chú hoặc trọng tâm kiến thức (tùy chọn)</label>
                   <textarea id="aiTopicNotes" style="min-height:84px" placeholder="Nhập các chương, bài học hoặc dạng bài cụ thể muốn AI tập trung..."></textarea>
                 </div>
+
+                <div class="field">
+                  <label>Kéo thả hình ảnh hoặc file đính kèm cho chủ đề (tùy chọn)</label>
+                  <div id="topicDropZone" class="dropzone compact">
+                    <strong>Kéo thả hình ảnh (PNG, JPG, WEBP) hoặc file (PDF, DOCX, PPTX, TXT) vào đây</strong>
+                    <small>hoặc bấm để chọn tệp · hỗ trợ dán ảnh nhanh bằng Ctrl + V</small>
+                    <div id="topicAttachedList" class="attached-list" style="justify-content:center"></div>
+                  </div>
+                  <input id="topicMediaInput" type="file" accept="image/*,.pdf,.docx,.pptx,.txt,.md" multiple class="hidden">
+                </div>
               </div>
 
               <div id="panelSourceDoc" class="hidden">
@@ -909,6 +924,7 @@
                     <option value="nhan_biet">100% Nhận biết</option>
                     <option value="thong_hieu">100% Thông hiểu</option>
                     <option value="van_dung">100% Vận dụng</option>
+                    <option value="custom">Tùy chỉnh tỷ lệ % bất kỳ...</option>
                   </select>
                 </div>
               </div>
@@ -919,12 +935,22 @@
               </div>
 
               <div class="field">
-                <label>Phân bố mức độ nhận thức dự kiến</label>
+                <label>Phân bố mức độ nhận thức (chỉnh trực tiếp % bất kỳ)</label>
                 <div class="dist-row">
-                  <div class="dist-pill"><b id="distNhanBiet">30%</b>Nhận biết</div>
-                  <div class="dist-pill"><b id="distThongHieu">40%</b>Thông hiểu</div>
-                  <div class="dist-pill"><b id="distVanDung">30%</b>Vận dụng</div>
+                  <div class="dist-pill">
+                    <div class="pct-input-wrap"><input type="number" id="distNhanBiet" min="0" max="100" value="30"><b>%</b></div>
+                    <span class="lbl">Nhận biết</span>
+                  </div>
+                  <div class="dist-pill">
+                    <div class="pct-input-wrap"><input type="number" id="distThongHieu" min="0" max="100" value="40"><b>%</b></div>
+                    <span class="lbl">Thông hiểu</span>
+                  </div>
+                  <div class="dist-pill">
+                    <div class="pct-input-wrap"><input type="number" id="distVanDung" min="0" max="100" value="30"><b>%</b></div>
+                    <span class="lbl">Vận dụng</span>
+                  </div>
                 </div>
+                <div id="distTotalNote" class="dist-total-note" style="color:var(--green)">Tổng tỷ lệ: 100% (AI sẽ phân bổ theo tỷ lệ này)</div>
               </div>
 
               <div class="field">
@@ -984,9 +1010,9 @@
 </div>
 
 <script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  import { createClient } from '[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm)';
 
-  const SUPABASE_URL = 'https://lafodcgpnegrcdhvsknz.supabase.co';
+  const SUPABASE_URL = '[https://lafodcgpnegrcdhvsknz.supabase.co](https://lafodcgpnegrcdhvsknz.supabase.co)';
   const SUPABASE_ANON_KEY = 'sb_publishable_Ss753xbTuoD30BU8okAT_w_59n9MqzH';
   const BUCKET_NAME = 'materials';
   const DEFAULT_AI_PROXY_ENDPOINT = `${SUPABASE_URL}/functions/v1/generate-questions`;
@@ -996,7 +1022,7 @@
   const $ = id => document.getElementById(id);
 
   if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = '[https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js](https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js)';
   }
 
   let questions = [];
@@ -1017,6 +1043,7 @@
   let droppedFile = null;
   let aiSourceMode = 'topic';
   let loadedDocNames = [];
+  let topicAttachments = []; // { name, kind: 'image'|'doc', mimeType, base64, extractedText }
   let draftQuestions = [];
   let aiAbortController = null;
 
@@ -1131,6 +1158,19 @@
     return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const commaIdx = res.indexOf(',');
+        resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   function extractSlidesFromCleanText(cleanText, targetDurationSec) {
     const paragraphs = cleanText
       .split(/\n\s*\n/)
@@ -1219,7 +1259,6 @@
     return true;
   }
 
-  // --- ĐĂNG NHẬP / ĐĂNG KÝ HS-SV & QTV + PHÍM ENTER ---
   function setAuthTab(tab) {
     authTabMode = tab;
     $('tabLoginBtn').className = tab === 'login' ? '' : 'secondary';
@@ -1426,7 +1465,6 @@
     syncAuthState();
   };
 
-  // --- ĐỀ ÔN TẬP & SỐ LƯỢNG CÂU HỎI TÙY CHỌN ---
   function getTopicGroups() {
     const map = new Map();
     for (const q of questions) {
@@ -1723,7 +1761,6 @@
     });
   }
 
-  // --- TRÍCH XUẤT TÀI LIỆU & LỌC NHIỄU ---
   async function extractSingleFileText(file) {
     const ext = file.name.split('.').pop().toLowerCase();
     let raw = '';
@@ -2106,7 +2143,7 @@
 
     const ytId = vid.source_type === 'external_url' ? extractYouTubeId(vid.video_url) : '';
     if (ytId) {
-      embedEl.src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`;
+      embedEl.src = `[https://www.youtube-nocookie.com/embed/$](https://www.youtube-nocookie.com/embed/$){ytId}?rel=0`;
       embedEl.classList.remove('hidden');
     } else if (vid.source_type === 'upload' && vid.video_url) {
       directEl.src = vid.video_url;
@@ -2835,18 +2872,115 @@
   $('modeDocBtn').onclick = () => setAiSourceMode('doc');
   $('modeManualBtn').onclick = () => setAiSourceMode('manual');
 
+  function refreshRatioTotalNote() {
+    const r = Math.max(0, Number($('distNhanBiet').value) || 0);
+    const u = Math.max(0, Number($('distThongHieu').value) || 0);
+    const a = Math.max(0, Number($('distVanDung').value) || 0);
+    const sum = r + u + a;
+    const note = $('distTotalNote');
+    if (sum === 100) {
+      note.textContent = 'Tổng tỷ lệ: 100% (AI sẽ phân bổ đúng tỷ lệ này)';
+      note.style.color = 'var(--green)';
+    } else if (sum > 0) {
+      note.textContent = `Tổng tỷ lệ: ${sum}% (AI sẽ tự chuẩn hóa tỷ lệ ${r}:${u}:${a})`;
+      note.style.color = 'var(--blue)';
+    } else {
+      note.textContent = 'Tổng tỷ lệ: 0% (sẽ dùng mặc định 30% / 40% / 30%)';
+      note.style.color = '#d97706';
+    }
+  }
+
   $('aiCognitiveMode').onchange = () => {
     const m = $('aiCognitiveMode').value;
     if (m === 'nhan_biet') {
-      $('distNhanBiet').textContent = '100%'; $('distThongHieu').textContent = '0%'; $('distVanDung').textContent = '0%';
+      $('distNhanBiet').value = 100; $('distThongHieu').value = 0; $('distVanDung').value = 0;
     } else if (m === 'thong_hieu') {
-      $('distNhanBiet').textContent = '0%'; $('distThongHieu').textContent = '100%'; $('distVanDung').textContent = '0%';
+      $('distNhanBiet').value = 0; $('distThongHieu').value = 100; $('distVanDung').value = 0;
     } else if (m === 'van_dung') {
-      $('distNhanBiet').textContent = '0%'; $('distThongHieu').textContent = '0%'; $('distVanDung').textContent = '100%';
-    } else {
-      $('distNhanBiet').textContent = '30%'; $('distThongHieu').textContent = '40%'; $('distVanDung').textContent = '30%';
+      $('distNhanBiet').value = 0; $('distThongHieu').value = 0; $('distVanDung').value = 100;
+    } else if (m === 'balanced') {
+      $('distNhanBiet').value = 30; $('distThongHieu').value = 40; $('distVanDung').value = 30;
+    }
+    refreshRatioTotalNote();
+  };
+
+  ['distNhanBiet', 'distThongHieu', 'distVanDung'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      $('aiCognitiveMode').value = 'custom';
+      refreshRatioTotalNote();
+    });
+  });
+
+  // Drag & drop hình ảnh / file trong mục "Tạo từ chủ đề"
+  function renderTopicAttachments() {
+    const box = $('topicAttachedList');
+    if (!topicAttachments.length) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = topicAttachments.map((item, idx) => `
+      <span class="attached-tag">
+        ${item.kind === 'image' ? '🖼️' : '📄'} ${esc(item.name)}
+        <button type="button" title="Gỡ tệp" data-rm-topic-att="${idx}">×</button>
+      </span>
+    `).join('');
+    box.querySelectorAll('[data-rm-topic-att]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        topicAttachments.splice(Number(btn.dataset.rmTopicAtt), 1);
+        renderTopicAttachments();
+      };
+    });
+  }
+
+  async function addTopicFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      if (f.type.startsWith('image/')) {
+        if (f.size > 10 * 1024 * 1024) continue;
+        const base64 = await fileToBase64(f);
+        topicAttachments.push({
+          name: f.name,
+          kind: 'image',
+          mimeType: f.type,
+          base64,
+          extractedText: ''
+        });
+      } else {
+        try {
+          const cleaned = await extractSingleFileText(f);
+          topicAttachments.push({
+            name: f.name,
+            kind: 'doc',
+            mimeType: f.type || 'text/plain',
+            base64: '',
+            extractedText: cleaned
+          });
+        } catch {}
+      }
+    }
+    renderTopicAttachments();
+  }
+
+  $('topicDropZone').onclick = () => $('topicMediaInput').click();
+  $('topicDropZone').ondragover = e => { e.preventDefault(); $('topicDropZone').classList.add('dragover'); };
+  $('topicDropZone').ondragleave = () => $('topicDropZone').classList.remove('dragover');
+  $('topicDropZone').ondrop = async e => {
+    e.preventDefault();
+    $('topicDropZone').classList.remove('dragover');
+    if (e.dataTransfer?.files?.length) await addTopicFiles(e.dataTransfer.files);
+  };
+  $('topicMediaInput').onchange = async () => {
+    if ($('topicMediaInput').files?.length) {
+      await addTopicFiles($('topicMediaInput').files);
+      $('topicMediaInput').value = '';
     }
   };
+  window.addEventListener('paste', async e => {
+    if (aiSourceMode !== 'topic' || $('adminView').classList.contains('hidden')) return;
+    const imgFiles = Array.from(e.clipboardData?.files || []).filter(f => f.type.startsWith('image/'));
+    if (imgFiles.length) await addTopicFiles(imgFiles);
+  });
 
   $('pickDocBtn').onclick = () => { loadedDocNames = []; $('aiDocInput').value = ''; $('aiDocInput').click(); };
   $('addMoreDocBtn').onclick = () => { $('aiDocInput').value = ''; $('aiDocInput').click(); };
@@ -2983,9 +3117,20 @@
     if (!guardFullFeature('tạo câu hỏi bằng AI')) return;
     const count = getSelectedAiQuestionCount();
     const topic = ($('aiTopic').value || '').trim();
-    const docText = ($('aiExtractedText').value || '').trim();
+
+    const topicDocTexts = topicAttachments
+      .filter(a => a.kind === 'doc' && a.extractedText)
+      .map(a => `[Tài liệu: ${a.name}]\n${a.extractedText}`);
+    const topicImages = topicAttachments
+      .filter(a => a.kind === 'image' && a.base64)
+      .map(a => ({ mimeType: a.mimeType, base64: a.base64 }));
+
+    const docText = aiSourceMode === 'doc'
+      ? ($('aiExtractedText').value || '').trim()
+      : topicDocTexts.join('\n\n').slice(0, 28000);
+
     if (aiSourceMode === 'doc' && !docText) return alert('Vui lòng tải tài liệu (.pdf, .docx, .pptx) trước khi tạo câu hỏi.');
-    if (!topic && !docText) return alert('Vui lòng nhập chủ đề hoặc tải tài liệu.');
+    if (!topic && !docText && !topicImages.length) return alert('Vui lòng nhập chủ đề, đính kèm ảnh/tài liệu hoặc tải file.');
 
     $('runAiGenerateBtn').disabled = true;
     $('stopAiGenerateBtn').disabled = false;
@@ -2997,6 +3142,12 @@
     try {
       const { data: { session } } = await db.auth.getSession();
       const endpoint = ($('aiProxyUrl').value || DEFAULT_AI_PROXY_ENDPOINT).trim();
+      const ratios = {
+        nhan_biet: Math.max(0, Number($('distNhanBiet').value) || 0),
+        thong_hieu: Math.max(0, Number($('distThongHieu').value) || 0),
+        van_dung: Math.max(0, Number($('distVanDung').value) || 0)
+      };
+
       const res = await fetch(endpoint, {
         method: 'POST',
         signal: aiAbortController.signal,
@@ -3005,12 +3156,18 @@
           ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
         },
         body: JSON.stringify({
+          source_mode: aiSourceMode,
           mode: aiSourceMode,
           topic: topic || 'Chủ đề từ tài liệu',
+          notes_text: $('aiTopicNotes').value.trim(),
           notes: $('aiTopicNotes').value.trim(),
+          document_text: docText,
           documentText: docText,
+          topic_images: aiSourceMode === 'topic' ? topicImages : [],
           count,
-          cognitiveMode: $('aiCognitiveMode').value
+          cognitive_mode: $('aiCognitiveMode').value,
+          cognitiveMode: $('aiCognitiveMode').value,
+          ratios
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -3158,7 +3315,6 @@
     await loadAll();
   };
 
-  // --- NẠP DỮ LIỆU TỪ SUPABASE ---
   async function loadFavorites() {
     favoriteVideoIds = new Set();
     if (!currentUser || isVirtualEmailUser) return;
@@ -3236,6 +3392,7 @@
   await syncAuthState();
   await loadAll();
   renderDraftScenesEditor();
+  refreshRatioTotalNote();
 
   const urlVid = new URLSearchParams(location.search).get('video');
   if (urlVid) {
