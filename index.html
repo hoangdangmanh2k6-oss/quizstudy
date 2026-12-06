@@ -198,6 +198,8 @@
     .inline-edit-box{margin-top:10px;padding:12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);display:grid;gap:8px;width:100%}
     .inline-edit-box input,.inline-edit-box select,.inline-edit-box textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px}
     .history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper-2);margin-bottom:10px;flex-wrap:wrap}
+    .flashcard-box{background:var(--paper);border:2px solid var(--blue);border-radius:18px;padding:28px 24px;min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+    .flashcard-box:hover{transform:translateY(-2px)}
     .q-check-wrap{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
     .q-check-wrap input[type="checkbox"]{margin-top:4px;width:16px;height:16px;flex-shrink:0;cursor:pointer}
     .question-row p{margin:0;font-weight:650;font-size:14px}
@@ -823,6 +825,7 @@
           <div style="display:grid;gap:8px;margin-top:10px">
             <button type="submit" id="authSubmitBtn" style="width:100%">Đăng nhập</button>
             <button type="button" class="secondary" id="quickGmailRegisterBtn" style="width:100%">⚡ Đăng ký nhanh bằng email chuẩn (@gmail.com)</button>
+            <button type="button" class="outline" id="forgotPasswordBtn" style="width:100%">🔑 Quên mật khẩu? Gửi link đặt lại qua Gmail</button>
           </div>
           <p id="authMsg" class="muted" style="font-size:13px;margin-bottom:0"></p>
         </form>
@@ -1076,6 +1079,7 @@
   let quizLimitSec = 0;
   let quizTimerHandle = null;
   let quizScreenMode = 'summary';
+  let flashcardFlipped = false;
   let quizAnswerMode = 'submit';
   let sessionSourceKind = 'topic';
 
@@ -1318,6 +1322,7 @@
     $('authNickWrap').classList.toggle('hidden', tab === 'login');
     $('authQtvCodeWrap').classList.toggle('hidden', tab !== 'qtv');
     $('quickGmailRegisterBtn').classList.toggle('hidden', tab === 'qtv');
+    $('forgotPasswordBtn').classList.toggle('hidden', tab !== 'login');
 
     if (tab === 'login') {
       $('authHeading').textContent = 'Đăng nhập tài khoản';
@@ -1432,6 +1437,24 @@
     handleAuthSubmitAction(false);
   };
   $('quickGmailRegisterBtn').onclick = () => handleAuthSubmitAction(true);
+  $('forgotPasswordBtn').onclick = async () => {
+    const email = normalizeEmail($('authEmail').value);
+    if (!isValidStandardGmail(email)) {
+      $('authMsg').textContent = 'Nhập email @gmail.com của bạn vào ô Email phía trên trước khi bấm Quên mật khẩu.';
+      return;
+    }
+    $('forgotPasswordBtn').disabled = true;
+    $('authMsg').textContent = 'Đang gửi email đặt lại mật khẩu...';
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (error) throw error;
+      $('authMsg').textContent = 'Đã gửi link đặt lại mật khẩu vào Gmail của bạn. Hãy kiểm tra hộp thư (kể cả Spam).';
+    } catch (err) {
+      $('authMsg').textContent = 'Lỗi: ' + (err.message || err);
+    } finally {
+      $('forgotPasswordBtn').disabled = false;
+    }
+  };
 
   ['authEmail', 'authPassword', 'authNickname', 'authQtvCode'].forEach(id => {
     $(id).addEventListener('keydown', e => {
@@ -1503,15 +1526,50 @@
     try { return JSON.parse(localStorage.getItem(getQuizHistoryKey()) || '[]') || []; }
     catch { return []; }
   }
-  function saveQuizHistoryEntry(entry) {
+  async function saveQuizHistoryEntry(entry) {
     try {
       const list = loadQuizHistory();
       list.unshift(entry);
       localStorage.setItem(getQuizHistoryKey(), JSON.stringify(list.slice(0, 20)));
     } catch {}
+    if (currentUser && !isVirtualEmailUser) {
+      try {
+        await db.from('quiz_history').insert({
+          user_id: currentUser.id,
+          topic: entry.topic,
+          correct_count: entry.correct,
+          total_count: entry.total,
+          pct: entry.pct,
+          elapsed_sec: entry.elapsedSec || 0,
+          snapshot: { questions: entry.questions || [], selected: entry.selected || {}, flagged: entry.flagged || {} }
+        });
+      } catch {}
+    }
   }
-  function renderQuizHistoryView() {
-    const list = loadQuizHistory();
+  async function renderQuizHistoryView() {
+    let list = loadQuizHistory();
+    if (currentUser && !isVirtualEmailUser) {
+      try {
+        const { data } = await db.from('quiz_history')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('created_at', { ascending: false })
+          .limit(20);
+        if (Array.isArray(data) && data.length) {
+          list = data.map(r => ({
+            topic: r.topic,
+            correct: r.correct_count,
+            total: r.total_count,
+            pct: r.pct,
+            elapsedSec: r.elapsed_sec,
+            at: new Date(r.created_at).getTime(),
+            questions: r.snapshot?.questions || [],
+            selected: r.snapshot?.selected || {},
+            flagged: r.snapshot?.flagged || {}
+          }));
+        }
+      } catch {}
+    }
     const box = $('quizSessionView');
     box.innerHTML = `
       <div class="crumb">
@@ -1582,7 +1640,11 @@
       $('clearHistoryBtn').onclick = () => {
         if (!confirm('Xóa toàn bộ lịch sử làm bài trên thiết bị này?')) return;
         try { localStorage.removeItem(getQuizHistoryKey()); } catch {}
-        renderQuizHistoryView();
+        if (currentUser && !isVirtualEmailUser) {
+          db.from('quiz_history').delete().eq('user_id', currentUser.id).then(() => renderQuizHistoryView()).catch(() => renderQuizHistoryView());
+        } else {
+          renderQuizHistoryView();
+        }
       };
     }
     showView('quizSessionView');
@@ -1959,6 +2021,45 @@
       return;
     }
 
+    if (quizScreenMode === 'flashcard') {
+      const fq = quizQuestions[current];
+      const fopts = Array.isArray(fq.options) ? fq.options : [];
+      const ansText = `${String.fromCharCode(65 + (Number(fq.correct_index) || 0))}. ${fopts[fq.correct_index] || ''}`;
+      box.innerHTML = `
+        <div class="crumb">
+          <button type="button" class="secondary" style="padding:7px 12px;font-size:13px" id="exitFcBtn">← Thoát</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="outline" style="padding:6px 11px;font-size:12px" id="backToQuizModeBtn">📝 Chuyển sang làm trắc nghiệm</button>
+            <span class="pill">${esc(quizTopic)} · Thẻ ${current + 1}/${quizQuestions.length}</span>
+          </div>
+        </div>
+        <div class="flashcard-box" id="flashcardCard">
+          <span class="pill ${flashcardFlipped ? 'student' : 'admin'}" style="margin-bottom:14px">
+            ${flashcardFlipped ? 'MẶT SAU · ĐÁP ÁN ĐÚNG' : `MẶT TRƯỚC · ${esc(fq.level || 'Thông hiểu')}`}
+          </span>
+          ${!flashcardFlipped
+            ? `<h3 style="margin:0;font-size:21px;max-width:720px">${esc(fq.question)}</h3>
+               <p class="muted" style="margin-top:16px;font-size:13px">Bấm vào thẻ để lật xem đáp án</p>`
+            : `<div style="font-size:20px;font-weight:750;color:var(--green);max-width:720px">${esc(ansText)}</div>
+               ${fq.explanation ? `<p class="muted" style="margin-top:12px;max-width:680px">${esc(fq.explanation)}</p>` : ''}
+               <p class="muted" style="margin-top:14px;font-size:12px">Bấm vào thẻ để lật lại câu hỏi</p>`}
+        </div>
+        <div class="quiz-actions">
+          <button type="button" class="secondary" id="fcPrevBtn" ${current === 0 ? 'disabled' : ''}>← Thẻ trước</button>
+          <button type="button" class="outline" id="fcFlipBtn">🔄 Lật thẻ</button>
+          <button type="button" id="fcNextBtn" ${current >= quizQuestions.length - 1 ? 'disabled' : ''}>Thẻ tiếp →</button>
+        </div>
+      `;
+      $('exitFcBtn').onclick = () => showView('homeView');
+      $('backToQuizModeBtn').onclick = () => { quizScreenMode = 'quiz'; flashcardFlipped = false; renderQuizSession(); startQuizTimerIfNeeded(); };
+      const doFlip = () => { flashcardFlipped = !flashcardFlipped; renderQuizSession(); };
+      $('flashcardCard').onclick = doFlip;
+      $('fcFlipBtn').onclick = doFlip;
+      $('fcPrevBtn').onclick = () => { if (current > 0) { current--; flashcardFlipped = false; renderQuizSession(); } };
+      $('fcNextBtn').onclick = () => { if (current < quizQuestions.length - 1) { current++; flashcardFlipped = false; renderQuizSession(); } };
+      return;
+    }
+
     const q = quizQuestions[current];
     const opts = Array.isArray(q.options) ? q.options : [];
     const chosen = selected[current];
@@ -1970,6 +2071,7 @@
         <button type="button" class="secondary" style="padding:7px 12px;font-size:13px" id="exitQuizBtn">← Thoát bài</button>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="pill" id="quizTimerBadge">${quizLimitSec > 0 ? `⏱ Còn ${formatSec(Math.max(0, quizLimitSec - Math.floor((Date.now() - quizStartedAt) / 1000)))}` : `⏱ ${formatSec(Math.floor((Date.now() - quizStartedAt) / 1000))}`}</span>
+          <button type="button" class="outline" style="padding:6px 11px;font-size:12px" id="switchFlashcardBtn">🃏 Ôn Flashcard</button>
           <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" id="toggleAnswerModeBtn">
             Chế độ: ${quizAnswerMode === 'instant' ? 'Chấm ngay' : 'Nộp bài mới chấm'}
           </button>
@@ -2044,6 +2146,7 @@
     `;
 
     $('exitQuizBtn').onclick = () => showView('homeView');
+    $('switchFlashcardBtn').onclick = () => { stopQuizTimer(); flashcardFlipped = false; quizScreenMode = 'flashcard'; renderQuizSession(); };
     $('toggleAnswerModeBtn').onclick = () => {
       quizAnswerMode = quizAnswerMode === 'instant' ? 'submit' : 'instant';
       renderQuizSession();
@@ -4162,7 +4265,16 @@
     }
   });
 
-  db.auth.onAuthStateChange(() => { syncAuthState(); });
+  db.auth.onAuthStateChange(async (event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      const newPass = prompt('Nhập mật khẩu mới (tối thiểu 6 ký tự):');
+      if (newPass && newPass.length >= 6) {
+        const { error } = await db.auth.updateUser({ password: newPass });
+        alert(error ? ('Lỗi đổi mật khẩu: ' + error.message) : 'Đổi mật khẩu thành công!');
+      }
+    }
+    syncAuthState();
+  });
 
   await syncAuthState();
   await loadAll();
