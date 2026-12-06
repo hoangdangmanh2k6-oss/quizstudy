@@ -1340,13 +1340,17 @@
     $('authMsg').textContent = '';
   }
 
-  async function tryActivateQtvIfNeeded(user, email, qtvCode) {
+  async function tryActivateQtvIfNeeded(user, email, qtvCode, accessToken = '') {
     const code = String(qtvCode || '').trim();
-    if (!code || !user) return false;
+    if (!code || !user) return { authorized: false, error: 'Thiếu mã QTV hoặc thông tin tài khoản.' };
     try {
       const res = await fetch(DEFAULT_VIDEO_STUDIO_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${accessToken || SUPABASE_ANON_KEY}`
+        },
         body: JSON.stringify({
           action: 'verify_qtv',
           user_id: user.id,
@@ -1355,9 +1359,12 @@
         })
       });
       const data = await res.json().catch(() => ({}));
-      return Boolean(data?.authorized);
-    } catch {
-      return false;
+      if (!res.ok || !data?.authorized) {
+        return { authorized: false, error: data?.error || `Mã QTV không đúng hoặc Edge Function trả lỗi (${res.status}).` };
+      }
+      return { authorized: true, error: '' };
+    } catch (err) {
+      return { authorized: false, error: 'Không kết nối được Edge Function generate-video-studio: ' + (err?.message || err) };
     }
   }
 
@@ -1409,16 +1416,20 @@
         if (nick && authedUser) {
           try { localStorage.setItem(`quizstudy_nick_${authedUser.id}`, nick); } catch {}
         }
+        let qtvResult = { authorized: false, error: '' };
         if (authedUser && qtvCode) {
-          await tryActivateQtvIfNeeded(authedUser, email, qtvCode);
+          qtvResult = await tryActivateQtvIfNeeded(authedUser, email, qtvCode, authRes.data?.session?.access_token || '');
         }
         await syncAuthState();
         if (isAdmin) {
           $('authMsg').textContent = 'Xác thực quyền QTV thành công!';
           showView('videoStudioView');
+        } else if (!authRes.data?.session) {
+          $('authMsg').textContent = qtvResult.authorized
+            ? 'Đã kích hoạt QTV! Hãy vào Gmail xác nhận tài khoản rồi đăng nhập lại.'
+            : 'Tài khoản mới cần xác nhận Gmail trước khi đăng nhập. ' + (qtvResult.error || '');
         } else {
-          $('authMsg').textContent = 'Đã đăng nhập. Nếu chưa có trong danh sách QTV, hãy kiểm tra lại mã QTV hoặc liên hệ Admin.';
-          showView('homeView');
+          $('authMsg').textContent = qtvResult.error || 'Chưa kích hoạt được QTV. Hãy kiểm tra lại mã QTV_MASTER_CODE trên Supabase.';
         }
       }
     } catch (err) {
