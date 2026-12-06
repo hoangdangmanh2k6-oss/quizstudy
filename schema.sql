@@ -191,6 +191,7 @@ create table if not exists public.videos (
 );
 
 create index if not exists idx_videos_status on public.videos(status);
+create index if not exists idx_videos_created_at on public.videos(created_at desc);
 
 alter table public.videos enable row level security;
 
@@ -245,6 +246,8 @@ create table if not exists public.video_favorites (
   created_at timestamptz not null default now(),
   primary key (user_id, video_id)
 );
+
+create index if not exists idx_video_favorites_video on public.video_favorites(video_id);
 
 alter table public.video_favorites enable row level security;
 
