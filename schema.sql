@@ -7,8 +7,19 @@
 -- 1. BẢNG QUẢN TRỊ VIÊN (QTV)
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'admin' check (role in ('owner', 'admin')),
   created_at timestamptz not null default now()
 );
+
+alter table public.admin_users add column if not exists role text not null default 'admin';
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'admin_users_role_check'
+  ) then
+    alter table public.admin_users add constraint admin_users_role_check check (role in ('owner', 'admin'));
+  end if;
+end $$;
 
 alter table public.admin_users enable row level security;
 
@@ -31,8 +42,8 @@ alter table public.admin_invites enable row level security;
 drop policy if exists "Admins can manage admin invites" on public.admin_invites;
 create policy "Admins can manage admin invites" on public.admin_invites
 for all to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+using (public.is_owner())
+with check (public.is_owner());
 
 grant select, insert, update, delete on table public.admin_invites to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
@@ -50,22 +61,35 @@ as $$
   );
 $$;
 
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admin_users a where a.user_id = auth.uid() and a.role = 'owner'
+  );
+$$;
+
 -- 1C. CÁC HÀM RPC QUẢN LÝ QTV TRÊN GIAO DIỆN WEB
+drop function if exists public.admin_list_qtv();
 create or replace function public.admin_list_qtv()
-returns table (user_id uuid, email text, created_at timestamptz)
+returns table (user_id uuid, email text, role text, created_at timestamptz)
 language plpgsql
 security definer
 set search_path = public, auth
 as $$
 begin
-  if not public.is_admin() then
-    raise exception 'Chỉ QTV mới có quyền xem danh sách QTV.';
+  if not public.is_owner() then
+    raise exception 'Chỉ Chủ sở hữu web mới có quyền quản lý danh sách QTV.';
   end if;
   return query
-  select a.user_id, u.email::text, a.created_at
+  select a.user_id, u.email::text, a.role, a.created_at
   from public.admin_users a
   join auth.users u on u.id = a.user_id
-  order by a.created_at desc;
+  order by (a.role = 'owner') desc, a.created_at desc;
 end;
 $$;
 
@@ -80,8 +104,8 @@ as $$
 declare
   v_uid uuid;
 begin
-  if not public.is_admin() then
-    raise exception 'Chỉ QTV mới có quyền cấp quyền QTV.';
+  if not public.is_owner() then
+    raise exception 'Chỉ Chủ sở hữu web mới có quyền cấp quyền QTV.';
   end if;
   select id into v_uid
   from auth.users
@@ -106,11 +130,14 @@ security definer
 set search_path = public
 as $$
 begin
-  if not public.is_admin() then
-    raise exception 'Chỉ QTV mới có quyền thu hồi quyền QTV.';
+  if not public.is_owner() then
+    raise exception 'Chỉ Chủ sở hữu web mới có quyền thu hồi quyền QTV.';
   end if;
   if target_user_id = auth.uid() then
-    raise exception 'Không thể tự thu hồi quyền QTV của chính mình.';
+    raise exception 'Không thể tự thu hồi quyền của chính mình.';
+  end if;
+  if exists (select 1 from public.admin_users where user_id = target_user_id and role = 'owner') then
+    raise exception 'Không thể thu hồi quyền của Chủ sở hữu web.';
   end if;
   delete from public.admin_users where user_id = target_user_id;
 end;
