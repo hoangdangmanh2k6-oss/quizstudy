@@ -1063,6 +1063,8 @@
   let droppedFile = null;
   let aiSourceMode = 'topic';
   let loadedDocNames = [];
+  let docReplaceMode = true;
+  let autoFilledDocTopic = '';
   let topicAttachments = []; // { name, kind: 'image'|'doc', mimeType, base64, extractedText }
   let draftQuestions = [];
   let aiAbortController = null;
@@ -2550,7 +2552,8 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           input_mode: inputMode,
@@ -2759,7 +2762,8 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           action: 'generate_post_video_questions',
@@ -3213,21 +3217,41 @@
     if (imgFiles.length) await addTopicFiles(imgFiles);
   });
 
-  $('pickDocBtn').onclick = () => { loadedDocNames = []; $('aiDocInput').value = ''; $('aiDocInput').click(); };
-  $('addMoreDocBtn').onclick = () => { $('aiDocInput').value = ''; $('aiDocInput').click(); };
+  $('pickDocBtn').onclick = () => {
+    docReplaceMode = true;
+    $('aiDocInput').value = '';
+    $('aiDocInput').click();
+  };
+  $('addMoreDocBtn').onclick = () => {
+    docReplaceMode = false;
+    $('aiDocInput').value = '';
+    $('aiDocInput').click();
+  };
   $('clearDocListBtn').onclick = () => {
     loadedDocNames = [];
     $('aiDocInput').value = '';
     $('aiExtractedText').value = '';
     $('loadedFilesList').innerHTML = '';
+    if (autoFilledDocTopic && $('aiTopic').value.trim() === autoFilledDocTopic) {
+      $('aiTopic').value = '';
+    }
+    autoFilledDocTopic = '';
     $('aiDocStatus').textContent = 'Đã xóa danh sách tệp.';
   };
 
   $('aiDocInput').onchange = async () => {
     const files = Array.from($('aiDocInput').files || []);
     if (!files.length) return;
+    if (docReplaceMode) {
+      loadedDocNames = [];
+      $('aiExtractedText').value = '';
+      if (autoFilledDocTopic && $('aiTopic').value.trim() === autoFilledDocTopic) {
+        $('aiTopic').value = '';
+      }
+      autoFilledDocTopic = '';
+    }
     $('aiDocStatus').textContent = 'Đang trích xuất và lọc nhiễu tài liệu...';
-    const existing = $('aiExtractedText').value.trim();
+    const existing = docReplaceMode ? '' : $('aiExtractedText').value.trim();
     const parts = existing ? [existing] : [];
     for (const f of files) {
       try {
@@ -3241,6 +3265,14 @@
     $('aiExtractedText').value = parts.join('\n\n');
     $('loadedFilesList').innerHTML = loadedDocNames.map(n => `<span class="attached-tag">📄 ${esc(n)}</span>`).join('');
     $('aiDocStatus').textContent = `Đã xử lý ${loadedDocNames.length} tệp (đã loại bỏ số trang & nhiễu).`;
+
+    if (docReplaceMode && loadedDocNames.length) {
+      const firstBase = loadedDocNames[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      if (firstBase && (!$('aiTopic').value.trim() || $('aiTopic').value.trim() === autoFilledDocTopic)) {
+        $('aiTopic').value = firstBase;
+        autoFilledDocTopic = firstBase;
+      }
+    }
   };
 
   function renderDraftPreview() {
@@ -3340,6 +3372,15 @@
     if (error) return alert('Lỗi lưu danh sách: ' + error.message);
     draftQuestions = [];
     renderDraftPreview();
+    if (aiSourceMode === 'doc') {
+      loadedDocNames = [];
+      $('aiDocInput').value = '';
+      $('aiExtractedText').value = '';
+      $('loadedFilesList').innerHTML = '';
+      $('aiDocStatus').textContent = 'Đã lưu câu hỏi. Chọn tệp mới để tạo chủ đề tiếp theo.';
+      if ($('aiTopic').value.trim() === autoFilledDocTopic) $('aiTopic').value = '';
+      autoFilledDocTopic = '';
+    }
     alert(`Đã lưu ${valid.length} câu hỏi vào ngân hàng.`);
     await loadAll();
   };
@@ -3384,7 +3425,8 @@
         signal: aiAbortController.signal,
         headers: {
           'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${session?.access_token || SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({
           source_mode: aiSourceMode,
@@ -3405,7 +3447,10 @@
       const list = Array.isArray(data.questions) ? data.questions : (Array.isArray(data) ? data : []);
       if (!list.length) throw new Error(data.error || 'Dịch vụ AI không trả về câu hỏi.');
 
-      const catDefault = topic || 'Chuyên đề AI';
+      const docFallbackTopic = loadedDocNames[0]
+        ? loadedDocNames[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim()
+        : 'Chuyên đề AI';
+      const catDefault = topic || docFallbackTopic;
       const normalized = list.slice(0, count).map(q => ({
         category: q.category || catDefault,
         level: q.cognitive_level || q.level || 'Thông hiểu',
@@ -3420,7 +3465,12 @@
       $('aiStatusBanner').textContent = `Đã tạo ${normalized.length} câu hỏi. Hãy kiểm tra và bấm "Lưu tất cả".`;
     } catch (err) {
       $('aiStatusBanner').className = 'status-banner warn';
-      $('aiStatusBanner').textContent = err.name === 'AbortError' ? 'Đã ngừng tạo câu hỏi.' : ('Lỗi: ' + (err.message || err));
+      const rawErrMsg = String(err.message || err || '');
+      $('aiStatusBanner').textContent = err.name === 'AbortError'
+        ? 'Đã ngừng tạo câu hỏi.'
+        : rawErrMsg.includes('Failed to fetch')
+          ? 'Lỗi kết nối (Failed to fetch): Hãy kiểm tra lại Edge Function "generate-questions" đã Deploy trên Supabase chưa, tắt "Enforce JWT Verification" (nếu bật) hoặc kiểm tra mạng.'
+          : ('Lỗi: ' + rawErrMsg);
     } finally {
       $('runAiGenerateBtn').disabled = false;
       $('stopAiGenerateBtn').disabled = true;
@@ -3446,6 +3496,9 @@
     const filtered = getFilteredBankQuestions();
     $('adminCount').textContent = `${filtered.length} / ${adminQuestions.length} câu hỏi`;
     $('selectedBankCount').textContent = `Đã chọn: ${selectedQuestionIds.size}`;
+    if ($('selectAllBankCheckbox')) {
+      $('selectAllBankCheckbox').checked = filtered.length > 0 && filtered.every(x => selectedQuestionIds.has(String(x.id)));
+    }
     $('deleteSelectedBankBtn').disabled = selectedQuestionIds.size === 0 || !canUseFullFeatures();
 
     if (!filtered.length) {
@@ -3476,7 +3529,7 @@
             <div class="question-row" style="flex-direction:column;align-items:stretch">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
                 <div class="q-check-wrap">
-                  <input type="checkbox" class="q-row-cb" data-id="${esc(item.id)}" ${selectedQuestionIds.has(item.id) ? 'checked' : ''}>
+                  <input type="checkbox" class="q-row-cb" data-id="${esc(item.id)}" ${selectedQuestionIds.has(String(item.id)) ? 'checked' : ''}>
                   <div>
                     <p>${esc(item.question)}</p>
                     <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
@@ -3527,8 +3580,9 @@
     });
     $('questionList').querySelectorAll('.q-row-cb').forEach(cb => {
       cb.onchange = () => {
-        if (cb.checked) selectedQuestionIds.add(cb.dataset.id);
-        else selectedQuestionIds.delete(cb.dataset.id);
+        const idStr = String(cb.dataset.id);
+        if (cb.checked) selectedQuestionIds.add(idStr);
+        else selectedQuestionIds.delete(idStr);
         renderAdminQuestions();
       };
     });
@@ -3565,7 +3619,7 @@
       btn.onclick = async () => {
         if (!guardFullFeature('xóa câu hỏi')) return;
         await db.from('questions').delete().eq('id', btn.dataset.id);
-        selectedQuestionIds.delete(btn.dataset.id);
+        selectedQuestionIds.delete(String(btn.dataset.id));
         await loadAll();
       };
     });
@@ -3583,8 +3637,8 @@
   $('adminSearch').oninput = renderAdminQuestions;
   $('selectAllBankCheckbox').onchange = e => {
     const list = getFilteredBankQuestions();
-    if (e.target.checked) list.forEach(x => selectedQuestionIds.add(x.id));
-    else list.forEach(x => selectedQuestionIds.delete(x.id));
+    if (e.target.checked) list.forEach(x => selectedQuestionIds.add(String(x.id)));
+    else list.forEach(x => selectedQuestionIds.delete(String(x.id)));
     renderAdminQuestions();
   };
   $('toggleAllTopicsBtn').onclick = () => {
