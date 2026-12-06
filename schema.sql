@@ -34,6 +34,9 @@ for all to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
+grant select, insert, update, delete on table public.admin_invites to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- Helper function kiểm tra QTV (tránh lặp subquery trong các policy)
 create or replace function public.is_admin()
 returns boolean
