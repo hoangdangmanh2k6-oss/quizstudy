@@ -493,6 +493,7 @@
         <button type="button" id="studioTabCreateBtn">1. Tạo video AI</button>
         <button type="button" class="secondary" id="studioTabManageBtn">2. Quản lý video & Liên kết</button>
         <button type="button" class="secondary" id="studioTabJobsBtn">3. Tiến trình tác vụ (<span id="jobBadgeCount">0</span>)</button>
+        <button type="button" class="secondary" id="studioTabQtvBtn">4. Quản lý QTV</button>
       </div>
 
       <div id="studioPanelCreate" class="admin-layout">
@@ -713,6 +714,43 @@
           </div>
         </div>
         <div id="studioJobsList"></div>
+      </div>
+
+      <div id="studioPanelQtv" class="admin-layout hidden">
+        <div class="panel">
+          <h3 style="margin-top:0">Cấp quyền QTV trực tiếp theo Email</h3>
+          <p class="muted" style="font-size:13px;margin-top:-4px">Dùng cho người đã đăng ký tài khoản trên web. Hệ thống sẽ nâng cấp trực tiếp thành QTV.</p>
+          <div class="field">
+            <label>Email tài khoản cần cấp quyền QTV</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="qtvGrantEmailInput" type="email" placeholder="nguoidung@gmail.com" style="flex:1;min-width:200px">
+              <button type="button" id="qtvGrantBtn">+ Cấp quyền QTV</button>
+            </div>
+          </div>
+          <div id="qtvGrantMsg" class="muted" style="font-size:13px;margin-bottom:12px"></div>
+          <h4 style="margin:14px 0 8px">Danh sách QTV hiện tại</h4>
+          <div id="qtvUsersList"><div class="empty">Đang tải...</div></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Tạo mã mời QTV dùng 1 lần</h3>
+          <p class="muted" style="font-size:13px;margin-top:-4px">Gửi mã riêng cho người khác để họ tự nhập ở tab <b>QTV (Đăng nhập/ĐK)</b> (không cần lộ mã tổng).</p>
+          <div class="field">
+            <label>Email được mời</label>
+            <input id="qtvInviteEmailInput" type="email" placeholder="congsu@gmail.com">
+          </div>
+          <div class="field">
+            <label>Mã mời QTV</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="qtvInviteCodeInput" type="text" placeholder="Ví dụ: QTV-849201" style="flex:1;min-width:160px">
+              <button type="button" class="secondary" id="qtvRandomCodeBtn">🎲 Tạo mã</button>
+            </div>
+          </div>
+          <button type="button" id="qtvCreateInviteBtn" style="width:100%">+ Lưu & Tạo mã mời</button>
+          <div id="qtvInviteMsg" class="muted" style="font-size:13px;margin:8px 0 12px"></div>
+          <h4 style="margin:14px 0 8px">Danh sách mã mời đã tạo</h4>
+          <div id="qtvInvitesList"><div class="empty">Đang tải...</div></div>
+        </div>
       </div>
     </section>
 
@@ -1368,6 +1406,15 @@
   async function tryActivateQtvIfNeeded(user, email, qtvCode, accessToken = '') {
     const code = String(qtvCode || '').trim();
     if (!code || !user) return { authorized: false, error: 'Thiếu mã QTV hoặc thông tin tài khoản.' };
+    if (accessToken) {
+      try {
+        const { data: claimed } = await db.rpc('claim_qtv_invite', {
+          invite_email: normalizeEmail(email || user.email),
+          code
+        });
+        if (claimed === true) return { authorized: true, error: '' };
+      } catch {}
+    }
     try {
       const res = await fetch(DEFAULT_VIDEO_STUDIO_ENDPOINT, {
         method: 'POST',
@@ -3193,9 +3240,12 @@
     $('studioPanelCreate').classList.toggle('hidden', tab !== 'create');
     $('studioPanelManage').classList.toggle('hidden', tab !== 'manage');
     $('studioPanelJobs').classList.toggle('hidden', tab !== 'jobs');
+    $('studioPanelQtv').classList.toggle('hidden', tab !== 'qtv');
     $('studioTabCreateBtn').className = tab === 'create' ? '' : 'secondary';
     $('studioTabManageBtn').className = tab === 'manage' ? '' : 'secondary';
     $('studioTabJobsBtn').className = tab === 'jobs' ? '' : 'secondary';
+    $('studioTabQtvBtn').className = tab === 'qtv' ? '' : 'secondary';
+    if (tab === 'qtv') loadQtvManagement();
   }
   $('selectAllVideosCheckbox').onchange = e => {
     if (e.target.checked) videosCatalog.forEach(v => selectedVideoIds.add(String(v.id)));
@@ -3227,6 +3277,132 @@
   $('studioTabCreateBtn').onclick = () => renderStudioTabs('create');
   $('studioTabManageBtn').onclick = () => renderStudioTabs('manage');
   $('studioTabJobsBtn').onclick = () => renderStudioTabs('jobs');
+  $('studioTabQtvBtn').onclick = () => renderStudioTabs('qtv');
+
+  async function loadQtvManagement() {
+    if (!isAdmin) return;
+    $('qtvUsersList').innerHTML = '<div class="muted" style="font-size:13px">Đang tải danh sách QTV...</div>';
+    $('qtvInvitesList').innerHTML = '<div class="muted" style="font-size:13px">Đang tải mã mời...</div>';
+
+    const [{ data: qtvRows, error: qtvErr }, { data: invRows, error: invErr }] = await Promise.all([
+      db.rpc('admin_list_qtv'),
+      db.from('admin_invites').select('*').order('created_at', { ascending: false }).limit(50)
+    ]);
+
+    if (qtvErr) {
+      $('qtvUsersList').innerHTML = `<div class="muted" style="font-size:13px">Chưa chạy RPC quản lý QTV trong schema.sql (${esc(qtvErr.message)}).</div>`;
+    } else if (!qtvRows?.length) {
+      $('qtvUsersList').innerHTML = '<div class="empty">Chưa có QTV nào.</div>';
+    } else {
+      $('qtvUsersList').innerHTML = qtvRows.map(r => {
+        const isSelf = currentUser && r.user_id === currentUser.id;
+        return `<div class="question-row">
+          <div>
+            <p>${esc(r.email)} ${isSelf ? '<span class="pill admin">Bạn</span>' : ''}</p>
+            <small>Cấp quyền lúc: ${new Date(r.created_at).toLocaleString('vi-VN')}</small>
+          </div>
+          <div class="row-actions">
+            ${!isSelf ? `<button type="button" class="danger" data-revoke-qtv="${esc(r.user_id)}">Thu hồi</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      $('qtvUsersList').querySelectorAll('[data-revoke-qtv]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm('Thu hồi quyền QTV của tài khoản này?')) return;
+          const { error } = await db.rpc('admin_revoke_qtv', { target_user_id: btn.dataset.revokeQtv });
+          if (error) return alert('Lỗi: ' + error.message);
+          loadQtvManagement();
+        };
+      });
+    }
+
+    if (invErr) {
+      $('qtvInvitesList').innerHTML = `<div class="muted" style="font-size:13px">Lỗi tải mã mời: ${esc(invErr.message)}</div>`;
+    } else if (!invRows?.length) {
+      $('qtvInvitesList').innerHTML = '<div class="empty">Chưa có mã mời nào.</div>';
+    } else {
+      $('qtvInvitesList').innerHTML = invRows.map(inv => `
+        <div class="question-row">
+          <div>
+            <p>${esc(inv.email)} · <code>${esc(inv.invite_code)}</code></p>
+            <small><span class="pill ${inv.is_used ? '' : 'student'}">${inv.is_used ? 'Đã sử dụng' : 'Chưa dùng'}</span> · ${new Date(inv.created_at).toLocaleString('vi-VN')}</small>
+          </div>
+          <div class="row-actions">
+            ${!inv.is_used ? `<button type="button" class="outline" data-copy-inv="${esc(inv.invite_code)}">Sao chép</button>` : ''}
+            <button type="button" class="danger" data-del-inv="${esc(inv.id)}">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+      $('qtvInvitesList').querySelectorAll('[data-copy-inv]').forEach(btn => {
+        btn.onclick = () => {
+          navigator.clipboard?.writeText(btn.dataset.copyInv).catch(() => {});
+          btn.textContent = 'Đã chép';
+          setTimeout(() => { btn.textContent = 'Sao chép'; }, 1200);
+        };
+      });
+      $('qtvInvitesList').querySelectorAll('[data-del-inv]').forEach(btn => {
+        btn.onclick = async () => {
+          const { error } = await db.from('admin_invites').delete().eq('id', btn.dataset.delInv);
+          if (error) return alert('Lỗi xóa mã mời: ' + error.message);
+          loadQtvManagement();
+        };
+      });
+    }
+  }
+
+  $('qtvGrantBtn').onclick = async () => {
+    const email = normalizeEmail($('qtvGrantEmailInput').value);
+    if (!isValidStandardGmail(email)) {
+      $('qtvGrantMsg').textContent = 'Vui lòng nhập email @gmail.com hợp lệ.';
+      return;
+    }
+    $('qtvGrantBtn').disabled = true;
+    $('qtvGrantMsg').textContent = 'Đang cấp quyền...';
+    try {
+      const { error } = await db.rpc('admin_grant_qtv_by_email', { target_email: email });
+      if (error) throw error;
+      $('qtvGrantEmailInput').value = '';
+      $('qtvGrantMsg').textContent = `Đã cấp quyền QTV cho ${email}!`;
+      await loadQtvManagement();
+    } catch (err) {
+      $('qtvGrantMsg').textContent = 'Lỗi: ' + (err.message || err);
+    } finally {
+      $('qtvGrantBtn').disabled = false;
+    }
+  };
+
+  $('qtvRandomCodeBtn').onclick = () => {
+    const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+    $('qtvInviteCodeInput').value = `QTV-${rand}`;
+  };
+
+  $('qtvCreateInviteBtn').onclick = async () => {
+    const email = normalizeEmail($('qtvInviteEmailInput').value);
+    const code = ($('qtvInviteCodeInput').value || '').trim();
+    if (!isValidStandardGmail(email)) {
+      $('qtvInviteMsg').textContent = 'Vui lòng nhập email @gmail.com của người được mời.';
+      return;
+    }
+    if (code.length < 4) {
+      $('qtvInviteMsg').textContent = 'Mã mời phải có ít nhất 4 ký tự (hoặc bấm Tạo mã).';
+      return;
+    }
+    $('qtvCreateInviteBtn').disabled = true;
+    $('qtvInviteMsg').textContent = 'Đang tạo mã mời...';
+    try {
+      const { error } = await db.from('admin_invites').insert({ email, invite_code: code });
+      if (error) throw error;
+      $('qtvInviteEmailInput').value = '';
+      $('qtvInviteCodeInput').value = '';
+      $('qtvInviteMsg').textContent = `Đã tạo mã mời "${code}" cho ${email}.`;
+      await loadQtvManagement();
+    } catch (err) {
+      $('qtvInviteMsg').textContent = 'Lỗi: ' + (err.message || err);
+    } finally {
+      $('qtvCreateInviteBtn').disabled = false;
+    }
+  };
+
 
   function renderStudioDashboard() {
     const total = videosCatalog.length;
