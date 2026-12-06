@@ -2386,6 +2386,108 @@
     }
   }
 
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function getSlideProgress(slides, idx, elapsed) {
+    let start = 0;
+    for (let i = 0; i < idx; i++) start += slides[i].duration_sec;
+    const dur = Math.max(1, slides[idx]?.duration_sec || 15);
+    return Math.min(1, Math.max(0, (elapsed - start) / dur));
+  }
+
+  function revealSlideText(text, progress, isPlayingNow) {
+    const s = String(text || '');
+    if (!isPlayingNow || progress >= 0.45) return s;
+    const pct = Math.min(1, 0.22 + progress / 0.45 * 0.78);
+    const cut = Math.max(12, Math.floor(s.length * pct));
+    return s.slice(0, cut);
+  }
+
+  function drawAiPresenterAvatar(ctx, boxX, boxY, boxW, boxH, elapsed, isSpeaking, isFemale) {
+    ctx.save();
+    roundRectPath(ctx, boxX, boxY, boxW, boxH, 18);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isSpeaking ? '#38bdf8' : 'rgba(255,255,255,0.22)';
+    ctx.stroke();
+    ctx.clip();
+
+    const cx = boxX + boxW / 2;
+    const cy = boxY + boxH * 0.44;
+    const bob = isSpeaking ? Math.sin(elapsed * 5) * 2.2 : 0;
+
+    // Shoulders
+    ctx.fillStyle = isFemale ? '#db2777' : '#2563eb';
+    ctx.beginPath();
+    ctx.ellipse(cx, boxY + boxH + 8, boxW * 0.42, boxH * 0.34, 0, Math.PI, 0);
+    ctx.fill();
+
+    // Neck
+    ctx.fillStyle = '#f3c6a5';
+    ctx.fillRect(cx - 10, cy + 16 + bob, 20, 22);
+
+    // Hair back (for female)
+    if (isFemale) {
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2 + bob, 34, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.fill();
+    }
+
+    // Head
+    ctx.fillStyle = '#fad4b8';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + bob, 27, 31, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair top
+    ctx.fillStyle = '#1e1b4b';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 8 + bob, 27, Math.PI, 0);
+    ctx.fill();
+
+    // Eyes (blink every ~4s)
+    const blink = (elapsed % 4.2) > 4.05;
+    ctx.fillStyle = '#0f172a';
+    if (blink) {
+      ctx.fillRect(cx - 13, cy - 2 + bob, 7, 2);
+      ctx.fillRect(cx + 6, cy - 2 + bob, 7, 2);
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx - 9.5, cy - 2 + bob, 3, 0, Math.PI * 2);
+      ctx.arc(cx + 9.5, cy - 2 + bob, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Animated Mouth
+    const mouthOpen = isSpeaking ? (2 + Math.abs(Math.sin(elapsed * 14)) * 6) : 1.5;
+    ctx.fillStyle = isSpeaking ? '#991b1b' : '#b45309';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 14 + bob, 7, mouthOpen, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soundwave bars + label
+    ctx.fillStyle = '#38bdf8';
+    for (let b = 0; b < 5; b++) {
+      const bh = isSpeaking ? (4 + Math.abs(Math.sin(elapsed * 12 + b * 1.1)) * 12) : 3;
+      ctx.fillRect(boxX + 14 + b * 6, boxY + boxH - 12 - bh, 3.5, bh);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '700 11px Inter, sans-serif';
+    ctx.fillText('AI MC', boxX + boxW - 46, boxY + boxH - 12);
+    ctx.restore();
+  }
+
   function drawSlideCanvas(vid, elapsed) {
     const canvas = $('videoCanvas');
     if (!canvas) return;
@@ -2397,34 +2499,193 @@
     const totalSec = Math.max(1, getVideoTotalSec(vid));
     const idx = getActiveSlideIndex(vid, elapsed);
     const slide = slides[idx] || slides[0];
+    const sProg = getSlideProgress(slides, idx, elapsed);
+    const style = vid.visual_style || 'Video bài giảng';
 
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#182e67');
-    grad.addColorStop(0.65, '#315bea');
-    grad.addColorStop(1, '#5878ff');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+    let kickerColor = '#a5b8ff';
+    let titleColor = '#ffffff';
+    let bodyColor = 'rgba(255,255,255,0.92)';
+    let barBg = 'rgba(255,255,255,0.22)';
+    let barFill = '#4ade80';
+    let contentMaxW = w - 112;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    ctx.beginPath();
-    ctx.arc(w * 0.85, h * 0.22, 130, 0, Math.PI * 2);
-    ctx.fill();
+    if (style === 'Video khoa học') {
+      ctx.fillStyle = '#070b19';
+      ctx.fillRect(0, 0, w, h);
+      // Animated tech grid
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.09)';
+      ctx.lineWidth = 1;
+      const offset = (elapsed * 14) % 40;
+      for (let gx = -40 + offset; gx < w; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+      // Rotating orbital rings
+      ctx.save();
+      ctx.translate(w - 140, 150);
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.rotate(elapsed * 0.4);
+      ctx.beginPath(); ctx.ellipse(0, 0, 90, 34, 0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, 90, 34, -0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath(); ctx.arc(Math.cos(elapsed * 1.8) * 72, Math.sin(elapsed * 1.8) * 28, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // HUD corners
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+      kickerColor = '#22d3ee';
+      barFill = '#22d3ee';
+      contentMaxW = w - 260;
 
-    ctx.fillStyle = '#a5b8ff';
-    ctx.font = '700 18px Inter, sans-serif';
-    ctx.fillText(`QUIZSTUDY · PHÂN CẢNH ${idx + 1}/${slides.length}`, 56, 68);
+    } else if (style === 'Video hoạt hình giáo dục') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#fff7ed');
+      g.addColorStop(1, '#ffedd5');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // Floating colorful bubbles
+      const colors = ['rgba(251,113,133,0.22)', 'rgba(245,158,11,0.22)', 'rgba(56,189,248,0.22)'];
+      for (let i = 0; i < 6; i++) {
+        const bx = ((i * 175 + elapsed * (16 + i * 3)) % (w + 120)) - 60;
+        const by = 90 + (i % 3) * 145 + Math.sin(elapsed * 2 + i) * 18;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.beginPath(); ctx.arc(bx, by, 38 + (i % 3) * 16, 0, Math.PI * 2); ctx.fill();
+      }
+      roundRectPath(ctx, 40, 38, w - 80, h - 106, 26);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fb923c'; ctx.stroke();
+      kickerColor = '#ea580c';
+      titleColor = '#1e293b';
+      bodyColor = '#334155';
+      barBg = 'rgba(234,88,12,0.18)';
+      barFill = '#f97316';
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 34px Inter, sans-serif';
-    wrapCanvasText(ctx, slide.title || vid.title || 'Bài giảng', 56, 128, w - 112, 44, 2);
+    } else if (style === 'Video thuyết trình') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#315bea';
+      ctx.fillRect(0, 0, w, 14);
+      // Right visual prompt card
+      roundRectPath(ctx, w - 310, 112, 254, 290, 16);
+      ctx.fillStyle = '#eaf0ff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#315bea';
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.fillText('MINH HỌA TRỌNG TÂM', w - 290, 146);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 16px Inter, sans-serif';
+      wrapCanvasText(ctx, slide.visual_prompt || slide.title || 'Nội dung trình chiếu', w - 290, 182, 214, 24, 6);
+      kickerColor = '#315bea';
+      titleColor = '#0f172a';
+      bodyColor = '#334155';
+      barBg = '#e2e8f0';
+      barFill = '#315bea';
+      contentMaxW = w - 390;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '500 22px Inter, sans-serif';
-    wrapCanvasText(ctx, slide.narration || vid.description || '', 56, 232, w - 112, 32, 5);
+    } else if (style === 'Video có người dẫn chuyện AI') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#131836');
+      g.addColorStop(1, '#1e295b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      roundRectPath(ctx, 42, 42, w - 280, h - 140, 20);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.5; ctx.stroke();
+      drawAiPresenterAvatar(ctx, w - 216, h - 280, 174, 180, elapsed, videoPlaying, (vid.voice_gender || 'Nữ') === 'Nữ');
+      kickerColor = '#38bdf8';
+      barFill = '#38bdf8';
+      contentMaxW = w - 320;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    } else if (style === 'Video minh họa bằng cảnh chuyển động AI') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#1a1033');
+      g.addColorStop(0.5, '#3b1d60');
+      g.addColorStop(1, '#0f3460');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // Flowing aurora wave
+      ctx.save();
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let wx = 0; wx <= w; wx += 24) {
+          const wy = h * 0.62 + Math.sin(wx * 0.008 + elapsed * (1.2 + layer * 0.4) + layer) * (28 + layer * 12);
+          ctx.lineTo(wx, wy);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = layer === 0 ? 'rgba(233,70,140,0.18)' : layer === 1 ? 'rgba(56,189,248,0.16)' : 'rgba(168,85,247,0.14)';
+        ctx.fill();
+      }
+      ctx.restore();
+      // Scene prompt badge
+      if (slide.visual_prompt) {
+        roundRectPath(ctx, 56, h - 148, w - 112, 36, 10);
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        ctx.fill();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(`🎬 Cảnh: ${slide.visual_prompt.slice(0, 88)}`, 70, h - 125);
+      }
+      kickerColor = '#f472b6';
+      barFill = '#f472b6';
+
+    } else if (style === 'Video giải thích kiến thức') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#0f172a');
+      g.addColorStop(1, '#1e293b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // Step indicator dots at top right
+      for (let i = 0; i < slides.length; i++) {
+        ctx.fillStyle = i === idx ? '#38bdf8' : i < idx ? '#22c55e' : 'rgba(255,255,255,0.2)';
+        ctx.beginPath();
+        ctx.arc(w - 56 - (slides.length - 1 - i) * 22, 62, i === idx ? 7 : 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      kickerColor = '#38bdf8';
+      barFill = '#38bdf8';
+
+    } else {
+      // Default: Video bài giảng (Chalkboard style)
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#10261e');
+      g.addColorStop(1, '#183a2d');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+      kickerColor = '#fde68a';
+      barFill = '#fbbf24';
+    }
+
+    // Header kicker
+    ctx.fillStyle = kickerColor;
+    ctx.font = '700 16px Inter, sans-serif';
+    ctx.fillText(`${style.toUpperCase()} · PHÂN CẢNH ${idx + 1}/${slides.length}`, 56, 70);
+
+    // Slide title
+    ctx.fillStyle = titleColor;
+    ctx.font = '800 32px Inter, sans-serif';
+    wrapCanvasText(ctx, slide.title || vid.title || 'Bài giảng', 56, 124, contentMaxW, 42, 2);
+
+    // Progressive narration text
+    ctx.fillStyle = bodyColor;
+    ctx.font = '500 21px Inter, sans-serif';
+    const shownBody = revealSlideText(slide.narration || vid.description || '', sProg, videoPlaying);
+    wrapCanvasText(ctx, shownBody, 56, 224, contentMaxW, 31, 6);
+
+    // Bottom progress bar
+    ctx.fillStyle = barBg;
     ctx.fillRect(56, h - 92, w - 112, 8);
-    ctx.fillStyle = '#4ade80';
+    ctx.fillStyle = barFill;
     ctx.fillRect(56, h - 92, (w - 112) * Math.min(1, elapsed / totalSec), 8);
 
     const subEl = $('subtitleOverlay');
@@ -2509,9 +2770,11 @@
     }
 
     clearInterval(videoTickTimer);
+    let tickCount = 0;
     videoTickTimer = setInterval(() => {
       if (!videoPlaying || !activeVideo) return;
-      videoElapsedSec += 0.25 * videoPlaybackRate;
+      videoElapsedSec += 0.1 * videoPlaybackRate;
+      tickCount++;
       const tot = getVideoTotalSec(activeVideo);
       if (videoElapsedSec >= tot) {
         videoElapsedSec = tot;
@@ -2525,9 +2788,9 @@
         lastSpokenSlideIdx = nextIdx;
         speakSlideNarration(activeVideo, nextIdx);
       }
-      saveVideoProgress(activeVideo, videoElapsedSec);
+      if (tickCount % 10 === 0) saveVideoProgress(activeVideo, videoElapsedSec);
       syncPlayerTransportUI();
-    }, 250);
+    }, 100);
   }
 
   function pauseVideoPlayback() {
