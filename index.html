@@ -1507,7 +1507,7 @@
     try {
       const list = loadQuizHistory();
       list.unshift(entry);
-      localStorage.setItem(getQuizHistoryKey(), JSON.stringify(list.slice(0, 30)));
+      localStorage.setItem(getQuizHistoryKey(), JSON.stringify(list.slice(0, 20)));
     } catch {}
   }
   function renderQuizHistoryView() {
@@ -1532,18 +1532,52 @@
         </div>`;
       })() : ''}
       <div class="panel">
-        ${list.length ? list.map(h => `
+        ${list.length ? list.map((h, idx) => `
           <div class="history-row">
             <div>
               <b>${esc(h.topic)}</b>
               <div class="muted" style="font-size:12px">${new Date(h.at).toLocaleString('vi-VN')} · Thời gian: ${formatSec(h.elapsedSec || 0)}</div>
             </div>
-            <span class="pill ${h.pct >= 80 ? 'student' : ''}">${h.correct}/${h.total} (${h.pct}%)</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="pill ${h.pct >= 80 ? 'student' : ''}">${h.correct}/${h.total} (${h.pct}%)</span>
+              ${Array.isArray(h.questions) && h.questions.length
+                ? `<button type="button" class="outline" style="padding:6px 11px;font-size:12px" data-review-hist="${idx}">👁 Xem lại bài</button>
+                   <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" data-retry-hist="${idx}">↻ Làm lại</button>`
+                : `<button type="button" class="secondary" style="padding:6px 11px;font-size:12px" data-retry-hist="${idx}">↻ Làm lại chủ đề</button>`}
+            </div>
           </div>
         `).join('') : '<div class="empty">Chưa có lượt làm bài nào được lưu trên thiết bị này.</div>'}
       </div>
     `;
     $('backHomeFromHistBtn').onclick = () => showView('homeView');
+    box.querySelectorAll('[data-review-hist]').forEach(btn => {
+      btn.onclick = () => {
+        const item = list[Number(btn.dataset.reviewHist)];
+        if (!item || !Array.isArray(item.questions) || !item.questions.length) return;
+        stopQuizTimer();
+        quizTopic = item.topic;
+        quizQuestions = item.questions;
+        selected = { ...(item.selected || {}) };
+        flagged = { ...(item.flagged || {}) };
+        current = 0;
+        quizStartedAt = Date.now() - ((item.elapsedSec || 0) * 1000);
+        quizLimitSec = 0;
+        quizScreenMode = 'review';
+        showView('quizSessionView');
+        renderQuizSession();
+      };
+    });
+    box.querySelectorAll('[data-retry-hist]').forEach(btn => {
+      btn.onclick = () => {
+        const item = list[Number(btn.dataset.retryHist)];
+        if (!item) return;
+        if (Array.isArray(item.questions) && item.questions.length) {
+          startTopicQuiz(item.topic, item.questions, 'history_retry');
+        } else {
+          startTopicQuiz(item.topic);
+        }
+      };
+    });
     if ($('clearHistoryBtn')) {
       $('clearHistoryBtn').onclick = () => {
         if (!confirm('Xóa toàn bộ lịch sử làm bài trên thiết bị này?')) return;
@@ -1788,7 +1822,7 @@
         if (rem <= 0) {
           stopQuizTimer();
           const { correctCount, total, pct } = computeScoreInfo();
-          saveQuizHistoryEntry({ topic: quizTopic, correct: correctCount, total, pct, elapsedSec: elapsed, at: Date.now() });
+          saveQuizHistoryEntry({ topic: quizTopic, correct: correctCount, total, pct, elapsedSec: elapsed, at: Date.now(), questions: quizQuestions, selected: { ...selected }, flagged: { ...flagged } });
           quizScreenMode = 'summary';
           renderQuizSession();
           alert('Hết thời gian làm bài! Hệ thống đã tự động nộp bài.');
@@ -2031,7 +2065,7 @@
       stopQuizTimer();
       const { correctCount, total, pct } = computeScoreInfo();
       const elapsedSec = Math.round((Date.now() - quizStartedAt) / 1000);
-      saveQuizHistoryEntry({ topic: quizTopic, correct: correctCount, total, pct, elapsedSec, at: Date.now() });
+      saveQuizHistoryEntry({ topic: quizTopic, correct: correctCount, total, pct, elapsedSec, at: Date.now(), questions: quizQuestions, selected: { ...selected }, flagged: { ...flagged } });
       quizScreenMode = 'summary';
       renderQuizSession();
     };
