@@ -684,11 +684,29 @@
             <button type="button" class="secondary" id="vsAddCategoryBtn" style="padding:8px 12px;font-size:13px">+ Thêm danh mục</button>
           </div>
         </div>
+        <div class="bulk-bar">
+          <div class="bulk-left">
+            <label><input type="checkbox" id="selectAllVideosCheckbox"> Chọn tất cả video</label>
+            <span class="muted" id="selectedVideoCount">Đã chọn: 0</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="danger" id="deleteSelectedVideosBtn" disabled>Xóa video đã chọn</button>
+          </div>
+        </div>
         <div id="studioManageList"></div>
       </div>
 
       <div id="studioPanelJobs" class="panel hidden">
         <h3 style="margin-top:0">Tiến trình tác vụ tạo video nền</h3>
+        <div class="bulk-bar">
+          <div class="bulk-left">
+            <label><input type="checkbox" id="selectAllJobsCheckbox"> Chọn tất cả tác vụ</label>
+            <span class="muted" id="selectedJobCount">Đã chọn: 0</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="danger" id="deleteSelectedJobsBtn" disabled>Xóa tác vụ đã chọn</button>
+          </div>
+        </div>
         <div id="studioJobsList"></div>
       </div>
     </section>
@@ -1063,6 +1081,8 @@
 
   let materials = [], adminQuestions = [];
   let selectedQuestionIds = new Set();
+  let selectedVideoIds = new Set();
+  let selectedJobIds = new Set();
   let expandedTopics = new Set();
   let currentUser = null, isAdmin = false, isVirtualEmailUser = false, authTabMode = 'login';
   let droppedFile = null;
@@ -1576,8 +1596,27 @@
 
     const sel = $('randomGroupSelect');
     const prevVal = sel.value || '__ALL__';
-    sel.innerHTML = `<option value="__ALL__">Tất cả chủ đề (${questions.length} câu)</option>` +
-      allGroups.map(g => `<option value="${esc(g.name)}">${esc(g.name)} (${g.items.length} câu)</option>`).join('');
+    const topFolders = new Map();
+    const standaloneGroups = [];
+    for (const g of allGroups) {
+      const parts = splitCategoryPath(g.name);
+      if (parts.length > 1) {
+        const rootName = parts[0];
+        if (!topFolders.has(rootName)) topFolders.set(rootName, []);
+        topFolders.get(rootName).push({ group: g, subLabel: parts.slice(1).join(' / ') });
+      } else {
+        standaloneGroups.push(g);
+      }
+    }
+    const folderOptsHtml = Array.from(topFolders.entries()).map(([fName, entries]) => {
+      const fTotal = entries.reduce((acc, e) => acc + e.group.items.length, 0);
+      return `<option value="__FOLDER__:${esc(fName)}">📁 ${esc(fName)} (${fTotal} câu)</option>` +
+        entries.map(e => `<option value="${esc(e.group.name)}">&nbsp;&nbsp;↳ ${esc(e.subLabel)} (${e.group.items.length} câu)</option>`).join('');
+    }).join('');
+    const standaloneOptsHtml = standaloneGroups.map(g =>
+      `<option value="${esc(g.name)}">📘 ${esc(g.name)} (${g.items.length} câu)</option>`
+    ).join('');
+    sel.innerHTML = `<option value="__ALL__">Tất cả chủ đề (${questions.length} câu)</option>` + folderOptsHtml + standaloneOptsHtml;
     sel.value = Array.from(sel.options).some(o => o.value === prevVal) ? prevVal : '__ALL__';
 
     if ($('homeTopicSearch') && !$('homeTopicSearch').dataset.bound) {
@@ -1782,12 +1821,20 @@
 
   $('createRandomQuizBtn').onclick = () => {
     const scope = $('randomGroupSelect').value;
-    const pool = scope === '__ALL__' ? questions : questions.filter(q => groupKey(q) === scope);
+    let pool = questions;
+    let scopeTitle = scope;
+    if (scope.startsWith('__FOLDER__:')) {
+      const fName = scope.slice('__FOLDER__:'.length);
+      scopeTitle = fName;
+      pool = questions.filter(q => splitCategoryPath(groupKey(q))[0] === fName);
+    } else if (scope !== '__ALL__') {
+      pool = questions.filter(q => groupKey(q) === scope);
+    }
     if (!pool.length) { alert('Không có câu hỏi nào trong phạm vi đã chọn.'); return; }
     const count = getSelectedRandomCount(pool.length);
     const picked = shuffle(pool).slice(0, count);
     const limitMin = Number($('randomTimerSelect')?.value || 0);
-    const label = scope === '__ALL__' ? `Đề tổng hợp ngẫu nhiên (${count} câu)` : `${scope} — Ngẫu nhiên (${count} câu)`;
+    const label = scope === '__ALL__' ? `Đề tổng hợp ngẫu nhiên (${count} câu)` : `${scopeTitle} — Ngẫu nhiên (${count} câu)`;
     startTopicQuiz(label, picked, 'random', limitMin);
   };
 
@@ -2938,6 +2985,33 @@
     $('studioTabManageBtn').className = tab === 'manage' ? '' : 'secondary';
     $('studioTabJobsBtn').className = tab === 'jobs' ? '' : 'secondary';
   }
+  $('selectAllVideosCheckbox').onchange = e => {
+    if (e.target.checked) videosCatalog.forEach(v => selectedVideoIds.add(String(v.id)));
+    else selectedVideoIds.clear();
+    renderStudioDashboard();
+  };
+  $('deleteSelectedVideosBtn').onclick = async () => {
+    if (!isAdmin || !selectedVideoIds.size) return;
+    if (!confirm(`Xóa vĩnh viễn ${selectedVideoIds.size} video đã chọn?`)) return;
+    const ids = Array.from(selectedVideoIds);
+    await db.from('videos').delete().in('id', ids);
+    selectedVideoIds.clear();
+    await loadVideosAndStudioData();
+    renderHome();
+  };
+  $('selectAllJobsCheckbox').onchange = e => {
+    if (e.target.checked) generationJobs.forEach(j => selectedJobIds.add(String(j.id)));
+    else selectedJobIds.clear();
+    renderStudioDashboard();
+  };
+  $('deleteSelectedJobsBtn').onclick = async () => {
+    if (!isAdmin || !selectedJobIds.size) return;
+    if (!confirm(`Xóa ${selectedJobIds.size} tác vụ đã chọn?`)) return;
+    const ids = Array.from(selectedJobIds);
+    await db.from('video_generation_jobs').delete().in('id', ids);
+    selectedJobIds.clear();
+    await loadVideosAndStudioData();
+  };
   $('studioTabCreateBtn').onclick = () => renderStudioTabs('create');
   $('studioTabManageBtn').onclick = () => renderStudioTabs('manage');
   $('studioTabJobsBtn').onclick = () => renderStudioTabs('jobs');
@@ -2958,14 +3032,23 @@
     $('kpiTotalFavs').textContent = favs;
     $('jobBadgeCount').textContent = generationJobs.length;
 
+    if ($('selectedVideoCount')) $('selectedVideoCount').textContent = `Đã chọn: ${selectedVideoIds.size}`;
+    if ($('deleteSelectedVideosBtn')) $('deleteSelectedVideosBtn').disabled = selectedVideoIds.size === 0 || !isAdmin;
+    if ($('selectAllVideosCheckbox')) {
+      $('selectAllVideosCheckbox').checked = videosCatalog.length > 0 && videosCatalog.every(v => selectedVideoIds.has(String(v.id)));
+    }
+
     if (!videosCatalog.length) {
       $('studioManageList').innerHTML = '<div class="empty">Chưa có video nào trong hệ thống.</div>';
     } else {
       $('studioManageList').innerHTML = videosCatalog.map(v => `
         <div class="question-row">
-          <div>
-            <p>${esc(v.title)} <span class="pill">${esc(v.status)}</span></p>
-            <small>${esc([v.subject_name, v.chapter_name, v.lesson_name].filter(Boolean).join(' / ') || 'Chưa gắn môn/chương/bài')} · ${v.views_count || 0} lượt xem · ${v.favorites_count || 0} yêu thích</small>
+          <div class="q-check-wrap">
+            <input type="checkbox" class="vid-row-cb" data-vid-cb="${esc(v.id)}" ${selectedVideoIds.has(String(v.id)) ? 'checked' : ''}>
+            <div>
+              <p>${esc(v.title)} <span class="pill">${esc(v.status)}</span></p>
+              <small>${esc([v.subject_name, v.chapter_name, v.lesson_name].filter(Boolean).join(' / ') || 'Chưa gắn môn/chương/bài')} · ${v.views_count || 0} lượt xem · ${v.favorites_count || 0} yêu thích</small>
+            </div>
           </div>
           <div class="row-actions">
             <button type="button" class="outline" data-edit-vid="${esc(v.id)}">Sửa</button>
@@ -3028,14 +3111,29 @@
           renderHome();
         };
       });
+      $('studioManageList').querySelectorAll('.vid-row-cb').forEach(cb => {
+        cb.onchange = () => {
+          const idStr = String(cb.dataset.vidCb);
+          if (cb.checked) selectedVideoIds.add(idStr);
+          else selectedVideoIds.delete(idStr);
+          renderStudioDashboard();
+        };
+      });
       $('studioManageList').querySelectorAll('[data-del-vid]').forEach(btn => {
         btn.onclick = async () => {
           if (!confirm('Xóa vĩnh viễn video này?')) return;
           await db.from('videos').delete().eq('id', btn.dataset.delVid);
+          selectedVideoIds.delete(String(btn.dataset.delVid));
           await loadVideosAndStudioData();
           renderHome();
         };
       });
+    }
+
+    if ($('selectedJobCount')) $('selectedJobCount').textContent = `Đã chọn: ${selectedJobIds.size}`;
+    if ($('deleteSelectedJobsBtn')) $('deleteSelectedJobsBtn').disabled = selectedJobIds.size === 0 || !isAdmin;
+    if ($('selectAllJobsCheckbox')) {
+      $('selectAllJobsCheckbox').checked = generationJobs.length > 0 && generationJobs.every(j => selectedJobIds.has(String(j.id)));
     }
 
     if (!generationJobs.length) {
@@ -3043,12 +3141,35 @@
     } else {
       $('studioJobsList').innerHTML = generationJobs.map(j => `
         <div class="question-row">
-          <div>
-            <p>${esc(j.payload?.title || 'Tác vụ video AI')} — <span class="pill">${esc(j.stage)}</span> (${j.progress_pct || 0}%)</p>
-            <small>${esc(j.creation_mode)} · ${esc(j.input_mode)}${j.error_message ? ` · Lỗi: ${esc(j.error_message)}` : ''}</small>
+          <div class="q-check-wrap">
+            <input type="checkbox" class="job-row-cb" data-job-cb="${esc(j.id)}" ${selectedJobIds.has(String(j.id)) ? 'checked' : ''}>
+            <div>
+              <p>${esc(j.payload?.title || 'Tác vụ video AI')} — <span class="pill">${esc(j.stage)}</span> (${j.progress_pct || 0}%)</p>
+              <small>${esc(j.creation_mode)} · ${esc(j.input_mode)}${j.error_message ? ` · Lỗi: ${esc(j.error_message)}` : ''}</small>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="danger" data-del-job="${esc(j.id)}">Xóa</button>
           </div>
         </div>
       `).join('');
+
+      $('studioJobsList').querySelectorAll('.job-row-cb').forEach(cb => {
+        cb.onchange = () => {
+          const idStr = String(cb.dataset.jobCb);
+          if (cb.checked) selectedJobIds.add(idStr);
+          else selectedJobIds.delete(idStr);
+          renderStudioDashboard();
+        };
+      });
+      $('studioJobsList').querySelectorAll('[data-del-job]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!isAdmin) return;
+          await db.from('video_generation_jobs').delete().eq('id', btn.dataset.delJob);
+          selectedJobIds.delete(String(btn.dataset.delJob));
+          await loadVideosAndStudioData();
+        };
+      });
     }
   }
 
