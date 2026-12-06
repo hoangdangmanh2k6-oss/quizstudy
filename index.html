@@ -493,7 +493,7 @@
         <button type="button" id="studioTabCreateBtn">1. Tạo video AI</button>
         <button type="button" class="secondary" id="studioTabManageBtn">2. Quản lý video & Liên kết</button>
         <button type="button" class="secondary" id="studioTabJobsBtn">3. Tiến trình tác vụ (<span id="jobBadgeCount">0</span>)</button>
-        <button type="button" class="secondary" id="studioTabQtvBtn">4. Quản lý QTV</button>
+        <button type="button" class="secondary hidden" id="studioTabQtvBtn">4. Quản lý QTV</button>
       </div>
 
       <div id="studioPanelCreate" class="admin-layout">
@@ -1571,6 +1571,7 @@
     $('adminBtn').classList.toggle('hidden', !fullOk);
     $('videoStudioNavBtn').classList.toggle('hidden', !isAdmin);
     $('studioTabQtvBtn').classList.toggle('hidden', !isOwner);
+    if (!isOwner) $('studioPanelQtv').classList.add('hidden');
     $('goStudioHeroBtn').classList.toggle('hidden', !fullOk);
     $('goVideoStudioHeroBtn').classList.toggle('hidden', !isAdmin);
     $('materialFormPanel').classList.toggle('hidden', !fullOk);
@@ -3243,6 +3244,7 @@
   };
 
   function renderStudioTabs(tab) {
+    if (tab === 'qtv' && !isOwner) tab = 'create';
     $('studioPanelCreate').classList.toggle('hidden', tab !== 'create');
     $('studioPanelManage').classList.toggle('hidden', tab !== 'manage');
     $('studioPanelJobs').classList.toggle('hidden', tab !== 'jobs');
@@ -3315,9 +3317,18 @@
       }).join('');
       $('qtvUsersList').querySelectorAll('[data-revoke-qtv]').forEach(btn => {
         btn.onclick = async () => {
+          if (!isOwner) return;
           if (!confirm('Thu hồi quyền QTV của tài khoản này?')) return;
+          btn.disabled = true;
+          $('qtvGrantMsg').textContent = 'Đang thu hồi quyền QTV...';
           const { error } = await db.rpc('admin_revoke_qtv', { target_user_id: btn.dataset.revokeQtv });
-          if (error) return alert('Lỗi: ' + error.message);
+          if (error) {
+            btn.disabled = false;
+            $('qtvGrantMsg').textContent = 'Lỗi thu hồi: ' + error.message;
+            alert('Lỗi thu hồi: ' + error.message);
+            return;
+          }
+          $('qtvGrantMsg').textContent = 'Đã thu hồi quyền QTV thành công.';
           loadQtvManagement();
         };
       });
