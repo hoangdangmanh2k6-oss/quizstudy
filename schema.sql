@@ -154,7 +154,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_invite_id bigint;
+  v_invite_id public.admin_invites.id%type;
 begin
   if auth.uid() is null then
     return false;
