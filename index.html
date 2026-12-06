@@ -1406,22 +1406,25 @@
   async function tryActivateQtvIfNeeded(user, email, qtvCode, accessToken = '') {
     const code = String(qtvCode || '').trim();
     if (!code || !user) return { authorized: false, error: 'Thiếu mã QTV hoặc thông tin tài khoản.' };
-    if (accessToken) {
-      try {
-        const { data: claimed } = await db.rpc('claim_qtv_invite', {
-          invite_email: normalizeEmail(email || user.email),
-          code
-        });
-        if (claimed === true) return { authorized: true, error: '' };
-      } catch {}
+    if (!accessToken) {
+      return { authorized: false, error: 'Tài khoản chưa có phiên đăng nhập (hãy xác nhận Gmail trước rồi đăng nhập lại kèm mã mời).' };
     }
+    let claimHint = '';
+    try {
+      const { data: claimed, error: claimErr } = await db.rpc('claim_qtv_invite', {
+        invite_email: normalizeEmail(email || user.email),
+        code
+      });
+      if (claimed === true) return { authorized: true, error: '' };
+      if (claimErr) claimHint = ` (RPC: ${claimErr.message})`;
+    } catch {}
     try {
       const res = await fetch(DEFAULT_VIDEO_STUDIO_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'apikey': SUPABASE_ANON_KEY,
-          'Authorization': `Bearer ${accessToken || SUPABASE_ANON_KEY}`
+          'Authorization': `Bearer ${accessToken}`
         },
         body: JSON.stringify({
           action: 'verify_qtv',
@@ -1432,7 +1435,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.authorized) {
-        return { authorized: false, error: data?.error || `Mã QTV không đúng hoặc Edge Function trả lỗi (${res.status}).` };
+        return { authorized: false, error: data?.error || `Mã mời không khớp email/đã dùng, hoặc mã tổng QTV chưa đúng${claimHint}.` };
       }
       return { authorized: true, error: '' };
     } catch (err) {
