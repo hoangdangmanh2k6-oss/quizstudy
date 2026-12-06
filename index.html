@@ -1140,7 +1140,7 @@
   let selectedVideoIds = new Set();
   let selectedJobIds = new Set();
   let expandedTopics = new Set();
-  let currentUser = null, isAdmin = false, isVirtualEmailUser = false, authTabMode = 'login';
+  let currentUser = null, isAdmin = false, isOwner = false, isVirtualEmailUser = false, authTabMode = 'login';
   let droppedFile = null;
   let aiSourceMode = 'topic';
   let loadedDocNames = [];
@@ -1552,11 +1552,13 @@
     const { data: { session } } = await db.auth.getSession();
     currentUser = session?.user || null;
     isAdmin = false;
+    isOwner = false;
     isVirtualEmailUser = false;
 
     if (currentUser) {
-      const { data } = await db.from('admin_users').select('user_id').eq('user_id', currentUser.id).maybeSingle();
+      const { data } = await db.from('admin_users').select('user_id, role').eq('user_id', currentUser.id).maybeSingle();
       isAdmin = Boolean(data);
+      isOwner = data?.role === 'owner';
       isVirtualEmailUser = !isAdmin && isVirtualOrDisposableEmail(currentUser.email);
     }
 
@@ -1565,6 +1567,7 @@
     $('userMenuWrap').classList.toggle('hidden', !currentUser);
     $('adminBtn').classList.toggle('hidden', !fullOk);
     $('videoStudioNavBtn').classList.toggle('hidden', !isAdmin);
+    $('studioTabQtvBtn').classList.toggle('hidden', !isOwner);
     $('goStudioHeroBtn').classList.toggle('hidden', !fullOk);
     $('goVideoStudioHeroBtn').classList.toggle('hidden', !isAdmin);
     $('materialFormPanel').classList.toggle('hidden', !fullOk);
@@ -1576,20 +1579,20 @@
       $('userChipName').textContent = displayName;
       $('userAvatarLetter').textContent = (displayName[0] || 'U').toUpperCase();
       $('ddDisplayName').textContent = displayName;
-      $('ddAccountInfo').textContent = `${currentUser.email} · ${isAdmin ? 'QTV' : (isVirtualEmailUser ? 'Email hạn chế (chỉ ôn tập)' : 'Thành viên @gmail.com')}`;
+      $('ddAccountInfo').textContent = `${currentUser.email} · ${isOwner ? 'Chủ sở hữu (Owner)' : isAdmin ? 'QTV' : (isVirtualEmailUser ? 'Email hạn chế (chỉ ôn tập)' : 'Thành viên @gmail.com')}`;
       $('nicknameInput').value = getNickname();
     }
 
     $('userRoleBadge').innerHTML = !currentUser
       ? '<span class="pill">Khách</span>'
       : isAdmin
-        ? '<span class="pill admin">QTV / Quản trị viên</span>'
+        ? (isOwner ? '<span class="pill admin">Chủ sở hữu (Owner)</span>' : '<span class="pill admin">QTV / Quản trị viên</span>')
         : isVirtualEmailUser
           ? '<span class="pill">Email ảo — Chỉ làm câu hỏi ôn tập</span>'
           : '<span class="pill student">Thành viên (@gmail.com)</span>';
 
     $('studioRoleBadge').className = `pill ${isAdmin ? 'admin' : 'student'}`;
-    $('studioRoleBadge').textContent = isAdmin ? 'QTV / Quản trị viên' : 'Thành viên (@gmail.com)';
+    $('studioRoleBadge').textContent = isOwner ? 'Chủ sở hữu (Owner)' : isAdmin ? 'QTV / Quản trị viên' : 'Thành viên (@gmail.com)';
 
     await Promise.all([loadFavorites(), loadVideosAndStudioData()]);
     renderMaterials();
@@ -3280,7 +3283,7 @@
   $('studioTabQtvBtn').onclick = () => renderStudioTabs('qtv');
 
   async function loadQtvManagement() {
-    if (!isAdmin) return;
+    if (!isOwner) return;
     $('qtvUsersList').innerHTML = '<div class="muted" style="font-size:13px">Đang tải danh sách QTV...</div>';
     $('qtvInvitesList').innerHTML = '<div class="muted" style="font-size:13px">Đang tải mã mời...</div>';
 
@@ -3296,13 +3299,14 @@
     } else {
       $('qtvUsersList').innerHTML = qtvRows.map(r => {
         const isSelf = currentUser && r.user_id === currentUser.id;
+        const rowIsOwner = r.role === 'owner';
         return `<div class="question-row">
           <div>
-            <p>${esc(r.email)} ${isSelf ? '<span class="pill admin">Bạn</span>' : ''}</p>
+            <p>${esc(r.email)} ${rowIsOwner ? '<span class="pill admin">Chủ sở hữu</span>' : '<span class="pill">QTV</span>'} ${isSelf ? '<span class="pill student">Bạn</span>' : ''}</p>
             <small>Cấp quyền lúc: ${new Date(r.created_at).toLocaleString('vi-VN')}</small>
           </div>
           <div class="row-actions">
-            ${!isSelf ? `<button type="button" class="danger" data-revoke-qtv="${esc(r.user_id)}">Thu hồi</button>` : ''}
+            ${!isSelf && !rowIsOwner ? `<button type="button" class="danger" data-revoke-qtv="${esc(r.user_id)}">Thu hồi</button>` : ''}
           </div>
         </div>`;
       }).join('');
