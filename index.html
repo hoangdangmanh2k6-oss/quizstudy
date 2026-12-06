@@ -315,6 +315,7 @@
             <span>🔍</span>
             <input id="homeTopicSearch" placeholder="Tìm nhanh môn học hoặc chủ đề ôn tập..." style="width:100%;border:0;outline:none;background:transparent;color:var(--ink)">
           </div>
+          <div id="homeFolderBar" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line)"></div>
           <div id="topicGrid" class="grid"><div class="panel empty">Đang tải chủ đề…</div></div>
         </div>
 
@@ -1010,15 +1011,17 @@
 
           <div class="bulk-bar">
             <div class="bulk-left">
-              <label><input type="checkbox" id="selectAllBankCheckbox"> Chọn tất cả đang lọc</label>
+              <label><input type="checkbox" id="selectAllBankCheckbox"> Chọn tất cả</label>
               <span class="muted" id="selectedBankCount">Đã chọn: 0</span>
             </div>
             <div class="row-actions">
               <button type="button" class="secondary" id="toggleAllTopicsBtn">Mở / Thu gọn tất cả</button>
+              <button type="button" class="outline" id="groupSelectedToTopicBtn" disabled>📁 Chuyển vào thư mục</button>
               <button type="button" class="danger" id="deleteSelectedBankBtn" disabled>Xóa đã chọn</button>
             </div>
           </div>
 
+          <div id="adminFolderBar" class="hidden" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line);margin-bottom:10px"></div>
           <div id="questionList"></div>
         </div>
       </div>
@@ -1045,6 +1048,8 @@
 
   let questions = [];
   let quizTopic = '';
+  let currentFolderPath = '';
+  let adminFolderPath = '';
   let quizQuestions = [];
   let current = 0;
   let selected = {};
@@ -1058,7 +1063,7 @@
 
   let materials = [], adminQuestions = [];
   let selectedQuestionIds = new Set();
-  let collapsedTopics = new Set();
+  let expandedTopics = new Set();
   let currentUser = null, isAdmin = false, isVirtualEmailUser = false, authTabMode = 'login';
   let droppedFile = null;
   let aiSourceMode = 'topic';
@@ -1557,33 +1562,130 @@
     return Array.from(map.entries()).map(([name, items]) => ({ name, items }));
   }
 
+  function splitCategoryPath(cat) {
+    return String(cat || 'Chưa phân loại').split('/').map(s => s.trim()).filter(Boolean);
+  }
+
   function renderHome() {
     $('totalQuestions').textContent = questions.length;
     const allGroups = getTopicGroups();
     const searchKw = ($('homeTopicSearch')?.value || '').trim().toLowerCase();
-    const groups = searchKw ? allGroups.filter(g => g.name.toLowerCase().includes(searchKw)) : allGroups;
     $('totalTopics').textContent = allGroups.length;
-    $('topicGroupCount').textContent = `${groups.length} nhóm chủ đề`;
     $('totalMaterials').textContent = materials.length;
     $('totalPublishedVideos').textContent = videosCatalog.filter(v => v.status === 'published').length;
 
     const sel = $('randomGroupSelect');
     const prevVal = sel.value || '__ALL__';
     sel.innerHTML = `<option value="__ALL__">Tất cả chủ đề (${questions.length} câu)</option>` +
-      groups.map(g => `<option value="${esc(g.name)}">${esc(g.name)} (${g.items.length} câu)</option>`).join('');
+      allGroups.map(g => `<option value="${esc(g.name)}">${esc(g.name)} (${g.items.length} câu)</option>`).join('');
     sel.value = Array.from(sel.options).some(o => o.value === prevVal) ? prevVal : '__ALL__';
 
-    if (!groups.length) {
-      $('topicGrid').innerHTML = '<div class="panel empty">Chưa có câu hỏi nào trong ngân hàng.</div>';
+    if ($('homeTopicSearch') && !$('homeTopicSearch').dataset.bound) {
+      $('homeTopicSearch').dataset.bound = '1';
+      $('homeTopicSearch').oninput = renderHome;
+    }
+
+    const folderBar = $('homeFolderBar');
+    if (searchKw) {
+      folderBar.classList.add('hidden');
+      const matched = allGroups.filter(g => g.name.toLowerCase().includes(searchKw));
+      $('topicGroupCount').textContent = `${matched.length} kết quả`;
+      if (!matched.length) {
+        $('topicGrid').innerHTML = '<div class="panel empty">Không tìm thấy chủ đề phù hợp.</div>';
+        return;
+      }
+      $('topicGrid').innerHTML = matched.map(g => {
+        const levels = Array.from(new Set(g.items.map(x => x.level).filter(Boolean))).slice(0, 2).join(' · ') || 'Đa mức độ';
+        return `<button type="button" class="subject" data-topic="${esc(g.name)}">
+          <div>
+            <div class="symbol">📘</div>
+            <h3>${esc(g.name)}</h3>
+            <p>${g.items.length} câu hỏi · ${esc(levels)}</p>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+            <span class="pill">Làm bài ngay</span>
+            <span style="font-weight:700;color:var(--blue)">→</span>
+          </div>
+        </button>`;
+      }).join('');
+      $('topicGrid').querySelectorAll('.subject').forEach(btn => {
+        btn.onclick = () => startTopicQuiz(btn.dataset.topic);
+      });
       return;
     }
 
-    $('topicGrid').innerHTML = groups.map(g => {
+    const curParts = currentFolderPath ? splitCategoryPath(currentFolderPath) : [];
+    const foldersMap = new Map();
+    const leafTopics = [];
+    const currentFolderAllQuestions = [];
+
+    for (const g of allGroups) {
+      const parts = splitCategoryPath(g.name);
+      const isUnderCurrent = curParts.every((p, idx) => parts[idx] === p);
+      if (!isUnderCurrent) continue;
+      currentFolderAllQuestions.push(...g.items);
+
+      if (parts.length === curParts.length + 1) {
+        leafTopics.push({ displayName: parts[parts.length - 1], fullCategory: g.name, items: g.items });
+      } else if (parts.length > curParts.length + 1) {
+        const childFolderName = parts[curParts.length];
+        const childFullPath = [...curParts, childFolderName].join(' / ');
+        if (!foldersMap.has(childFullPath)) {
+          foldersMap.set(childFullPath, { displayName: childFolderName, fullPath: childFullPath, subTopics: new Set(), qCount: 0 });
+        }
+        const entry = foldersMap.get(childFullPath);
+        entry.subTopics.add(g.name);
+        entry.qCount += g.items.length;
+      }
+    }
+
+    if (curParts.length > 0) {
+      folderBar.classList.remove('hidden');
+      const crumbs = [`<button type="button" class="secondary" style="padding:5px 10px;font-size:12px" data-nav-folder="">🏠 Tất cả</button>`];
+      curParts.forEach((p, idx) => {
+        const pPath = curParts.slice(0, idx + 1).join(' / ');
+        crumbs.push(`<span class="muted">›</span><button type="button" class="${idx === curParts.length - 1 ? 'outline' : 'secondary'}" style="padding:5px 10px;font-size:12px" data-nav-folder="${esc(pPath)}">📁 ${esc(p)}</button>`);
+      });
+      folderBar.innerHTML = `
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${crumbs.join('')}</div>
+        <button type="button" id="playWholeFolderBtn" style="padding:7px 12px;font-size:12px">▶ Làm cả thư mục (${currentFolderAllQuestions.length} câu)</button>
+      `;
+      folderBar.querySelectorAll('[data-nav-folder]').forEach(b => {
+        b.onclick = () => { currentFolderPath = b.dataset.navFolder; renderHome(); };
+      });
+      $('playWholeFolderBtn').onclick = () => startTopicQuiz(currentFolderPath, currentFolderAllQuestions, 'folder');
+    } else {
+      folderBar.classList.add('hidden');
+    }
+
+    const folderCards = Array.from(foldersMap.values());
+    $('topicGroupCount').textContent = `${folderCards.length} thư mục · ${leafTopics.length} chủ đề`;
+
+    if (!folderCards.length && !leafTopics.length) {
+      $('topicGrid').innerHTML = '<div class="panel empty">Chưa có câu hỏi hoặc chủ đề nào trong mục này.</div>';
+      return;
+    }
+
+    const folderHtml = folderCards.map(f => `
+      <button type="button" class="subject" data-open-folder="${esc(f.fullPath)}">
+        <div>
+          <div class="symbol">📁</div>
+          <h3>${esc(f.displayName)}</h3>
+          <p>${f.subTopics.size} chủ đề con · ${f.qCount} câu hỏi</p>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span class="pill admin">Mở thư mục</span>
+          <span style="font-weight:700;color:var(--blue)">→</span>
+        </div>
+      </button>
+    `).join('');
+
+    const leafHtml = leafTopics.map(g => {
       const levels = Array.from(new Set(g.items.map(x => x.level).filter(Boolean))).slice(0, 2).join(' · ') || 'Đa mức độ';
-      return `<button type="button" class="subject" data-topic="${esc(g.name)}">
+      return `<button type="button" class="subject" data-topic="${esc(g.fullCategory)}">
         <div>
           <div class="symbol">📘</div>
-          <h3>${esc(g.name)}</h3>
+          <h3>${esc(g.displayName)}</h3>
           <p>${g.items.length} câu hỏi · ${esc(levels)}</p>
         </div>
         <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
@@ -1593,8 +1695,11 @@
       </button>`;
     }).join('');
 
-    if ($('homeTopicSearch') && !$('homeTopicSearch').dataset.bound) { $('homeTopicSearch').dataset.bound = '1'; $('homeTopicSearch').oninput = renderHome; }
-    $('topicGrid').querySelectorAll('.subject').forEach(btn => {
+    $('topicGrid').innerHTML = folderHtml + leafHtml;
+    $('topicGrid').querySelectorAll('[data-open-folder]').forEach(btn => {
+      btn.onclick = () => { currentFolderPath = btn.dataset.openFolder; renderHome(); };
+    });
+    $('topicGrid').querySelectorAll('[data-topic]').forEach(btn => {
       btn.onclick = () => startTopicQuiz(btn.dataset.topic);
     });
   }
@@ -3499,11 +3604,32 @@
     if ($('selectAllBankCheckbox')) {
       $('selectAllBankCheckbox').checked = filtered.length > 0 && filtered.every(x => selectedQuestionIds.has(String(x.id)));
     }
-    $('deleteSelectedBankBtn').disabled = selectedQuestionIds.size === 0 || !canUseFullFeatures();
+    const noSelOrGuest = selectedQuestionIds.size === 0 || !canUseFullFeatures();
+    $('deleteSelectedBankBtn').disabled = noSelOrGuest;
+    if ($('groupSelectedToTopicBtn')) $('groupSelectedToTopicBtn').disabled = noSelOrGuest;
 
     if (!filtered.length) {
       $('questionList').innerHTML = '<div class="empty">Không có câu hỏi nào.</div>';
       return;
+    }
+
+    const searchTxt = ($('adminSearch').value || '').trim();
+    const curParts = searchTxt ? [] : (adminFolderPath ? splitCategoryPath(adminFolderPath) : []);
+    const adminBar = $('adminFolderBar');
+
+    if (!searchTxt && curParts.length > 0) {
+      adminBar.classList.remove('hidden');
+      const crumbs = [`<button type="button" class="secondary" style="padding:4px 9px;font-size:12px" data-adm-nav="">🏠 Tất cả</button>`];
+      curParts.forEach((p, idx) => {
+        const pPath = curParts.slice(0, idx + 1).join(' / ');
+        crumbs.push(`<span class="muted">›</span><button type="button" class="${idx === curParts.length - 1 ? 'outline' : 'secondary'}" style="padding:4px 9px;font-size:12px" data-adm-nav="${esc(pPath)}">📁 ${esc(p)}</button>`);
+      });
+      adminBar.innerHTML = crumbs.join('');
+      adminBar.querySelectorAll('[data-adm-nav]').forEach(b => {
+        b.onclick = () => { adminFolderPath = b.dataset.admNav; renderAdminQuestions(); };
+      });
+    } else {
+      adminBar.classList.add('hidden');
     }
 
     const groups = new Map();
@@ -3513,18 +3639,69 @@
       groups.get(k).push(item);
     }
 
-    $('questionList').innerHTML = Array.from(groups.entries()).map(([tName, items]) => {
-      const isCollapsed = collapsedTopics.has(tName);
+    const folderBuckets = new Map();
+    const leafEntries = [];
+
+    for (const [tName, items] of groups.entries()) {
+      if (searchTxt) {
+        leafEntries.push({ displayName: tName, fullCat: tName, items });
+        continue;
+      }
+      const parts = splitCategoryPath(tName);
+      const isUnder = curParts.every((p, idx) => parts[idx] === p);
+      if (!isUnder) continue;
+
+      if (parts.length === curParts.length + 1) {
+        leafEntries.push({ displayName: parts[parts.length - 1], fullCat: tName, items });
+      } else if (parts.length > curParts.length + 1) {
+        const childFolder = parts[curParts.length];
+        const childPath = [...curParts, childFolder].join(' / ');
+        if (!folderBuckets.has(childPath)) {
+          folderBuckets.set(childPath, { displayName: childFolder, fullPath: childPath, subTopicCount: 0, items: [] });
+        }
+        const fb = folderBuckets.get(childPath);
+        fb.subTopicCount += 1;
+        fb.items.push(...items);
+      }
+    }
+
+    const folderBoxesHtml = Array.from(folderBuckets.values()).map(fb => {
+      const allFolderChecked = fb.items.length > 0 && fb.items.every(x => selectedQuestionIds.has(String(x.id)));
       return `<div class="topic-box">
         <div class="topic-header">
-          <div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">
-            <span>${isCollapsed ? '▸' : '▾'}</span>
-            <b>${esc(tName)}</b>
-            <span class="pill">${items.length} câu</span>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <input type="checkbox" class="folder-cb" data-folder-cb="${esc(fb.fullPath)}" ${allFolderChecked ? 'checked' : ''} title="Chọn toàn bộ câu trong thư mục này" style="width:16px;height:16px;cursor:pointer">
+            <div class="topic-title-wrap" data-open-adm-folder="${esc(fb.fullPath)}">
+              <span>📁</span>
+              <b>${esc(fb.displayName)}</b>
+              <span class="pill admin">${fb.subTopicCount} chủ đề con · ${fb.items.length} câu</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="outline" style="padding:5px 10px;font-size:12px" data-open-adm-folder="${esc(fb.fullPath)}">Mở →</button>
+            <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-folder="${esc(fb.fullPath)}">Xóa thư mục</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const leafBoxesHtml = leafEntries.map(({ displayName, fullCat, items }) => {
+      const tName = fullCat;
+      const isExpanded = expandedTopics.has(tName);
+      const allTopicChecked = items.length > 0 && items.every(x => selectedQuestionIds.has(String(x.id)));
+      return `<div class="topic-box">
+        <div class="topic-header">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <input type="checkbox" class="topic-cb" data-topic-cb="${esc(tName)}" ${allTopicChecked ? 'checked' : ''} title="Chọn toàn bộ câu trong chủ đề này" style="width:16px;height:16px;cursor:pointer">
+            <div class="topic-title-wrap" data-toggle-topic="${esc(tName)}">
+              <span>${isExpanded ? '▾' : '▸'}</span>
+              <b>📘 ${esc(displayName)}</b>
+              <span class="pill">${items.length} câu</span>
+            </div>
           </div>
           <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>
         </div>
-        ${isCollapsed ? '' : `<div class="topic-body">
+        ${!isExpanded ? '' : `<div class="topic-body">
           ${items.map(item => `
             <div class="question-row" style="flex-direction:column;align-items:stretch">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
@@ -3570,11 +3747,58 @@
       </div>`;
     }).join('');
 
+    $('questionList').innerHTML = folderBoxesHtml + leafBoxesHtml || '<div class="empty">Không có chủ đề nào trong thư mục này.</div>';
+
+    $('questionList').querySelectorAll('[data-open-adm-folder]').forEach(el => {
+      el.onclick = () => {
+        adminFolderPath = el.dataset.openAdmFolder;
+        renderAdminQuestions();
+      };
+    });
+    $('questionList').querySelectorAll('.folder-cb').forEach(cb => {
+      cb.onchange = () => {
+        const fPath = cb.dataset.folderCb;
+        const fParts = splitCategoryPath(fPath);
+        const items = filtered.filter(x => {
+          const xp = splitCategoryPath(groupKey(x));
+          return fParts.every((p, idx) => xp[idx] === p);
+        });
+        if (cb.checked) items.forEach(x => selectedQuestionIds.add(String(x.id)));
+        else items.forEach(x => selectedQuestionIds.delete(String(x.id)));
+        renderAdminQuestions();
+      };
+    });
+    $('questionList').querySelectorAll('[data-del-folder]').forEach(btn => {
+      btn.onclick = async () => {
+        if (!guardFullFeature('xóa thư mục')) return;
+        const fPath = btn.dataset.delFolder;
+        const fParts = splitCategoryPath(fPath);
+        const ids = adminQuestions
+          .filter(x => {
+            const xp = splitCategoryPath(groupKey(x));
+            return fParts.every((p, idx) => xp[idx] === p);
+          })
+          .map(x => x.id);
+        if (!ids.length || !confirm(`Xóa toàn bộ ${ids.length} câu hỏi trong thư mục "${fPath}"?`)) return;
+        await db.from('questions').delete().in('id', ids);
+        await loadAll();
+      };
+    });
+
     $('questionList').querySelectorAll('[data-toggle-topic]').forEach(el => {
       el.onclick = () => {
         const k = el.dataset.toggleTopic;
-        if (collapsedTopics.has(k)) collapsedTopics.delete(k);
-        else collapsedTopics.add(k);
+        if (expandedTopics.has(k)) expandedTopics.delete(k);
+        else expandedTopics.add(k);
+        renderAdminQuestions();
+      };
+    });
+    $('questionList').querySelectorAll('.topic-cb').forEach(cb => {
+      cb.onchange = () => {
+        const tName = cb.dataset.topicCb;
+        const items = filtered.filter(x => groupKey(x) === tName);
+        if (cb.checked) items.forEach(x => selectedQuestionIds.add(String(x.id)));
+        else items.forEach(x => selectedQuestionIds.delete(String(x.id)));
         renderAdminQuestions();
       };
     });
@@ -3643,9 +3867,41 @@
   };
   $('toggleAllTopicsBtn').onclick = () => {
     const allKeys = Array.from(new Set(getFilteredBankQuestions().map(groupKey)));
-    if (collapsedTopics.size >= allKeys.length) collapsedTopics.clear();
-    else allKeys.forEach(k => collapsedTopics.add(k));
+    if (expandedTopics.size >= allKeys.length) expandedTopics.clear();
+    else allKeys.forEach(k => expandedTopics.add(k));
     renderAdminQuestions();
+  };
+  $('groupSelectedToTopicBtn').onclick = async () => {
+    if (!guardFullFeature('chuyển vào thư mục')) return;
+    if (!selectedQuestionIds.size) return;
+    const rawFolder = prompt(
+      `Nhập tên thư mục đích để chuyển ${selectedQuestionIds.size} câu hỏi đã chọn vào (giữ nguyên tên chủ đề con bên trong).\nVí dụ: kiến tập hnue\n(Nhập / nếu muốn đưa ra ngoài thư mục gốc):`,
+      'kiến tập hnue'
+    );
+    if (rawFolder === null) return;
+    const targetFolder = rawFolder.trim().replace(/^\/+|\/+$/g, '').trim();
+    const chosenItems = adminQuestions.filter(x => selectedQuestionIds.has(String(x.id)));
+
+    const byTargetCat = new Map();
+    for (const item of chosenItems) {
+      const parts = splitCategoryPath(item.category);
+      const leafName = parts[parts.length - 1] || 'Chưa phân loại';
+      const nextCat = targetFolder ? `${targetFolder} / ${leafName}` : leafName;
+      if (!byTargetCat.has(nextCat)) byTargetCat.set(nextCat, []);
+      byTargetCat.get(nextCat).push(item.id);
+    }
+
+    for (const [nextCat, ids] of byTargetCat.entries()) {
+      const { error } = await db.from('questions').update({ category: nextCat }).in('id', ids);
+      if (error) return alert('Lỗi chuyển thư mục: ' + error.message);
+    }
+
+    selectedQuestionIds.clear();
+    alert(targetFolder
+      ? `Đã chuyển ${chosenItems.length} câu hỏi vào trong thư mục "${targetFolder}".`
+      : `Đã đưa ${chosenItems.length} câu hỏi ra ngoài thư mục gốc.`
+    );
+    await loadAll();
   };
   $('deleteSelectedBankBtn').onclick = async () => {
     if (!guardFullFeature('xóa câu hỏi')) return;
@@ -3703,8 +3959,8 @@
     renderAdminQuestions();
   }
 
-  $('brandHome').onclick = () => showView('homeView');
-  $('homeBtn').onclick = () => showView('homeView');
+  $('brandHome').onclick = () => { currentFolderPath = ''; renderHome(); showView('homeView'); };
+  $('homeBtn').onclick = () => { currentFolderPath = ''; renderHome(); showView('homeView'); };
   $('exploreBtn').onclick = () => $('topicGrid').scrollIntoView({ behavior: 'smooth' });
   $('openRandomBuilderBtn').onclick = () => $('randomGroupSelect').scrollIntoView({ behavior: 'smooth' });
   $('videoNavBtn').onclick = () => { showFavoritesOnly = false; showView('videoView'); openVideoCatalog(); };
