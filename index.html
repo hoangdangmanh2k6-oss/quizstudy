@@ -3252,7 +3252,7 @@
     $('studioTabCreateBtn').className = tab === 'create' ? '' : 'secondary';
     $('studioTabManageBtn').className = tab === 'manage' ? '' : 'secondary';
     $('studioTabJobsBtn').className = tab === 'jobs' ? '' : 'secondary';
-    $('studioTabQtvBtn').className = tab === 'qtv' ? '' : 'secondary';
+    $('studioTabQtvBtn').className = (tab === 'qtv' ? '' : 'secondary') + (!isOwner ? ' hidden' : '');
     if (tab === 'qtv') loadQtvManagement();
   }
   $('selectAllVideosCheckbox').onchange = e => {
