@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="QuizStudy - Nền tảng ôn tập trắc nghiệm, Video AI Studio & thư viện tài liệu học tập">
   <title>QuizStudy – Ôn tập, Video AI Studio & Tài liệu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23315bea%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial,sans-serif%27 font-weight=%27bold%27 font-size=%2736%27%3EQ%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -1084,6 +1085,7 @@
   let currentFolderPath = '';
   let adminFolderPath = '';
   let quizQuestions = [];
+  let lastQuizPool = [];
   let current = 0;
   let selected = {};
   let flagged = {};
@@ -1160,6 +1162,13 @@
   ];
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const safeUrl = url => {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}(\/|$)/.test(u)) return 'https://' + u;
+    return '';
+  };
   const shuffle = arr => {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -1289,7 +1298,11 @@
     ['homeView', 'quizSessionView', 'videoView', 'videoStudioView', 'materialsView', 'authView', 'adminView']
       .forEach(id => $(id).classList.toggle('hidden', id !== name));
     $('userDropdown').classList.add('hidden');
-    if (name !== 'videoView' && videoPlaying) pauseVideoPlayback();
+    if (name !== 'videoView') {
+      if (videoPlaying) pauseVideoPlayback();
+      const embedEl = $('videoEmbedEl');
+      if (embedEl && embedEl.src) embedEl.src = '';
+    }
     if (name !== 'quizSessionView') stopQuizTimer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1926,6 +1939,7 @@
     }
     quizTopic = topicName;
     sessionSourceKind = sourceKind;
+    lastQuizPool = pool.slice();
     quizQuestions = shuffle(pool);
     current = 0;
     selected = {};
@@ -2031,7 +2045,7 @@
 
       $('backHomeFromSumBtn').onclick = () => showView('homeView');
       $('backToReviewBtn').onclick = () => { quizScreenMode = 'review'; renderQuizSession(); };
-      $('restartSameTopicBtn').onclick = () => startTopicQuiz(quizTopic, null, sessionSourceKind);
+      $('restartSameTopicBtn').onclick = () => startTopicQuiz(quizTopic, lastQuizPool.length ? lastQuizPool : null, sessionSourceKind);
       if ($('retryWrongShuffledBtn')) {
         $('retryWrongShuffledBtn').onclick = () => {
           const wrongOnly = wrongItems.map(w => w.q);
@@ -2039,7 +2053,7 @@
         };
       }
       if ($('retryAllShuffledBtn')) {
-        $('retryAllShuffledBtn').onclick = () => startTopicQuiz(quizTopic, null, sessionSourceKind);
+        $('retryAllShuffledBtn').onclick = () => startTopicQuiz(quizTopic, lastQuizPool.length ? lastQuizPool : null, sessionSourceKind);
       }
       return;
     }
@@ -2095,9 +2109,9 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="pill" id="quizTimerBadge">${quizLimitSec > 0 ? `⏱ Còn ${formatSec(Math.max(0, quizLimitSec - Math.floor((Date.now() - quizStartedAt) / 1000)))}` : `⏱ ${formatSec(Math.floor((Date.now() - quizStartedAt) / 1000))}`}</span>
           <button type="button" class="outline" style="padding:6px 11px;font-size:12px" id="switchFlashcardBtn">🃏 Ôn Flashcard</button>
-          <button type="button" class="secondary" style="padding:6px 11px;font-size:12px" id="toggleAnswerModeBtn">
+          ${!isReview ? `<button type="button" class="secondary" style="padding:6px 11px;font-size:12px" id="toggleAnswerModeBtn">
             Chế độ: ${quizAnswerMode === 'instant' ? 'Chấm ngay' : 'Nộp bài mới chấm'}
-          </button>
+          </button>` : '<span class="pill admin">Chế độ xem lại</span>'}
           <span class="pill">${esc(quizTopic)}</span>
         </div>
       </div>
@@ -2140,7 +2154,9 @@
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                   ${current < quizQuestions.length - 1
                     ? `<button type="button" id="nextQBtn">Câu tiếp →</button>`
-                    : `<button type="button" id="finishQuizBtn">Nộp bài & Xem kết quả</button>`}
+                    : isReview
+                      ? `<button type="button" id="backSummaryBtn">← Quay lại bảng điểm</button>`
+                      : `<button type="button" id="finishQuizBtn">Nộp bài & Xem kết quả</button>`}
                 </div>
               </div>
               <div class="muted" style="font-size:12px;margin-top:10px">Phím tắt: <b>A–D</b> hoặc <b>1–4</b> chọn đáp án · <b>← / →</b> chuyển câu · <b>F</b> gắn cờ</div>
@@ -2163,17 +2179,21 @@
               return `<button type="button" class="${cls}" data-jump="${i}">${i + 1}</button>`;
             }).join('')}
           </div>
-          <button type="button" style="width:100%" id="sideSubmitBtn">Nộp bài</button>
+          ${isReview
+            ? `<button type="button" class="outline" style="width:100%" id="sideBackSummaryBtn">← Quay lại bảng điểm</button>`
+            : `<button type="button" style="width:100%" id="sideSubmitBtn">Nộp bài</button>`}
         </aside>
       </div>
     `;
 
     $('exitQuizBtn').onclick = () => showView('homeView');
     $('switchFlashcardBtn').onclick = () => { stopQuizTimer(); flashcardFlipped = false; quizScreenMode = 'flashcard'; renderQuizSession(); };
-    $('toggleAnswerModeBtn').onclick = () => {
-      quizAnswerMode = quizAnswerMode === 'instant' ? 'submit' : 'instant';
-      renderQuizSession();
-    };
+    if ($('toggleAnswerModeBtn')) {
+      $('toggleAnswerModeBtn').onclick = () => {
+        quizAnswerMode = quizAnswerMode === 'instant' ? 'submit' : 'instant';
+        renderQuizSession();
+      };
+    }
     $('flagQBtn').onclick = () => {
       flagged[current] = !flagged[current];
       renderQuizSession();
@@ -2208,10 +2228,13 @@
       $('submitConfirmDesc').innerHTML = parts.join(' ');
       $('submitConfirmModal').classList.remove('hidden');
       $('cancelSubmitModalBtn').onclick = () => $('submitConfirmModal').classList.add('hidden');
+      $('submitConfirmModal').onclick = e => { if (e.target === $('submitConfirmModal')) $('submitConfirmModal').classList.add('hidden'); };
       $('confirmSubmitModalBtn').onclick = doActualSubmit;
     };
     if ($('finishQuizBtn')) $('finishQuizBtn').onclick = finishFn;
-    $('sideSubmitBtn').onclick = finishFn;
+    if ($('sideSubmitBtn')) $('sideSubmitBtn').onclick = finishFn;
+    if ($('backSummaryBtn')) $('backSummaryBtn').onclick = () => { quizScreenMode = 'summary'; renderQuizSession(); };
+    if ($('sideBackSummaryBtn')) $('sideBackSummaryBtn').onclick = () => { quizScreenMode = 'summary'; renderQuizSession(); };
     box.querySelectorAll('.q-nav-btn').forEach(btn => {
       btn.onclick = () => { current = Number(btn.dataset.jump); renderQuizSession(); };
     });
@@ -2471,7 +2494,7 @@
     const sort = $('vidSortSelect').value;
 
     let list = videosCatalog.filter(v => v.status === 'published');
-    if (showFavoritesOnly) list = list.filter(v => favoriteVideoIds.has(v.id));
+    if (showFavoritesOnly) list = list.filter(v => favoriteVideoIds.has(String(v.id)));
     if (subj) list = list.filter(v => (v.subject_name || '') === subj);
     if (chap) list = list.filter(v => (v.chapter_name || '') === chap);
     if (less) list = list.filter(v => (v.lesson_name || '') === less);
@@ -2523,7 +2546,7 @@
     $('videoCatalogGrid').innerHTML = list.map(v => {
       const savedSec = loadVideoProgress(v);
       const tot = getVideoTotalSec(v);
-      const isFav = favoriteVideoIds.has(v.id);
+      const isFav = favoriteVideoIds.has(String(v.id));
       return `<div class="v-card">
         <div class="v-thumb" data-vid="${esc(v.id)}">
           <div>
@@ -2574,7 +2597,7 @@
     $('playerSubline').textContent = `${vid.subject_name || 'Học tập'} · ${formatSec(getVideoTotalSec(vid))}`;
     $('playerHeadingTitle').textContent = vid.title;
     $('playerDescText').textContent = vid.description || '';
-    $('toggleFavoriteVideoBtn').textContent = favoriteVideoIds.has(vid.id) ? '♥ Đã yêu thích' : '♡ Lưu yêu thích';
+    $('toggleFavoriteVideoBtn').textContent = favoriteVideoIds.has(String(vid.id)) ? '♥ Đã yêu thích' : '♡ Lưu yêu thích';
 
     const linked = questionLinks.find(l => String(l.video_id) === String(vid.id) && l.linked_category);
     const linkedBtn = $('goLinkedQuizBtn');
@@ -2596,6 +2619,10 @@
     directEl.classList.add('hidden');
     embedEl.classList.add('hidden');
     transportBar.classList.add('hidden');
+    embedEl.src = '';
+    directEl.pause();
+    directEl.removeAttribute('src');
+    directEl.load();
 
     const ytId = vid.source_type === 'external_url' ? extractYouTubeId(vid.video_url) : '';
     if (ytId) {
@@ -2639,19 +2666,22 @@
 
   async function toggleFavoriteVideo(videoId) {
     if (!guardFullFeature('lưu video yêu thích')) return;
-    const exists = favoriteVideoIds.has(videoId);
+    const vidKey = String(videoId);
+    const exists = favoriteVideoIds.has(vidKey);
     if (exists) {
-      favoriteVideoIds.delete(videoId);
-      await db.from('video_favorites').delete().eq('user_id', currentUser.id).eq('video_id', videoId);
+      const { error } = await db.from('video_favorites').delete().eq('user_id', currentUser.id).eq('video_id', videoId);
+      if (error) return alert('Lỗi bỏ yêu thích: ' + error.message);
+      favoriteVideoIds.delete(vidKey);
     } else {
-      favoriteVideoIds.add(videoId);
-      await db.from('video_favorites').upsert({ user_id: currentUser.id, video_id: videoId }, { onConflict: 'user_id,video_id' });
+      const { error } = await db.from('video_favorites').upsert({ user_id: currentUser.id, video_id: videoId }, { onConflict: 'user_id,video_id' });
+      if (error) return alert('Lỗi lưu yêu thích: ' + error.message);
+      favoriteVideoIds.add(vidKey);
     }
-    const vid = videosCatalog.find(v => String(v.id) === String(videoId));
+    const vid = videosCatalog.find(v => String(v.id) === vidKey);
     if (vid) vid.favorites_count = Math.max(0, (vid.favorites_count || 0) + (exists ? -1 : 1));
     $('favCountLabel').textContent = favoriteVideoIds.size;
-    if (activeVideo && String(activeVideo.id) === String(videoId)) {
-      $('toggleFavoriteVideoBtn').textContent = favoriteVideoIds.has(videoId) ? '♥ Đã yêu thích' : '♡ Lưu yêu thích';
+    if (activeVideo && String(activeVideo.id) === vidKey) {
+      $('toggleFavoriteVideoBtn').textContent = favoriteVideoIds.has(vidKey) ? '♥ Đã yêu thích' : '♡ Lưu yêu thích';
       syncPlayerTransportUI();
     }
     if (!$('videoCatalogMode').classList.contains('hidden')) openVideoCatalog();
@@ -2698,9 +2728,15 @@
   };
   $('menuPipBtn').onclick = async () => {
     try {
-      const c = $('videoCanvas');
-      if (c && document.pictureInPictureEnabled && !c.classList.contains('hidden')) await c.requestPictureInPicture();
-    } catch {}
+      const dEl = $('videoDirectEl');
+      if (dEl && !dEl.classList.contains('hidden') && document.pictureInPictureEnabled) {
+        await dEl.requestPictureInPicture();
+      } else {
+        alert('Ảnh trong ảnh (PiP) chỉ hỗ trợ cho video MP4/WebM tải lên trực tiếp.');
+      }
+    } catch (err) {
+      alert('Trình duyệt không hỗ trợ PiP cho video này.');
+    }
   };
   $('menuDownloadBtn').onclick = () => {
     if (activeVideo?.video_url && activeVideo.source_type === 'upload') {
@@ -3048,6 +3084,7 @@
       });
     }
     editingVideoId = null;
+    $('vsDirectVideoFile').value = '';
 
     await recordStudioJob('Hoàn thành', 100);
     $('vsStatusBanner').className = 'status-banner ok';
@@ -3373,8 +3410,8 @@
         </div>
         <div class="mat-footer">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${m.file_url ? `<a class="mat-link" href="${esc(m.file_url)}" target="_blank" rel="noopener">📎 Tải file</a>` : ''}
-            ${m.external_url ? `<a class="mat-link" href="${esc(m.external_url)}" target="_blank" rel="noopener">🔗 Liên kết</a>` : ''}
+            ${safeUrl(m.file_url) ? `<a class="mat-link" href="${esc(safeUrl(m.file_url))}" target="_blank" rel="noopener">📎 Tải file</a>` : ''}
+            ${safeUrl(m.external_url) ? `<a class="mat-link" href="${esc(safeUrl(m.external_url))}" target="_blank" rel="noopener">🔗 Liên kết</a>` : ''}
           </div>
           ${canEdit ? `<div style="display:flex;gap:6px"><button type="button" class="outline edit-mat-btn" data-id="${esc(m.id)}" style="padding:6px 10px;font-size:12px">Sửa</button><button type="button" class="danger del-mat-btn" data-id="${esc(m.id)}" data-path="${esc(m.file_path || '')}" style="padding:6px 10px;font-size:12px">Xóa</button></div>` : ''}
         </div>
@@ -3404,7 +3441,8 @@
         if (!guardFullFeature('xóa tài liệu')) return;
         if (!confirm('Xóa tài liệu này?')) return;
         if (btn.dataset.path) await db.storage.from(BUCKET_NAME).remove([btn.dataset.path]).catch(() => {});
-        await db.from('materials').delete().eq('id', btn.dataset.id);
+        const { error } = await db.from('materials').delete().eq('id', btn.dataset.id);
+        if (error) return alert('Lỗi xóa tài liệu: ' + error.message);
         await loadAll();
       };
     });
@@ -3883,6 +3921,8 @@
     aiAbortController?.abort();
   };
 
+  const canManageQuestion = item => isAdmin || (canUseFullFeatures() && currentUser && item.user_id === currentUser.id);
+
   function getFilteredBankQuestions() {
     const q = ($('adminSearch').value || '').trim().toLowerCase();
     return adminQuestions.filter(item =>
@@ -3975,7 +4015,7 @@
           </div>
           <div style="display:flex;gap:6px">
             <button type="button" class="outline" style="padding:5px 10px;font-size:12px" data-open-adm-folder="${esc(fb.fullPath)}">Mở →</button>
-            <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-folder="${esc(fb.fullPath)}">Xóa thư mục</button>
+            ${fb.items.every(canManageQuestion) ? `<button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-folder="${esc(fb.fullPath)}">Xóa thư mục</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -3995,7 +4035,7 @@
               <span class="pill">${items.length} câu</span>
             </div>
           </div>
-          <button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>
+          ${items.every(canManageQuestion) ? `<button type="button" class="danger" style="padding:5px 10px;font-size:12px" data-del-topic="${esc(tName)}">Xóa chủ đề</button>` : ''}
         </div>
         ${!isExpanded ? '' : `<div class="topic-body">
           ${items.map(item => `
@@ -4008,10 +4048,10 @@
                     <small><span class="pill level">${esc(item.level || 'Thông hiểu')}</span> · Đáp án đúng: ${String.fromCharCode(65 + (Number(item.correct_index) || 0))}</small>
                   </div>
                 </div>
-                <div class="row-actions">
+                ${canManageQuestion(item) ? `<div class="row-actions">
                   <button type="button" class="outline edit-q-btn" data-id="${esc(item.id)}">Sửa</button>
                   <button type="button" class="danger del-q-btn" data-id="${esc(item.id)}">Xóa</button>
-                </div>
+                </div>` : '<span class="pill">Chỉ xem</span>'}
               </div>
               ${String(editingQuestionId) === String(item.id) ? `
                 <div class="inline-edit-box" data-edit-box="${esc(item.id)}">
@@ -4076,7 +4116,8 @@
           })
           .map(x => x.id);
         if (!ids.length || !confirm(`Xóa toàn bộ ${ids.length} câu hỏi trong thư mục "${fPath}"?`)) return;
-        await db.from('questions').delete().in('id', ids);
+        const { error } = await db.from('questions').delete().in('id', ids);
+        if (error) return alert('Lỗi xóa thư mục: ' + error.message);
         await loadAll();
       };
     });
@@ -4138,7 +4179,8 @@
     $('questionList').querySelectorAll('.del-q-btn').forEach(btn => {
       btn.onclick = async () => {
         if (!guardFullFeature('xóa câu hỏi')) return;
-        await db.from('questions').delete().eq('id', btn.dataset.id);
+        const { error } = await db.from('questions').delete().eq('id', btn.dataset.id);
+        if (error) return alert('Lỗi xóa câu hỏi: ' + error.message);
         selectedQuestionIds.delete(String(btn.dataset.id));
         await loadAll();
       };
@@ -4148,7 +4190,8 @@
         if (!guardFullFeature('xóa chủ đề')) return;
         const tName = btn.dataset.delTopic;
         if (!confirm(`Xóa toàn bộ câu hỏi thuộc chủ đề "${tName}"?`)) return;
-        await db.from('questions').delete().eq('category', tName);
+        const { error } = await db.from('questions').delete().eq('category', tName);
+        if (error) return alert('Lỗi xóa chủ đề: ' + error.message);
         await loadAll();
       };
     });
@@ -4176,7 +4219,8 @@
     );
     if (rawFolder === null) return;
     const targetFolder = rawFolder.trim().replace(/^\/+|\/+$/g, '').trim();
-    const chosenItems = adminQuestions.filter(x => selectedQuestionIds.has(String(x.id)));
+    const chosenItems = adminQuestions.filter(x => selectedQuestionIds.has(String(x.id)) && canManageQuestion(x));
+    if (!chosenItems.length) return alert('Bạn chỉ có thể chuyển thư mục cho câu hỏi do chính mình tạo (hoặc cần quyền QTV).');
 
     const byTargetCat = new Map();
     for (const item of chosenItems) {
@@ -4201,9 +4245,13 @@
   };
   $('deleteSelectedBankBtn').onclick = async () => {
     if (!guardFullFeature('xóa câu hỏi')) return;
-    if (!selectedQuestionIds.size || !confirm(`Xóa ${selectedQuestionIds.size} câu hỏi đã chọn?`)) return;
-    const ids = Array.from(selectedQuestionIds);
-    await db.from('questions').delete().in('id', ids);
+    const deletableIds = adminQuestions
+      .filter(x => selectedQuestionIds.has(String(x.id)) && canManageQuestion(x))
+      .map(x => x.id);
+    if (!deletableIds.length) return alert('Bạn chỉ có thể xóa các câu hỏi do chính mình tạo (hoặc cần quyền QTV).');
+    if (!confirm(`Xóa ${deletableIds.length} câu hỏi hợp lệ đã chọn?`)) return;
+    const { error } = await db.from('questions').delete().in('id', deletableIds);
+    if (error) return alert('Lỗi xóa câu hỏi: ' + error.message);
     selectedQuestionIds.clear();
     await loadAll();
   };
@@ -4212,7 +4260,7 @@
     favoriteVideoIds = new Set();
     if (!currentUser || isVirtualEmailUser) return;
     const { data } = await db.from('video_favorites').select('video_id').eq('user_id', currentUser.id);
-    (data || []).forEach(r => favoriteVideoIds.add(r.video_id));
+    (data || []).forEach(r => favoriteVideoIds.add(String(r.video_id)));
   }
 
   async function loadVideosAndStudioData() {
@@ -4242,9 +4290,21 @@
     }
   }
 
+  async function fetchAllQuestions() {
+    const all = [];
+    const pageSize = 1000;
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await db.from('questions').select('*').order('id', { ascending: false }).range(from, from + pageSize - 1);
+      if (error || !data || !data.length) break;
+      all.push(...data);
+      if (data.length < pageSize) break;
+    }
+    return all;
+  }
+
   async function loadAll() {
-    const [{ data: qData }, { data: mData }] = await Promise.all([
-      db.from('questions').select('*').order('id', { ascending: false }),
+    const [qData, { data: mData }] = await Promise.all([
+      fetchAllQuestions(),
       db.from('materials').select('*').order('created_at', { ascending: false })
     ]);
     questions = qData || [];
@@ -4303,7 +4363,14 @@
     }
   });
 
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('submitConfirmModal').classList.contains('hidden')) {
+      $('submitConfirmModal').classList.add('hidden');
+    }
+  });
+
   db.auth.onAuthStateChange(async (event) => {
+    if (event === 'INITIAL_SESSION') return;
     if (event === 'PASSWORD_RECOVERY') {
       const newPass = prompt('Nhập mật khẩu mới (tối thiểu 6 ký tự):');
       if (newPass && newPass.length >= 6) {
